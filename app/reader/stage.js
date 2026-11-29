@@ -27,11 +27,12 @@ export const NARROW = matchMedia('(max-width: 760px)');
  * @property {boolean} [pressed]  A filter that is on.
  * @property {number} [count]  Shown small on the tool.
  * @property {boolean} [filter]  Part of the segmented row on phones.
+ * @property {string} [caption]  A short word under the icon on wide screens (else the name shows on hover).
  * @property {(button: HTMLButtonElement) => void} press  Pressed; the button, for a sheet under it.
  */
 /**
  * @typedef {object} StageOptions
- * @property {'liked' | 'practice'} page
+ * @property {'liked' | 'practice' | 'contact'} page
  * @property {import('../core/routes.js').ViewContext} ctx
  * @property {(id: string | null) => void} onChoose  A chip chosen (null: none, the list on a phone).
  * @property {(q: string) => void} [onFind]  Text typed in the find field.
@@ -267,9 +268,9 @@ export function stage(o) {
 			const button = (/** @type {Tool} */ tool) => {
 				const b = h(
 					'button',
-					{ type: 'button', class: `stage-tool${tool.filter ? ' is-filter' : ''}`, 'data-label': tool.label, 'aria-label': tool.label, 'aria-pressed': tool.pressed === undefined ? null : String(tool.pressed) },
+					{ type: 'button', class: `stage-tool${tool.filter ? ' is-filter' : ''}${tool.caption ? ' is-captioned' : ''}`, 'data-label': tool.label, 'aria-label': tool.label, 'aria-pressed': tool.pressed === undefined ? null : String(tool.pressed) },
 					icon(tool.icon, 18),
-					h('span', { class: 'stage-tool-label' }, tool.label),
+					h('span', { class: 'stage-tool-label' }, tool.caption ?? tool.label),
 					tool.count !== undefined ? h('small', { class: 'stage-tool-count' }, String(tool.count)) : null,
 				);
 				b.addEventListener('click', () => (tool.id === 'find' ? openFind() : tool.press(/** @type {HTMLButtonElement} */ (b))));
@@ -280,6 +281,7 @@ export function stage(o) {
 			const extras = tools.filter((tool) => !tool.filter).map(button);
 			palette.replaceChildren(...(filters.length ? [h('div', { class: 'stage-filters' }, ...filters)] : []), ...(extras.length ? [h('div', { class: 'stage-extras' }, ...extras)] : []));
 			if (!tools.some((tool) => tool.id === 'find')) findButton = null;
+			palette.classList.toggle('is-captioned', tools.some((tool) => tool.caption));
 			palette.hidden = !tools.length || (!find.hidden && !find.closest('.stage-sheet'));
 		},
 		/**
@@ -308,6 +310,19 @@ export function stage(o) {
 		chosen: () => chosen,
 		chips: () => chips,
 		closeFind,
+		/**
+		 * The tray as a row of ways instead of chips: links, divided by a line.
+		 * @param {Array<{ href: string, title: string, note: string, external?: boolean }>} ways
+		 */
+		setWays(ways) {
+			chips = [];
+			strip.replaceChildren(...ways.map((w) => h('li', { class: 'stage-way' }, h('a', { href: w.href, target: w.external ? '_blank' : null, rel: w.external ? 'noopener' : null }, h('b', null, w.title, w.external ? ' ↗' : ''), h('span', null, w.note)))));
+			strip.removeAttribute('role');
+			strip.tabIndex = -1;
+			tray.hidden = !ways.length;
+			tray.classList.add('is-ways');
+			index.textContent = '';
+		},
 		openSheet,
 		closeSheet,
 		sheetOpen: () => !sheet.hidden,

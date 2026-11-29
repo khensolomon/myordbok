@@ -1890,44 +1890,61 @@ body[data-route="workspace"] main#view { max-width: none; padding: 0; }
 @media (max-width: 600px) { .offline-pack { flex-direction: column; align-items: stretch; } }
 
 /* Contact */
-.contact { max-width: 640px; }
-.contact-lead { color: var(--ink-2); }
-.contact-form { display: grid; gap: 16px; margin-top: 20px; }
+/* Contact: on the stage (reader/contact.js); the form's own parts here. */
+.contact-form { display: grid; gap: 16px; margin-top: 4px; }
 .contact-form label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
-.contact-form small { font-weight: 400; color: var(--muted); }
+.contact-form label small, .contact-form small { font-weight: 400; color: var(--muted); }
 .contact-where { display: block; }
 .contact-where:empty { display: none; }
-.contact-form select, .contact-form textarea, .contact-form input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground); color: var(--ink); font: 400 15px/1.5 var(--font-ui); }
-.contact-form textarea { resize: vertical; min-height: 140px; }
+.contact-form textarea, .contact-form input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground); color: var(--ink); font: 400 15px/1.5 var(--font-ui); }
+.contact-form textarea { resize: vertical; min-height: 130px; }
 .contact-form :focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 .contact-form :lang(my), .contact-form:lang(my) textarea { font-family: var(--font-my); }
 .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-.contact-actions { display: flex; }
-.contact-send { height: 42px; padding: 0 22px; border: none; border-radius: 999px; background: var(--ink); color: var(--ground); font: 600 15px var(--font-ui); cursor: pointer; }
+.contact-actions { align-items: center; margin-top: 2px; }
 .contact-send:disabled { opacity: 0.5; cursor: default; }
-.contact-result { margin: 0; min-height: 1.5em; color: var(--ink-2); }
+.contact-result { margin: 0; min-height: 1.5em; color: var(--ink-2); font-size: 14px; }
+.contact-result:empty { display: none; }
 .contact-failed { color: var(--danger); }
-.contact-done { margin-top: 20px; padding: 16px 18px; border-radius: 12px; background: var(--surface); }
-.contact-done p { margin: 0 0 8px; }
-.link { max-width: 520px; }
-.link .ws-providers { margin-top: 16px; }
-.link-form { display: grid; gap: 14px; margin-top: 16px; }
-.link-code { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
-.link-code input { width: 100%; max-width: 260px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground); color: var(--ink); font: 600 22px/1.3 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
-.link-code input:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-.link-asking p { margin: 0 0 6px; }
-.link-asking:empty { display: none; }
-.link-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.link-approve, .link-deny { height: 42px; padding: 0 20px; border-radius: 999px; font: 600 15px var(--font-ui); cursor: pointer; }
-.link-approve { border: none; background: var(--brand-fill); color: #fff; }
-.link-deny { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
-.link-approve:disabled, .link-deny:disabled { opacity: 0.45; cursor: default; }
-.link-result { margin: 0; min-height: 1.5em; color: var(--danger); }
-.link-done { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--surface); font-weight: 600; }
-.contact-github { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
-.contact-github h2 { margin: 0 0 6px; font-size: 17px; }
-.contact-github p { margin: 0 0 8px; color: var(--ink-2); }
 .contact-small { font-size: 14px; color: var(--muted); }
+.stage-card-head.contact-head { display: block; margin: 0 0 18px; }
+.contact-head h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+.contact-change { margin-left: 4px; padding: 0 4px; border: 0; background: none; color: var(--brand-fill); font: 500 13px var(--font-ui); cursor: pointer; vertical-align: 3px; }
+.contact-change:hover { text-decoration: underline; }
+.contact-lead { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.contact-about { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 6px 5px 10px; border-radius: 9px; background: var(--glass-fill); font-size: 13px; color: var(--ink-2); max-width: 100%; }
+.contact-about i { font-style: normal; color: var(--muted); }
+.contact-about span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contact-about-off { display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 12px; cursor: pointer; }
+.contact-about-off:hover { background: var(--row-hover); color: var(--ink); }
+/* "What is it about?": the kinds as rows. */
+.contact-ask h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+.contact-kinds { display: grid; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.contact-kinds button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; font: 600 15px/1.3 var(--font-ui); cursor: pointer; }
+.contact-kinds button:hover { border-color: var(--ink-2); }
+.contact-kinds button > .icon:first-child { color: var(--muted); flex: none; }
+.contact-kinds button > .icon:last-child { margin-left: auto; color: var(--faint); flex: none; }
+.contact-kinds span { display: grid; gap: 1px; min-width: 0; }
+.contact-kinds small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.contact-done { display: grid; gap: 14px; }
+.contact-ok { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+/* The capsule with captions: an icon over a short word. */
+.stage-palette.is-captioned .stage-tool { display: grid; justify-items: center; align-content: center; gap: 3px; width: auto; min-width: 60px; height: 48px; padding: 0 8px; }
+.stage-palette.is-captioned .stage-tool-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; font: 500 10.5px/1 var(--font-ui); letter-spacing: 0.01em; color: var(--ink-2); }
+.stage-palette.is-captioned .stage-tool[aria-pressed="true"] { color: var(--brand-fill); }
+.stage-palette.is-captioned .stage-tool[aria-pressed="true"] .stage-tool-label { color: var(--ink); }
+.stage-palette.is-captioned .stage-tool::after { display: none; }
+.stage-palette.is-captioned .stage-filters + .stage-extras::before { height: 28px; }
+/* The tray as ways: links, a line between them. */
+.stage-tray.is-ways { justify-self: center; max-width: 100%; }
+.stage-tray.is-ways .stage-tray-nav { display: none; }
+.stage-tray.is-ways .stage-strip { gap: 0; }
+.stage-way { flex: 0 1 240px; min-width: 0; }
+.stage-way + .stage-way { border-left: 1px solid var(--line); }
+.stage-way a { display: grid; gap: 2px; height: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: 11px; color: var(--ink); text-decoration: none; }
+.stage-way a:hover { background: var(--row-hover); text-decoration: none; }
+.stage-way b { font-size: 14px; font-weight: 600; }
+.stage-way span { font-size: 12px; line-height: 1.4; color: var(--muted); }
 .ws-rail-gap { flex: 1; }
 .ws-rail-face { position: relative; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--brand); font-size: 12px; font-weight: 600; text-decoration: none; }
 .ws-rail-face[aria-current="page"] { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -3293,17 +3310,17 @@ html[data-app] .get-app { display: none; }
    bar, the card in the middle, a palette of tools at the top right, the
    words along the bottom as a strip of chips. Under 761px the parts stand
    in a column: the filters as a segmented row, then the list or the card. */
-body:is([data-route="liked"], [data-route="practice"]) {
+body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) {
 	--stage-foot: var(--grouped);
 	min-height: 100dvh;
 	background: linear-gradient(180deg, var(--ground) 0, var(--ground) 80px, color-mix(in srgb, var(--stage-foot) 40%, var(--ground)) 240px, var(--stage-foot) 100%) fixed;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:is([data-route="liked"], [data-route="practice"]) { --stage-foot: #141a21; } }
-:root[data-theme="dark"] body:is([data-route="liked"], [data-route="practice"]) { --stage-foot: #141a21; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) { --stage-foot: #141a21; } }
+:root[data-theme="dark"] body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) { --stage-foot: #141a21; }
 /* The footer sits on the stage's ground without a band of its own. */
-body:is([data-route="liked"], [data-route="practice"]) .site-footer { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: none; padding-bottom: 0; }
-:is(.liked, .practice) > .large-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) .site-footer { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) main#view { max-width: none; padding-bottom: 0; }
+:is(.liked, .practice, .contact) > .large-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 .stage { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: calc(100dvh - var(--header-h) - 48px); }
 /* The palette: a capsule of icons floating at the top right, the way an
    editor's toolbox does; a count sits on a filter; the name shows on hover. */
@@ -3426,7 +3443,7 @@ body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: no
    it; the list upright, or the card with Back, by data-view. */
 @media (max-width: 760px) {
 	.stage { display: flex; flex-direction: column; min-height: 0; }
-	:is(.liked, .practice) > .large-title { position: static; width: auto; height: auto; margin: 8px 0 14px; overflow: visible; clip-path: none; }
+	:is(.liked, .practice, .contact) > .large-title { position: static; width: auto; height: auto; margin: 8px 0 14px; overflow: visible; clip-path: none; }
 	.stage-palette { justify-self: stretch; flex-wrap: nowrap; justify-content: space-between; gap: 8px; margin-bottom: 14px; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 	.stage-tool { width: auto; height: auto; display: inline-flex; gap: 6px; min-height: 36px; padding: 0 10px; font: 500 14px/1 var(--font-ui); }
 	.stage-tool::after { display: none; }
@@ -3435,6 +3452,14 @@ body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: no
 	.stage-tool-count { position: static; font-size: 12px; }
 	.stage-tray { justify-self: stretch; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 	.stage-tray-nav, .stage-tray-index { display: none; }
+	.stage-tray.is-ways .stage-strip { gap: 0; }
+	.stage-way { flex: none; }
+	.stage-way + .stage-way { border-left: 0; border-top: 0.5px solid var(--line); }
+	.stage-way a { border-radius: 0; padding: 12px 16px; }
+	.stage-palette.is-captioned .stage-tool { display: inline-flex; height: auto; min-width: 0; gap: 6px; padding: 0 8px; }
+	.stage-palette.is-captioned .stage-tool-label { font-size: 13px; color: inherit; white-space: nowrap; }
+	.stage-palette.is-captioned .stage-extras .stage-tool-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+	.stage-palette.is-captioned .stage-extras .stage-tool { width: 40px; height: 40px; padding: 0; }
 	.stage-chip::before { display: none; }
 	.stage-chip-dot { display: inline-block; width: 6px; height: 6px; margin: 0 5px 1px 0; border-radius: 50%; background: var(--brand); vertical-align: middle; }
 	.stage-filters { flex: 1 1 auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: var(--glass-fill); }

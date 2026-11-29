@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1230
+
+- Contact on the stage: the five kinds as captioned icons in the capsule (feedback, a question, a problem, a word to add, an idea or a bug on GitHub); the card first asks what it is about, then is the form with the kind as its title and “change” beside it; the page it is about as a pill that can be taken off; the Inbox and adding a meaning in the tray
+
 ## 26.11.29+1229
 
 - The search field's lead for a word is a tile that turns: A or မ in front for the language found, the other language on a small tab at its corner; a plain A read as a font setting
