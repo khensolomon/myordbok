@@ -781,6 +781,12 @@ mo-search[data-open] .search-box { background: var(--glass-solid); }
 .search-lead .icon { width: var(--lead-icon); height: var(--lead-icon); stroke-width: 1.8; }
 .search-lead-sign { font: 600 14px/1 var(--font-ui); letter-spacing: 0; }
 .search-lead-sign.is-my { font-family: var(--font-my); font-size: 13px; }
+/* The language tile: a filled square with the letter of the language found, the other language on a small tab at its corner. */
+.search-lead-tile { position: relative; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 5.5px; background: var(--brand-fill); color: #fff; }
+.search-lead-tile > b { font: 700 11.5px/1 var(--font-ui); }
+.search-lead-tile.is-my > b { font: 600 11px/1 var(--font-my); padding-top: 1px; }
+.search-lead-tile > i { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 10px; height: 10px; border-radius: 50%; background: var(--ground); color: var(--ink-2); font: 600 6.5px/1 var(--font-my); font-style: normal; box-shadow: 0 0 0 1px var(--ground); }
+.search-lead-tile.is-my > i { font: 700 7px/1 var(--font-ui); }
 .search-done { display: none; }
 @media (max-width: 1023px) {
 	mo-search { height: 40px; }
@@ -796,6 +802,11 @@ mo-search[data-open] .search-box { background: var(--glass-solid); }
 	.search-lead { margin-right: 0; color: var(--muted); }
 	.search-lead-sign { font-size: 16px; }
 	.search-lead-sign.is-my { font-size: 15px; }
+	.search-lead-tile { width: 22px; height: 22px; border-radius: 6.5px; }
+	.search-lead-tile > b { font-size: 13px; }
+	.search-lead-tile.is-my > b { font-size: 12.5px; }
+	.search-lead-tile > i { width: 11px; height: 11px; right: -4px; bottom: -4px; font-size: 7px; }
+	.search-lead-tile.is-my > i { font-size: 7.5px; }
 	/* The field the full height of the box: the text, and the hint, sit in
 	   its middle whatever the script (a Myanmar line is taller). */
 	.search input { align-self: stretch; height: 40px; padding: 0; font-size: 17px; line-height: normal; }

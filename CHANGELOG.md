@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1229
+
+- The search field's lead for a word is a tile that turns: A or မ in front for the language found, the other language on a small tab at its corner; a plain A read as a font setting
+
 ## 26.11.29+1228
 
 - The tray shows as many words as the width holds and no more: the chips share the width, the arrows turn the page or move the choice, the position reads 5–10 / 24; the window follows the choice and the width

@@ -230,7 +230,8 @@ export class SearchBox extends HTMLElement {
 
 	/**
 	 * The lead: what the field holds, as the search reads it. Empty, the two
-	 * directions (⇄, as under the logo); English, A; Myanmar, မ; a sum, =;
+	 * directions (⇄, as under the logo); a word, a tile with A or မ in front
+	 * (the language found) and the other as a corner tab; a sum, =;
 	 * a number, #; a time or a date, a clock or a calendar; a question, ?;
 	 * what cannot be read, i. Each sign has one job: the rows' magnifier
 	 * says "search this one", the button is the action.
@@ -256,8 +257,11 @@ export class SearchBox extends HTMLElement {
 				return lead.replaceChildren(icon(ICONS.question, 15));
 			case 'problem':
 				return lead.replaceChildren(icon(ICONS.info, 15));
-			default:
-				return /[\u1000-\u109F]/.test(q) ? sign('မ', 'is-my') : sign('A');
+			default: {
+				// A tile that turns: the language found in front, the other as a corner tab.
+				const my = /[\u1000-\u109F]/.test(q);
+				return lead.replaceChildren(h('span', { class: `search-lead-tile ${my ? 'is-my' : 'is-en'}` }, h('b', { lang: my ? 'my' : 'en' }, my ? 'မ' : 'A'), h('i', { lang: my ? 'en' : 'my' }, my ? 'A' : 'မ')));
+			}
 		}
 	}
 
