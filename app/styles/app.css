@@ -1937,7 +1937,7 @@ body[data-route="workspace"] main#view { max-width: none; padding: 0; }
 .stage-palette.is-captioned .stage-filters + .stage-extras::before { height: 28px; }
 /* The tray as ways: links, a line between them. */
 .stage-tray.is-ways { justify-self: center; max-width: 100%; }
-.stage-tray.is-ways .stage-tray-nav { display: none; }
+.stage-tray.is-ways .stage-tray-nav, .stage-tray.is-ways .stage-tray-index, .stage-tray-index:empty { display: none; }
 .stage-tray.is-ways .stage-strip { gap: 0; }
 .stage-way { flex: 0 1 240px; min-width: 0; }
 .stage-way + .stage-way { border-left: 1px solid var(--line); }

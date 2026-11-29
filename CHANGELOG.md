@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1233
+
+- Contact's tray had a stray line after its last way (the empty position box); gone
+
 ## 26.11.29+1232
 
 - The tray's chips are divided by a hairline between them only, none on the first or the last; a word's stage is a dot before its note (green new, blue due or changed)
