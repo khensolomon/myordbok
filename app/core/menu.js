@@ -12,7 +12,9 @@ import { t } from '../i18n/index.js';
 
 /** @param {HTMLAnchorElement} you */
 export function initMenu(you) {
-	const panel = h('div', { class: 'you-menu', id: 'you-menu', role: 'dialog', 'aria-label': t('More'), hidden: true });
+	// The panel: an arrow pointing at the button, and the scrolling body.
+	const body = h('div', { class: 'you-menu-body' });
+	const panel = h('div', { class: 'you-menu', id: 'you-menu', role: 'dialog', 'aria-label': t('More'), hidden: true }, h('i', { class: 'you-menu-arrow', 'aria-hidden': 'true' }), body);
 	you.setAttribute('aria-haspopup', 'dialog');
 	you.setAttribute('aria-controls', 'you-menu');
 	you.setAttribute('aria-expanded', 'false');
@@ -29,17 +31,17 @@ export function initMenu(you) {
 		panel.hidden = false;
 		you.setAttribute('aria-expanded', 'true');
 		place(panel, you);
-		panel.replaceChildren(h('p', { class: 'you-loading' }, t('Loading…')));
+		body.replaceChildren(h('p', { class: 'you-loading' }, t('Loading…')));
 		const page = await import('../reader/more.js');
 		const back = location.pathname + location.search;
-		panel.replaceChildren(await page.view({ query: new URLSearchParams({ return: back }) }));
+		body.replaceChildren(await page.view({ query: new URLSearchParams({ return: back }) }));
 		place(panel, you);
 		/** @type {HTMLElement | null} */ (panel.querySelector('a, button'))?.focus({ preventScroll: true });
 	};
 
 	you.addEventListener('click', (e) => {
 		e.preventDefault();
-		if (panel.hidden) open().catch((err) => panel.replaceChildren(h('p', { class: 'you-loading' }, err instanceof Error ? err.message : String(err))));
+		if (panel.hidden) open().catch((err) => body.replaceChildren(h('p', { class: 'you-loading' }, err instanceof Error ? err.message : String(err))));
 		else close(true);
 	});
 	document.addEventListener('keydown', (e) => {
@@ -58,14 +60,17 @@ export function initMenu(you) {
 }
 
 /**
- * Under the button, its right edge in line with the button's.
+ * Under the button, its right edge in line with the button's; the arrow
+ * under the button's middle.
  * @param {HTMLElement} panel
  * @param {HTMLElement} you
  */
 function place(panel, you) {
 	const b = you.getBoundingClientRect();
 	const page = document.documentElement.clientWidth;
+	const right = Math.max(12, page - b.right);
 	panel.style.top = `${b.bottom + 10}px`;
-	panel.style.right = `${Math.max(12, page - b.right)}px`;
+	panel.style.right = `${right}px`;
 	panel.style.width = `${Math.min(380, page - 24)}px`;
+	panel.style.setProperty('--arrow-right', `${page - right - (b.left + b.width / 2)}px`);
 }

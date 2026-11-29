@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1224
+
+- The person menu points at its button with a small arrow
+
 ## 26.11.28+1223
 
 - The stage's ground runs the mockup's way: the page's own colour under the top bar, dimmer towards the strip; the footer sits on it without a band
