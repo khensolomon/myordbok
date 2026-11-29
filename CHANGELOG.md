@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1236
+
+- A long word in the tray wraps to a second line instead of being cut; the whole word shows on hover
+
 ## 26.11.29+1235
 
 - The tray hugs its chips: each the same width, its text centred, the tray centred under the card; the number shown still follows the width

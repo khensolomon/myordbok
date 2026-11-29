@@ -109,7 +109,7 @@ export function stage(o) {
 			...chips.slice(start, start + n).map((c) =>
 				h(
 					'li',
-					{ role: 'option', 'data-id': c.id, 'data-stage': c.stage ?? (c.marked ? 'marked' : null), class: `stage-chip${c.dim ? ' is-dim' : ''}`, 'aria-selected': 'false', tabindex: '-1', lang: c.lang },
+					{ role: 'option', 'data-id': c.id, 'data-stage': c.stage ?? (c.marked ? 'marked' : null), class: `stage-chip${c.dim ? ' is-dim' : ''}`, 'aria-selected': 'false', tabindex: '-1', lang: c.lang, title: c.word },
 					h('b', null, c.word),
 					h('span', null, ...(c.stage || c.marked ? [h('i', { class: 'stage-chip-dot', 'aria-hidden': 'true' })] : []), c.note),
 					icon(ICONS.chevron, 14),

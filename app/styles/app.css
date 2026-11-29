@@ -3432,7 +3432,8 @@ body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) m
 .stage-chip-dot { display: inline-block; width: 6px; height: 6px; margin: 0 5px 1px 0; border-radius: 50%; background: var(--line); vertical-align: middle; }
 .stage-chip:is([data-stage="due"], [data-stage="marked"]) .stage-chip-dot { background: var(--brand-fill); }
 .stage-chip[data-stage="new"] .stage-chip-dot { background: var(--good); }
-.stage-chip > b { max-width: 100%; font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A long word wraps to a second line; past that it is clipped (the whole word is in the title). */
+.stage-chip > b { max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 15px; font-weight: 600; line-height: 1.3; overflow: hidden; overflow-wrap: anywhere; }
 .stage-chip:lang(my) > b { font-size: 16px; line-height: 1.5; }
 .stage-chip > span { max-width: 100%; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stage-chip > .icon { display: none; }
@@ -3483,7 +3484,7 @@ body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) m
 	.stage-strip { flex-direction: column; gap: 0; padding: 0; overflow: visible; border-radius: 14px; background: var(--card); }
 	.stage-chip { flex: none; width: auto; justify-items: start; text-align: left; min-height: 56px; padding: 8px 40px 8px 16px; border: 0; border-radius: 0; }
 	.stage-chip + .stage-chip::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 0.5px solid var(--line); }
-	.stage-chip > b { font-size: 17px; }
+	.stage-chip > b { font-size: 17px; -webkit-line-clamp: 1; line-clamp: 1; }
 	.stage-chip > span { font-size: 13px; }
 	.stage-chip > .icon { display: block; position: absolute; right: 14px; top: 50%; translate: 0 -50%; color: var(--faint); }
 	.stage-chip.is-on { box-shadow: none; background: var(--row-hover); }
