@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1231
+
+- Find a word pressed again closes its sheet (it left an empty box before); a sheet opened while another was open hangs under the right tool
+
 ## 26.11.29+1230
 
 - Contact on the stage: the five kinds as captioned icons in the capsule (feedback, a question, a problem, a word to add, an idea or a bug on GitHub); the card first asks what it is about, then is the form with the kind as its title and “change” beside it; the page it is about as a pill that can be taken off; the Inbox and adding a meaning in the tray

@@ -65,6 +65,8 @@ export function stage(o) {
 	 */
 	const openSheet = (anchor, content, onClose) => {
 		closeSheet();
+		// Closing the last sheet may have redrawn the palette: the anchor is the new button of the same name.
+		if (!anchor.isConnected) anchor = /** @type {HTMLButtonElement} */ (palette.querySelector(`[data-label="${CSS.escape(anchor.dataset.label ?? '')}"]`) ?? anchor);
 		sheetBody.replaceChildren(content);
 		sheetClosed = onClose ?? null;
 		sheet.hidden = false;
@@ -152,7 +154,8 @@ export function stage(o) {
 	/** Wide: a sheet under the Find tool, like Settings; a phone: the field in the palette's place. */
 	const openFind = () => {
 		if (!NARROW.matches && findButton) {
-			find.hidden = false;
+			// Pressed again while open: closed.
+			if (!sheet.hidden && find.closest('.stage-sheet')) return closeSheet();
 			openSheet(findButton, find, () => {
 				find.hidden = true;
 				if (findInput.value) {
@@ -160,6 +163,8 @@ export function stage(o) {
 					o.onFind?.('');
 				}
 			});
+			// After openSheet: closing a sheet that was open hides the field.
+			find.hidden = false;
 			findInput.focus();
 			return;
 		}
