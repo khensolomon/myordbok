@@ -85,7 +85,9 @@ export function stage(o) {
 	let start = 0;
 	const CHIP = 160;
 	const GAP = 6;
-	const per = () => (NARROW.matches ? Infinity : Math.max(1, Math.floor((strip.clientWidth + GAP) / (CHIP + GAP))));
+	/** The room the strip can have: the stage's width less the tray's own parts. */
+	const room = () => root.clientWidth - 2 * 36 - 70 - 2 * 7;
+	const per = () => (NARROW.matches ? Infinity : Math.max(1, Math.floor((room() + GAP) / (CHIP + GAP))));
 	/** Move the choice by one; with none chosen, turn the window a page. @param {1 | -1} by */
 	const step = (by) => {
 		const ids = chips.map((c) => c.id);
@@ -124,7 +126,7 @@ export function stage(o) {
 			last = n;
 			renderStrip();
 			mark();
-		}).observe(strip);
+		}).observe(root);
 	}
 	prev.addEventListener('click', () => step(-1));
 	next.addEventListener('click', () => step(1));

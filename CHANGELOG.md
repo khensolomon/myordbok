@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1235
+
+- The tray hugs its chips: each the same width, its text centred, the tray centred under the card; the number shown still follows the width
+
 ## 26.11.29+1234
 
 - The footer's top line is gone on the stage's pages: nothing is drawn between the ground and the footer
