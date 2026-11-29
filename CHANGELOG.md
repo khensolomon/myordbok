@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1232
+
+- The tray's chips are divided by a hairline between them only, none on the first or the last; a word's stage is a dot before its note (green new, blue due or changed)
+
 ## 26.11.29+1231
 
 - Find a word pressed again closes its sheet (it left an empty box before); a sheet opened while another was open hangs under the right tool
