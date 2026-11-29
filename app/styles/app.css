@@ -3318,7 +3318,7 @@ body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) {
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) { --stage-foot: #141a21; } }
 :root[data-theme="dark"] body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) { --stage-foot: #141a21; }
 /* The footer sits on the stage's ground without a band of its own. */
-body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) .site-footer { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) .site-footer { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) main#view { max-width: none; padding-bottom: 0; }
 :is(.liked, .practice, .contact) > .large-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 .stage { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: calc(100dvh - var(--header-h) - 48px); }

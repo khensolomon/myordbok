@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1234
+
+- The footer's top line is gone on the stage's pages: nothing is drawn between the ground and the footer
+
 ## 26.11.29+1233
 
 - Contact's tray had a stray line after its last way (the empty position box); gone
