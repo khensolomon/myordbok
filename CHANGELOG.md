@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1228
+
+- The tray shows as many words as the width holds and no more: the chips share the width, the arrows turn the page or move the choice, the position reads 5–10 / 24; the window follows the choice and the width
+
 ## 26.11.29+1227
 
 - The stage's tools as an editor's: the palette a floating capsule of icons (a count on a filter, the name on hover), the strip a floating tray with a coloured edge for each word's stage, arrows that move the choice and the position

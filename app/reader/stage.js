@@ -75,13 +75,54 @@ export function stage(o) {
 		/** @type {HTMLElement | null} */ (sheetBody.querySelector('input, button, a'))?.focus({ preventScroll: true });
 	};
 	const root = h('section', { class: 'stage', 'data-page': o.page, 'data-view': 'list' }, palette, back, card, tray, sheet);
-	/** Move the choice by one, within the strip. @param {1 | -1} by */
+	/**
+	 * The strip shows as many chips as the width holds (no scrolling); the
+	 * window starts at `start` and follows the choice. A phone lists them all.
+	 */
+	let start = 0;
+	const CHIP = 160;
+	const GAP = 6;
+	const per = () => (NARROW.matches ? Infinity : Math.max(1, Math.floor((strip.clientWidth + GAP) / (CHIP + GAP))));
+	/** Move the choice by one; with none chosen, turn the window a page. @param {1 | -1} by */
 	const step = (by) => {
 		const ids = chips.map((c) => c.id);
 		const at = chosen ? ids.indexOf(chosen) : -1;
+		if (at < 0) {
+			const n = per();
+			start = Math.min(Math.max(start + by * n, 0), Math.max(0, ids.length - n));
+			renderStrip();
+			return mark();
+		}
 		const to = Math.min(Math.max(at + by, 0), ids.length - 1);
 		if (ids[to] !== undefined && ids[to] !== chosen) choose(ids[to], false);
 	};
+	/** The chips of the window, as elements. */
+	const renderStrip = () => {
+		const n = per();
+		if (start > Math.max(0, chips.length - n)) start = Math.max(0, chips.length - n);
+		strip.replaceChildren(
+			...chips.slice(start, start + n).map((c) =>
+				h(
+					'li',
+					{ role: 'option', 'data-id': c.id, 'data-stage': c.stage ?? (c.marked ? 'marked' : null), class: `stage-chip${c.dim ? ' is-dim' : ''}`, 'aria-selected': 'false', tabindex: '-1', lang: c.lang },
+					h('b', null, c.word),
+					h('span', null, ...(c.marked ? [h('i', { class: 'stage-chip-dot', 'aria-hidden': 'true' })] : []), c.note),
+					icon(ICONS.chevron, 14),
+				),
+			),
+		);
+	};
+	// The width changed: the window holds a different number of chips.
+	if (typeof ResizeObserver !== 'undefined') {
+		let last = 0;
+		new ResizeObserver(() => {
+			const n = per();
+			if (n === last || !chips.length) return;
+			last = n;
+			renderStrip();
+			mark();
+		}).observe(strip);
+	}
 	prev.addEventListener('click', () => step(-1));
 	next.addEventListener('click', () => step(1));
 	root.insertBefore(find, back);
@@ -161,18 +202,23 @@ export function stage(o) {
 	};
 	/** The chosen chip lit, the arrows and the position after it. */
 	const mark = () => {
-		let at = -1;
-		[...strip.children].forEach((li, i) => {
+		const n = chips.length;
+		const at = chosen ? chips.findIndex((c) => c.id === chosen) : -1;
+		const shown = per();
+		// The window follows the choice.
+		if (at >= 0 && (at < start || at >= start + shown)) {
+			start = at < start ? at : at - shown + 1;
+			renderStrip();
+		}
+		for (const li of strip.children) {
 			const on = /** @type {HTMLElement} */ (li).dataset.id === chosen;
-			if (on) at = i;
 			li.setAttribute('aria-selected', String(on));
 			li.classList.toggle('is-on', on);
-			if (on && !NARROW.matches) li.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-		});
-		const n = strip.children.length;
-		/** @type {HTMLButtonElement} */ (prev).disabled = at <= 0;
-		/** @type {HTMLButtonElement} */ (next).disabled = at < 0 ? n === 0 : at >= n - 1;
-		index.textContent = n ? `${at < 0 ? '–' : at + 1} / ${n}` : '';
+		}
+		const end = Math.min(start + strip.children.length, n);
+		/** @type {HTMLButtonElement} */ (prev).disabled = at < 0 ? start === 0 : at <= 0;
+		/** @type {HTMLButtonElement} */ (next).disabled = at < 0 ? end >= n : at >= n - 1;
+		index.textContent = !n ? '' : at >= 0 ? `${at + 1} / ${n}` : start + 1 === end ? `${end} / ${n}` : `${start + 1}–${end} / ${n}`;
 	};
 
 	strip.addEventListener('click', (e) => {
@@ -244,19 +290,10 @@ export function stage(o) {
 		 */
 		setChips(list, keep, quiet = false) {
 			chips = list;
-			strip.replaceChildren(
-				...list.map((c) =>
-					h(
-						'li',
-						{ role: 'option', 'data-id': c.id, 'data-stage': c.stage ?? (c.marked ? 'marked' : null), class: `stage-chip${c.dim ? ' is-dim' : ''}`, 'aria-selected': 'false', tabindex: '-1', lang: c.lang },
-						h('b', null, c.word),
-						h('span', null, ...(c.marked ? [h('i', { class: 'stage-chip-dot', 'aria-hidden': 'true' })] : []), c.note),
-						icon(ICONS.chevron, 14),
-					),
-				),
-			);
-			strip.tabIndex = list.length ? 0 : -1;
+			start = 0;
 			tray.hidden = !list.length;
+			renderStrip();
+			strip.tabIndex = list.length ? 0 : -1;
 			if (quiet) return mark();
 			const want = keep !== undefined ? keep : chosen;
 			const have = keep === null ? null : want && list.some((c) => c.id === want) ? want : NARROW.matches ? null : (list[0]?.id ?? null);
