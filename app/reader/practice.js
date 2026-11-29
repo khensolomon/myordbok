@@ -12,7 +12,7 @@
  *   ?w=word                   the word in the card
  *   ?words=a,b,c              a round of these words (from Liked)
  */
-import { dayOf, dueWords, learnedCount, makeQuestions, otherWords, reviewed, streakOf } from '#shared/quiz.js';
+import { dayOf, dueWords, learnedCount, makeQuestions, otherWords, REVIEW_DAYS, reviewed, streakOf } from '#shared/quiz.js';
 import { h, icon } from '../core/dom.js';
 import { renderMarkup } from '../core/markup.js';
 import { ICONS } from '../core/icons.js';
@@ -23,7 +23,7 @@ import { recentSearches } from '../data/recent.js';
 import { num, posName, t, tn } from '../i18n/index.js';
 import { ended, keptLine, kindsHere, lookups, play, popular, thanked } from './quiz.js';
 import { byStage, comingUp, findChips, practiceChips } from './stage-data.js';
-import { noteCard, stage } from './stage.js';
+import { NARROW, noteCard, stage } from './stage.js';
 
 /** Words in one round, at most. */
 const ROUND = 8;
@@ -48,13 +48,14 @@ export function view(ctx) {
 	});
 	page.append(st.root);
 	let settingsOpen = false;
+	/** After a round: each word's note before it, so the chip reads "due today → in 3 days" until the next round. */
+	const moved = new Map();
 
-	/** The second line of a chip. @type {(stage: import('./stage-data.js').Chip['stage'], days: number, box: number) => string} */
-	const noteOf = (stageName, days) => {
-		if (stageName === 'new') return t('new');
-		if (stageName === 'due') return days < 0 ? tn('due, {n} day ago', 'due, {n} days ago', -days, { n: num(-days) }) : t('due today');
-		if (days === 1) return t('tomorrow');
-		return t('in {n} days', { n: num(days) });
+	/** The second line of a chip. @type {(stage: import('./stage-data.js').Chip['stage'], days: number, box: number, word?: string) => string} */
+	const noteOf = (stageName, days, box, word) => {
+		const now = stageName === 'new' ? t('new') : stageName === 'due' ? (days < 0 ? tn('due, {n} day ago', 'due, {n} days ago', -days, { n: num(-days) }) : t('due today')) : days === 1 ? t('tomorrow') : t('in {n} days', { n: num(days) });
+		const was = word && moved.get(word);
+		return was && was !== now ? `${was} → ${now}` : now;
 	};
 	const fresh = () => {
 		const p = progress();
@@ -77,11 +78,25 @@ export function view(ctx) {
 			{ id: 'learned', icon: ICONS.check, label: t('Learned'), pressed: filter === 'learned', count: byStage(chips, 'learned').length, filter: true, press: () => go('learned') },
 		];
 		if (chips.length) list.push({ id: 'find', icon: ICONS.search, label: t('Find a word'), press: () => {} });
-		list.push({ id: 'settings', icon: ICONS.settings, label: t('Settings'), pressed: settingsOpen, press: () => {
-			settingsOpen = !settingsOpen;
+		list.push({ id: 'settings', icon: ICONS.settings, label: t('Settings'), pressed: settingsOpen, press: (button) => {
+			if (settingsOpen) {
+				settingsOpen = false;
+				st.closeSheet();
+				st.setPalette(tools());
+				if (NARROW.matches) st.choose(st.chosen());
+				return;
+			}
+			settingsOpen = true;
 			st.setPalette(tools());
-			if (settingsOpen) st.card.replaceChildren(settings());
-			else st.choose(st.chosen());
+			if (NARROW.matches) st.card.replaceChildren(settings());
+			else {
+				// The button was redrawn with the palette: the sheet hangs under the new one.
+				const gear = /** @type {HTMLButtonElement} */ (st.root.querySelector('.stage-tool[title="' + t('Settings') + '"]') ?? button);
+				st.openSheet(gear, settings(), () => {
+					settingsOpen = false;
+					st.setPalette(tools());
+				});
+			}
 		} });
 		return list;
 	};
@@ -100,7 +115,7 @@ export function view(ctx) {
 
 	/** The rest card: what is due, how it goes, what comes back when, and Start. */
 	function rest() {
-		settingsOpen = false;
+		if (NARROW.matches) settingsOpen = false;
 		const p = progress();
 		const today = dayOf();
 		const words = roundWords();
@@ -143,6 +158,8 @@ export function view(ctx) {
 	async function round(go, words) {
 		go.disabled = true;
 		go.textContent = t('Making questions…');
+		moved.clear();
+		st.closeSheet();
 		const qs = await questions(words).catch((err) => {
 			console.warn('Questions could not be made:', err);
 			return [];
@@ -165,7 +182,11 @@ export function view(ctx) {
 		st.setPlaying(true);
 		play(f, qs, (answers, helpedCount) => {
 			const today = dayOf();
+			const before = progress();
 			const lines = answers.map((a) => {
+				const key = a.question.word.toLowerCase();
+				const old = before.words[key];
+				moved.set(key, old ? noteOf(old.due <= today ? 'due' : old.box >= 2 ? 'learned' : 'learning', old.due - today, old.box) : t('new'));
 				const saved = saveRound(a.question.word, a.right, today);
 				const days = saved.words[a.question.word.toLowerCase()].due - today;
 				return a.right && days > 1 ? tn('“{word}” comes back in {n} day.', '“{word}” comes back in {n} days.', days, { word: a.question.word, n: num(days) }) : t('“{word}” comes back tomorrow.', { word: a.question.word });
@@ -176,39 +197,52 @@ export function view(ctx) {
 				url.searchParams.delete('words');
 				ctx.replace(url.pathname + url.search);
 			}
+			// The end shows with the stage back: the strip reads where each word moved.
+			st.setPlaying(false);
 			ended(f, answers, [...lines, ...thanked(helpedCount)], () => {
-				st.setPlaying(false);
-				refresh(null);
+				st.setPalette(tools());
+				const now = allChips();
+				st.setChips([...now.filter((c) => moved.has(c.id)).map((c) => ({ ...c, dim: false })), ...byStage(now, filter).filter((c) => !moved.has(c.id))], null);
 			});
-			// The strip follows the new days while the end still shows.
+			// The strip follows at once: the round's words first, each reading where it moved, then the set as it stands.
 			st.setPalette(tools());
+			const all = allChips();
+			st.setChips([...all.filter((c) => moved.has(c.id)).map((c) => ({ ...c, dim: false })), ...byStage(all, filter).filter((c) => !moved.has(c.id))], undefined, true);
 		});
 	}
 
 	/** A word's card: its meanings and when it comes back. @param {string} word */
 	async function showWord(word) {
-		settingsOpen = false;
+		if (NARROW.matches) settingsOpen = false;
 		const p = progress();
 		const w = p.words[word];
 		const today = dayOf();
 		const head = h('header', { class: 'stage-card-head' }, h('h2', { lang: 'en' }, word), h('a', { class: 'stage-open', href: definitionHref(word) }, t('Open the page'), ' →'));
-		const when = !w ? t('New: looked up lately, not yet practised.') : w.due <= today ? t('Due now.') + ' ' + ladder(w.box) : (w.due - today === 1 ? t('Comes back tomorrow.') : t('Comes back in {n} days.', { n: num(w.due - today) })) + ' ' + ladder(w.box);
+		const when = !w ? t('New: looked up lately, not yet practised.') : w.due <= today ? t('Due now.') : w.due - today === 1 ? t('Comes back tomorrow.') : t('Comes back in {n} days.', { n: num(w.due - today) });
 		const list = h('div', { class: 'stage-senses' }, h('div', { class: 'stage-loading-line', role: 'status' }, t('Reading…')));
-		st.card.replaceChildren(head, h('p', { class: 'stage-facts' }, when), list);
+		const go = /** @type {HTMLButtonElement} */ (h('button', { type: 'button', class: 'quiz-btn stage-one' }, icon(ICONS.play, 14), ' ', t('Practise this word')));
+		go.addEventListener('click', () => round(go, [word]));
+		st.card.replaceChildren(head, h('p', { class: 'stage-facts' }, when), h('div', { class: 'stage-ladder-row' }, ladder(w?.box ?? 0, w?.seen ?? 0), go), list);
 		const found = await lookup(word).catch(() => null);
 		if (st.chosen() !== word) return;
 		list.replaceChildren();
 		if (found && found.language === 'en') {
-			for (const s of reviewed(found).slice(0, 4)) list.append(h('div', { class: 'stage-sense' }, h('p', { class: 'stage-pos' }, posName(s.type)), h('p', { class: 'stage-my', lang: 'my' }, ...renderMarkup(s.glosses.join('; '), { headword: word })), s.example ? h('p', { class: 'stage-ex', lang: 'en' }, ...renderMarkup(s.example, { headword: word })) : null));
+			for (const s of reviewed(found).slice(0, 3)) list.append(h('div', { class: 'stage-sense' }, h('p', { class: 'stage-pos' }, posName(s.type)), h('p', { class: 'stage-my', lang: 'my' }, ...renderMarkup(s.glosses.join('; '), { headword: word })), s.example ? h('p', { class: 'stage-ex', lang: 'en' }, ...renderMarkup(s.example, { headword: word })) : null));
 		}
 		if (!list.childElementCount) list.append(h('p', { class: 'ws-quiet' }, t('No reviewed meanings yet; the question waits until there are.')));
 	}
 
-	/** Where a word stands on the ladder of days. @param {number} box */
-	function ladder(box) {
-		const steps = [1, 3, 7, 21];
-		const n = steps[Math.min(box, steps.length - 1)];
-		return tn('Next right answer: {n} day.', 'Next right answer: {n} days.', n, { n: num(n) });
+	/**
+	 * The ladder of days a word climbs: 1 · 3 · 7 · 21, the rungs behind it
+	 * filled, the next one lit; a word never asked stands before the first.
+	 * @param {number} box
+	 * @param {number} seen
+	 */
+	function ladder(box, seen) {
+		const next = Math.min(box, REVIEW_DAYS.length - 1);
+		const rungs = REVIEW_DAYS.map((d, i) => h('span', { class: `stage-rung${seen && i < box ? ' is-done' : ''}${i === next ? ' is-next' : ''}`, 'aria-hidden': 'true' }, h('i'), h('small', null, tn('{n} day', '{n} days', d, { n: num(d) }))));
+		const n = REVIEW_DAYS[next];
+		return h('div', { class: 'stage-ladder', role: 'img', 'aria-label': tn('Next right answer: {n} day.', 'Next right answer: {n} days.', n, { n: num(n) }) }, ...rungs);
 	}
 
 	/** Whether word pages offer questions here, and forgetting the progress. */
@@ -237,8 +271,8 @@ export function view(ctx) {
 			'div',
 			{ class: 'stage-note practice-settings' },
 			h('h2', null, t('Settings')),
-			h('label', { class: 'practice-toggle' }, box, t('Offer “Test yourself” on word pages')),
-			h('p', { class: 'quiz-small' }, h('span', { class: 'practice-kept' }, keptLine())),
+			h('label', { class: 'practice-toggle' }, box, h('span', null, t('Offer “Test yourself” on word pages'))),
+			h('p', { class: 'practice-kept' }, keptLine()),
 			h('div', { class: 'stage-buttons' }, forget),
 		);
 	}

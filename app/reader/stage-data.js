@@ -55,15 +55,15 @@ export function likedChips(items, posName, words) {
  * @param {import('#shared/quiz.js').Progress} progress
  * @param {number} today
  * @param {string[]} fresh  Recent English searches not in the progress.
- * @param {(stage: Chip['stage'], days: number, box: number) => string} note  The second line's text.
+ * @param {(stage: Chip['stage'], days: number, box: number, word: string) => string} note  The second line's text.
  * @returns {Chip[]}
  */
 export function practiceChips(progress, today, fresh, note) {
 	/** @type {Chip[]} */
-	const out = fresh.map((w) => ({ id: w, word: w, lang: 'en', note: note('new', 0, 0), stage: 'new', due: today, box: 0, marked: true }));
+	const out = fresh.map((w) => ({ id: w, word: w, lang: 'en', note: note('new', 0, 0, w), stage: 'new', due: today, box: 0, marked: true }));
 	const rest = Object.entries(progress.words).map(([word, w]) => {
 		const stage = /** @type {Chip['stage']} */ (w.due <= today ? 'due' : w.box >= LEARNED_BOX ? 'learned' : 'learning');
-		return { id: word, word, lang: 'en', note: note(stage, w.due - today, w.box), stage, due: w.due, box: w.box, marked: stage === 'due', dim: stage !== 'due' };
+		return { id: word, word, lang: 'en', note: note(stage, w.due - today, w.box, word), stage, due: w.due, box: w.box, marked: stage === 'due', dim: stage !== 'due' };
 	});
 	rest.sort((a, b) => (a.stage === 'due') === (b.stage === 'due') ? a.due - b.due || a.word.localeCompare(b.word) : a.stage === 'due' ? -1 : 1);
 	return [...out, ...rest];

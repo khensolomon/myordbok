@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1225
+
+- Liked and Practice, finished: the card sits in the upper part of the stage; a word's card in Practice shows its ladder of days and a Practise this word button; after a round the strip reads where each word moved; Settings is a small sheet under the gear; Liked's thumbs carry their names and the rated time reads once
+
 ## 26.11.29+1224
 
 - The person menu points at its button with a small arrow

@@ -1375,6 +1375,8 @@ export const MY = {
 	'Comes back in {n} days.': '{n} ရက်အတွင်း ပြန်ပေါ်မည်။',
 	'No reviewed meanings yet; the question waits until there are.': 'စိစစ်ပြီး အဓိပ္ပာယ် မရှိသေးပါ၊ ရှိလာမှ မေးခွန်း ထွက်မည်။',
 	'Next right answer: {n} days.': 'နောက်တစ်ကြိမ် မှန်လျှင် − {n} ရက်။',
+	'{n} days': '{n} ရက်',
+	'Practise this word': 'ဤစကားလုံးကို လေ့ကျင့်ရန်',
 	'Test these {n} words': 'ဤစကားလုံး {n} လုံးကို စမ်းကြည့်ရန်',
 	'{n} days in a row': 'ဆက်တိုက် {n} ရက်',
 	'{n} words learned': 'သင်ယူပြီး စကားလုံး {n} လုံး',

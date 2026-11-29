@@ -27,7 +27,7 @@ export const NARROW = matchMedia('(max-width: 760px)');
  * @property {boolean} [pressed]  A filter that is on.
  * @property {number} [count]  Shown small on the tool.
  * @property {boolean} [filter]  Part of the segmented row on phones.
- * @property {() => void} press
+ * @property {(button: HTMLButtonElement) => void} press  Pressed; the button, for a sheet under it.
  */
 /**
  * @typedef {object} StageOptions
@@ -48,7 +48,23 @@ export function stage(o) {
 	const card = h('div', { class: 'stage-card' });
 	const back = h('a', { class: 'stage-back', href: location.pathname, 'aria-label': t('Back') }, icon(ICONS.back, 22));
 	const strip = h('ul', { class: 'stage-strip', role: 'listbox', 'aria-label': t('Words') });
-	const root = h('section', { class: 'stage', 'data-page': o.page, 'data-view': 'list' }, palette, find, back, card, strip);
+	const sheetBody = h('div', { class: 'stage-sheet-body' });
+	const sheet = h('div', { class: 'stage-sheet', role: 'dialog', hidden: true }, h('i', { class: 'stage-sheet-arrow', 'aria-hidden': 'true' }), sheetBody);
+	const root = h('section', { class: 'stage', 'data-page': o.page, 'data-view': 'list' }, palette, find, back, card, strip, sheet);
+	/** @type {(() => void) | null} */
+	let sheetClosed = null;
+	const closeSheet = () => {
+		if (sheet.hidden) return;
+		sheet.hidden = true;
+		const done = sheetClosed;
+		sheetClosed = null;
+		done?.();
+	};
+	document.addEventListener('pointerdown', (e) => {
+		if (sheet.hidden) return;
+		const target = /** @type {Node} */ (e.target);
+		if (!sheet.contains(target) && !palette.contains(target)) closeSheet();
+	});
 
 	/** @type {import('./stage-data.js').Chip[]} */
 	let chips = [];
@@ -119,6 +135,7 @@ export function stage(o) {
 	const keys = (/** @type {KeyboardEvent} */ e) => {
 		if (!root.isConnected) return document.removeEventListener('keydown', keys);
 		const target = /** @type {HTMLElement} */ (e.target);
+		if (e.key === 'Escape' && !sheet.hidden) return closeSheet();
 		if (target.closest('input, textarea, [contenteditable]') || root.dataset.playing !== undefined) return;
 		if (e.key === '/') {
 			e.preventDefault();
@@ -148,20 +165,21 @@ export function stage(o) {
 					h('span', { class: 'stage-tool-label' }, tool.label),
 					tool.count !== undefined ? h('small', { class: 'stage-tool-count' }, String(tool.count)) : null,
 				);
-				b.addEventListener('click', tool.id === 'find' ? openFind : tool.press);
+				b.addEventListener('click', () => (tool.id === 'find' ? openFind() : tool.press(/** @type {HTMLButtonElement} */ (b))));
 				return b;
 			};
 			const filters = tools.filter((tool) => tool.filter).map(button);
 			const extras = tools.filter((tool) => !tool.filter).map(button);
-			palette.replaceChildren(filters.length ? h('div', { class: 'stage-filters' }, ...filters) : null, extras.length ? h('div', { class: 'stage-extras' }, ...extras) : null);
+			palette.replaceChildren(...(filters.length ? [h('div', { class: 'stage-filters' }, ...filters)] : []), ...(extras.length ? [h('div', { class: 'stage-extras' }, ...extras)] : []));
 			palette.hidden = !tools.length || !find.hidden;
 		},
 		/**
 		 * @param {import('./stage-data.js').Chip[]} list
 		 * @param {string | null} [keep]  The chip to have chosen: null for none (the card is the page's own),
 		 *   undefined for the one chosen so far; one not in the list gives the first on a wide screen.
+		 * @param {boolean} [quiet]  Redraw the strip only: the choice and the card stay as they are.
 		 */
-		setChips(list, keep) {
+		setChips(list, keep, quiet = false) {
 			chips = list;
 			strip.replaceChildren(
 				...list.map((c) =>
@@ -169,14 +187,21 @@ export function stage(o) {
 						'li',
 						{ role: 'option', 'data-id': c.id, class: `stage-chip${c.dim ? ' is-dim' : ''}`, 'aria-selected': 'false', tabindex: '-1', lang: c.lang },
 						h('b', null, c.word),
-						h('span', null, c.note),
-						c.marked ? h('i', { class: 'stage-chip-dot', 'aria-hidden': 'true' }) : null,
+						h('span', null, ...(c.marked ? [h('i', { class: 'stage-chip-dot', 'aria-hidden': 'true' })] : []), c.note),
 						icon(ICONS.chevron, 14),
 					),
 				),
 			);
 			strip.tabIndex = list.length ? 0 : -1;
 			strip.hidden = !list.length;
+			if (quiet) {
+				for (const li of strip.children) {
+					const on = /** @type {HTMLElement} */ (li).dataset.id === chosen;
+					li.setAttribute('aria-selected', String(on));
+					li.classList.toggle('is-on', on);
+				}
+				return;
+			}
 			const want = keep !== undefined ? keep : chosen;
 			const have = keep === null ? null : want && list.some((c) => c.id === want) ? want : NARROW.matches ? null : (list[0]?.id ?? null);
 			choose(have, false);
@@ -190,6 +215,27 @@ export function stage(o) {
 		chosen: () => chosen,
 		chips: () => chips,
 		closeFind,
+		/**
+		 * A small sheet under a tool of the palette, its arrow at the tool's
+		 * middle; a click outside or Esc closes it. Pressing the tool again
+		 * closes it too (the caller sees `onClose`).
+		 * @param {HTMLButtonElement} anchor
+		 * @param {Node} content
+		 * @param {() => void} [onClose]
+		 */
+		openSheet(anchor, content, onClose) {
+			sheetBody.replaceChildren(content);
+			sheetClosed = onClose ?? null;
+			sheet.hidden = false;
+			const r = root.getBoundingClientRect();
+			const a = anchor.getBoundingClientRect();
+			sheet.style.top = `${a.bottom - r.top + 10}px`;
+			sheet.style.right = `${Math.max(0, r.right - a.right)}px`;
+			sheet.style.setProperty('--arrow-right', `${a.width / 2}px`);
+			/** @type {HTMLElement | null} */ (sheetBody.querySelector('input, button, a'))?.focus({ preventScroll: true });
+		},
+		closeSheet,
+		sheetOpen: () => !sheet.hidden,
 	};
 }
 

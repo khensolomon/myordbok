@@ -127,8 +127,10 @@ export async function view(ctx) {
 		const word = 'lang' in item ? item.word : (item.word ?? '');
 		const lang = 'lang' in item ? item.lang : item.dict === 'med' ? 'my' : 'en';
 		const mine = /** @type {HTMLElement} */ (st.card);
-		const ratedAt = new Date(item.at * 1000).toLocaleDateString([], { day: 'numeric', month: 'short' });
-		const facts = h('p', { class: 'stage-facts' }, h('span', null, t('Rated {how}, {when}', { how: item.value === 1 ? t('helpful') : t('not helpful'), when: ratedAt })), ' ', h('span', { class: 'ws-quiet' }, `(${ago(item.at)})`));
+		// When: the time since, up to a week; the date after that.
+		const recent = Date.now() / 1000 - item.at < 7 * 86400;
+		const when = recent ? ago(item.at) : new Date(item.at * 1000).toLocaleDateString([], { day: 'numeric', month: 'short', year: new Date(item.at * 1000).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+		const facts = h('p', { class: 'stage-facts' }, t('Rated {how}, {when}', { how: item.value === 1 ? t('helpful') : t('not helpful'), when }));
 		const head = h('header', { class: 'stage-card-head' }, h('h2', { lang }, word || t('(removed)')), word ? h('a', { class: 'stage-open', href: definitionHref(word) }, t('Open the page'), ' →') : null);
 		const thumbs = rating(item, lang, word);
 		mine.replaceChildren(head, facts, h('div', { class: 'stage-loading-line', role: 'status' }, t('Reading…')), thumbs);
@@ -208,7 +210,7 @@ export async function view(ctx) {
 
 /** @param {string} path @param {string} label @param {boolean} on */
 function thumb(path, label, on) {
-	return /** @type {HTMLButtonElement} */ (h('button', { type: 'button', class: `stage-thumb${on ? ' is-on' : ''}`, 'aria-pressed': String(on), 'aria-label': label, title: label }, icon(path, 16)));
+	return /** @type {HTMLButtonElement} */ (h('button', { type: 'button', class: `stage-thumb${on ? ' is-on' : ''}`, 'aria-pressed': String(on) }, icon(path, 16), h('span', null, label)));
 }
 
 /** @param {string} label @param {string} cls @param {() => void} press */
