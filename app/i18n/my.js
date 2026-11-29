@@ -1377,6 +1377,8 @@ export const MY = {
 	'Next right answer: {n} days.': 'နောက်တစ်ကြိမ် မှန်လျှင် − {n} ရက်။',
 	'{n} days': '{n} ရက်',
 	'Practise this word': 'ဤစကားလုံးကို လေ့ကျင့်ရန်',
+	'Previous word': 'ယခင်စကားလုံး',
+	'Next word': 'နောက်စကားလုံး',
 	'Test these {n} words': 'ဤစကားလုံး {n} လုံးကို စမ်းကြည့်ရန်',
 	'{n} days in a row': 'ဆက်တိုက် {n} ရက်',
 	'{n} words learned': 'သင်ယူပြီး စကားလုံး {n} လုံး',

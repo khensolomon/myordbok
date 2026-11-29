@@ -3294,15 +3294,22 @@ body:is([data-route="liked"], [data-route="practice"]) .site-footer { background
 body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: none; padding-bottom: 0; }
 :is(.liked, .practice) > .large-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 .stage { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: calc(100dvh - var(--header-h) - 48px); }
-.stage-palette { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 14px; min-height: 44px; margin-bottom: 8px; }
-.stage-filters, .stage-extras { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
-.stage-filters + .stage-extras::before { content: ""; width: 1px; height: 20px; margin: 0 8px 0 -6px; background: var(--line); }
-.stage-palette[hidden], .stage-find[hidden], .stage-strip[hidden] { display: none; }
-.stage-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: 500 14px/1 var(--font-ui); cursor: pointer; }
+/* The palette: a capsule of icons floating at the top right, the way an
+   editor's toolbox does; a count sits on a filter; the name shows on hover. */
+.stage-palette { justify-self: end; display: flex; align-items: center; gap: 2px; padding: 4px; margin-bottom: 8px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 13px; background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 1px 2px rgba(23, 32, 43, 0.05), 0 10px 28px -18px rgba(23, 32, 43, 0.35); }
+.stage-filters, .stage-extras { display: flex; align-items: center; gap: 2px; }
+.stage-filters + .stage-extras::before { content: ""; width: 1px; height: 20px; margin: 0 4px; background: var(--line); }
+.stage-palette[hidden], .stage-find[hidden], .stage-strip[hidden], .stage-tray[hidden] { display: none; }
+.stage-tool { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); cursor: pointer; }
 .stage-tool:hover { background: var(--row-hover); color: var(--ink); }
-.stage-tool[aria-pressed="true"] { background: var(--glass-fill); color: var(--ink); }
-.stage-tool-count { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stage-tool[aria-pressed="true"] { background: var(--glass-fill); color: var(--brand-fill); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); }
+.stage-tool-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.stage-tool-count { position: absolute; top: 2px; right: 3px; font-size: 10px; font-weight: 600; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stage-tool[aria-pressed="true"] .stage-tool-count { color: var(--brand-fill); }
+/* The name, under the tool, on hover or keyboard focus. */
+.stage-tool::after { content: attr(data-label); position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; padding: 5px 8px; border-radius: 7px; background: var(--ink); color: var(--ground); font: 500 12px/1.2 var(--font-ui); white-space: nowrap; box-shadow: 0 4px 12px rgba(23, 32, 43, 0.2); opacity: 0; pointer-events: none; transition: opacity 0.12s; z-index: 5; }
+.stage-tool:hover::after, .stage-tool:focus-visible::after { opacity: 1; transition-delay: 0.35s; }
+.stage-extras .stage-tool:last-child::after { left: auto; right: 0; translate: 0; }
 .stage-find { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--glass-fill); color: var(--muted); }
 .stage-sheet .stage-find { margin: 6px -6px 0; background: none; }
 .stage-sheet .stage-find-close { display: none; }
@@ -3377,37 +3384,49 @@ body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: no
 .stage-round-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 24px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 .stage-round-head:empty { display: none; }
 .stage-round .quiz-bubble::before { display: none; }
-.stage[data-playing] :is(.stage-palette, .stage-strip, .stage-find) { opacity: 0.25; pointer-events: none; }
-.stage[data-playing] .stage-palette, .stage[data-playing] .stage-strip { transition: opacity 0.3s; }
+.stage[data-playing] :is(.stage-palette, .stage-tray, .stage-find) { opacity: 0.25; pointer-events: none; }
+.stage[data-playing] .stage-palette, .stage[data-playing] .stage-tray { transition: opacity 0.3s; }
 .stage-note.practice-settings .practice-toggle { margin: 4px 0 12px; }
 /* The strip: the words as chips, the chosen one lit; a dot on the marked. */
-.stage-strip { display: flex; gap: 6px; margin: 0; padding: 12px 0 max(14px, var(--safe-b)); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; outline: none; }
+/* The tray: the strip in a floating capsule at the bottom, arrows at its
+   ends that move the choice, the position after them. */
+.stage-tray { justify-self: center; max-width: 100%; display: flex; align-items: center; gap: 4px; margin: 0 0 max(16px, var(--safe-b)); padding: 6px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 16px; background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 1px 2px rgba(23, 32, 43, 0.05), 0 14px 34px -20px rgba(23, 32, 43, 0.4); }
+.stage-tray-nav { flex: none; display: grid; place-items: center; width: 30px; height: 56px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+.stage-tray-nav:hover { background: var(--row-hover); color: var(--ink); }
+.stage-tray-nav:disabled { opacity: 0.35; cursor: default; background: none; }
+.stage-tray-index { flex: none; align-self: stretch; display: grid; place-items: center; padding: 0 10px 0 8px; margin-left: 2px; border-left: 1px solid var(--line); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stage-strip { flex: 0 1 auto; min-width: 0; display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; outline: none; }
 .stage-strip::-webkit-scrollbar { display: none; }
-.stage-chip { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1px; min-width: 150px; max-width: 240px; min-height: 58px; padding: 8px 12px; border-radius: 12px; border: 1px solid transparent; color: var(--ink); cursor: pointer; scroll-snap-align: start; transition: background-color 0.15s; }
+.stage-chip { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1px; min-width: 148px; max-width: 240px; min-height: 56px; padding: 8px 12px 8px 14px; border-radius: 11px; border: 1px solid transparent; color: var(--ink); cursor: pointer; scroll-snap-align: start; transition: background-color 0.15s; }
+/* The stage of a word as a coloured edge: new green, due blue, changed (Liked) blue; the rest faint. */
+.stage-chip::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--line); }
+.stage-chip:is([data-stage="due"], [data-stage="marked"])::before { background: var(--brand-fill); }
+.stage-chip[data-stage="new"]::before { background: var(--good); }
+.stage-chip-dot { display: none; }
 .stage-chip > b { font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stage-chip:lang(my) > b { font-size: 16px; line-height: 1.5; }
 .stage-chip > span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stage-chip > .icon { display: none; }
 .stage-chip:hover { background: var(--row-hover); }
-.stage-chip.is-on { background: var(--card); border-color: var(--line); box-shadow: 0 1px 2px rgba(23, 32, 43, 0.05), 0 4px 14px rgba(23, 32, 43, 0.06); }
-.stage-chip.is-dim { opacity: 0.6; }
-.stage-chip.is-dim.is-on, .stage-chip.is-dim:hover { opacity: 1; }
-.stage-chip-dot { display: inline-block; width: 6px; height: 6px; margin: 0 5px 1px 0; border-radius: 50%; background: var(--brand); vertical-align: middle; }
-.stage-strip:focus-visible .stage-chip.is-on { outline: 2px solid var(--brand); outline-offset: 1px; }
-@media (max-width: 1023px) { .stage-strip { padding-bottom: 14px; } }
+.stage-chip.is-on { background: var(--card); box-shadow: 0 0 0 1.5px var(--brand-fill), 0 4px 14px rgba(23, 32, 43, 0.08); }
+.stage-chip.is-dim > b { color: var(--ink-2); font-weight: 500; }
+.stage-strip:focus-visible .stage-chip.is-on { outline: 2px solid var(--brand); outline-offset: 3px; }
 @media (min-width: 761px) and (max-width: 1023px) { .stage { min-height: calc(100dvh - var(--tabs-room) - 60px); } }
-/* Up to a laptop's width the tools after the filters show their icons alone, so the palette stays one line. */
-@media (min-width: 761px) and (max-width: 1139px) {
-	.stage-extras .stage-tool { width: 40px; padding: 0; justify-content: center; }
-	.stage-extras .stage-tool-label, .stage-extras .stage-tool-count { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
-	.stage-extras .stage-tool[aria-pressed="true"] { color: var(--brand-fill); }
-}
 /* A phone: one column; the filters as a segmented row, the other tools after
    it; the list upright, or the card with Back, by data-view. */
 @media (max-width: 760px) {
 	.stage { display: flex; flex-direction: column; min-height: 0; }
 	:is(.liked, .practice) > .large-title { position: static; width: auto; height: auto; margin: 8px 0 14px; overflow: visible; clip-path: none; }
-	.stage-palette { flex-wrap: nowrap; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+	.stage-palette { justify-self: stretch; flex-wrap: nowrap; justify-content: space-between; gap: 8px; margin-bottom: 14px; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+	.stage-tool { width: auto; height: auto; display: inline-flex; gap: 6px; min-height: 36px; padding: 0 10px; font: 500 14px/1 var(--font-ui); }
+	.stage-tool::after { display: none; }
+	.stage-tool[aria-pressed="true"] { box-shadow: none; color: var(--ink); }
+	.stage-tool-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+	.stage-tool-count { position: static; font-size: 12px; }
+	.stage-tray { justify-self: stretch; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+	.stage-tray-nav, .stage-tray-index { display: none; }
+	.stage-chip::before { display: none; }
+	.stage-chip-dot { display: inline-block; width: 6px; height: 6px; margin: 0 5px 1px 0; border-radius: 50%; background: var(--brand); vertical-align: middle; }
 	.stage-filters { flex: 1 1 auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: var(--glass-fill); }
 	.stage-extras { flex: none; gap: 0; }
 	.stage-filters + .stage-extras::before { display: none; }
@@ -3420,12 +3439,12 @@ body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: no
 	.stage-card { max-width: none; margin: 0 0 20px; padding: 18px 18px 20px; }
 	.stage-sheet { display: none; }
 	/* The list view keeps the card above the list when it has something to say (Practice at rest); a hint for the wide screen is left out. */
-	.stage[data-view="list"] .stage-card:empty, .stage[data-view="card"] .stage-strip { display: none; }
+	.stage[data-view="list"] .stage-card:empty, .stage[data-view="card"] .stage-tray { display: none; }
 	.stage[data-view="card"] .stage-palette, .stage[data-view="card"] .stage-find { display: none; }
 	.stage[data-view="card"] .stage-back { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0 6px -12px; border-radius: 50%; color: var(--brand); }
 	.stage[data-view="card"]:not([data-playing]) .stage-back:hover { background: var(--row-hover); }
 	.stage[data-playing] .stage-back { visibility: hidden; }
-	.stage[data-playing] :is(.stage-strip, .stage-find) { display: none; }
+	.stage[data-playing] :is(.stage-tray, .stage-find) { display: none; }
 	.stage-strip { flex-direction: column; gap: 0; padding: 0; overflow: visible; scroll-snap-type: none; border-radius: 14px; background: var(--card); }
 	.stage-chip { width: auto; min-height: 56px; padding: 8px 40px 8px 16px; border: 0; border-radius: 0; }
 	.stage-chip + .stage-chip::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: 0.5px solid var(--line); }
@@ -3433,9 +3452,8 @@ body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: no
 	.stage-chip > span { font-size: 13px; }
 	.stage-chip > .icon { display: block; position: absolute; right: 14px; top: 50%; translate: 0 -50%; color: var(--faint); }
 	.stage-chip.is-on { box-shadow: none; background: var(--row-hover); }
-	.stage-chip.is-dim { opacity: 1; }
 	.stage-chip.is-dim > b { color: var(--ink-2); font-weight: 500; }
 	.stage-card-head h2 { font-size: 30px; }
 	.stage-note h2, .stage-big { font-size: 24px; }
 }
-@media (prefers-reduced-motion: reduce) { .stage-loading i { animation-duration: 2s; } .stage[data-playing] :is(.stage-palette, .stage-strip) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .stage-loading i { animation-duration: 2s; } .stage[data-playing] :is(.stage-palette, .stage-tray) { transition: none; } .stage-tool::after { transition: none; } }

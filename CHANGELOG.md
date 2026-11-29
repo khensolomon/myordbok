@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1227
+
+- The stage's tools as an editor's: the palette a floating capsule of icons (a count on a filter, the name on hover), the strip a floating tray with a coloured edge for each word's stage, arrows that move the choice and the position
+
 ## 26.11.29+1226
 
 - The stage's card is a box of its own; Find a word opens under its tool like Settings; the tools keep their width when pressed; finding or moving through words no longer redraws the page

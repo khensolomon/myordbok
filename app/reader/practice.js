@@ -91,7 +91,7 @@ export function view(ctx) {
 			if (NARROW.matches) st.card.replaceChildren(settings());
 			else {
 				// The button was redrawn with the palette: the sheet hangs under the new one.
-				const gear = /** @type {HTMLButtonElement} */ (st.root.querySelector('.stage-tool[title="' + t('Settings') + '"]') ?? button);
+				const gear = /** @type {HTMLButtonElement} */ (st.root.querySelector('.stage-tool[data-label="' + t('Settings') + '"]') ?? button);
 				st.openSheet(gear, settings(), () => {
 					settingsOpen = false;
 					st.setPalette(tools());

@@ -48,6 +48,11 @@ export function stage(o) {
 	const card = h('div', { class: 'stage-card' });
 	const back = h('a', { class: 'stage-back', href: location.pathname, 'aria-label': t('Back') }, icon(ICONS.back, 22));
 	const strip = h('ul', { class: 'stage-strip', role: 'listbox', 'aria-label': t('Words') });
+	// The tray around the strip on a wide screen: arrows that move the choice, and the position.
+	const prev = h('button', { type: 'button', class: 'stage-tray-nav', 'aria-label': t('Previous word') }, icon(ICONS.back, 16));
+	const next = h('button', { type: 'button', class: 'stage-tray-nav', 'aria-label': t('Next word') }, icon(ICONS.chevron, 16));
+	const index = h('span', { class: 'stage-tray-index', 'aria-live': 'polite' });
+	const tray = h('div', { class: 'stage-tray', hidden: true }, prev, strip, next, index);
 	const sheetBody = h('div', { class: 'stage-sheet-body' });
 	const sheet = h('div', { class: 'stage-sheet', role: 'dialog', hidden: true }, h('i', { class: 'stage-sheet-arrow', 'aria-hidden': 'true' }), sheetBody);
 	/**
@@ -69,7 +74,16 @@ export function stage(o) {
 		sheet.style.setProperty('--arrow-right', `${a.width / 2}px`);
 		/** @type {HTMLElement | null} */ (sheetBody.querySelector('input, button, a'))?.focus({ preventScroll: true });
 	};
-	const root = h('section', { class: 'stage', 'data-page': o.page, 'data-view': 'list' }, palette, back, card, strip, sheet);
+	const root = h('section', { class: 'stage', 'data-page': o.page, 'data-view': 'list' }, palette, back, card, tray, sheet);
+	/** Move the choice by one, within the strip. @param {1 | -1} by */
+	const step = (by) => {
+		const ids = chips.map((c) => c.id);
+		const at = chosen ? ids.indexOf(chosen) : -1;
+		const to = Math.min(Math.max(at + by, 0), ids.length - 1);
+		if (ids[to] !== undefined && ids[to] !== chosen) choose(ids[to], false);
+	};
+	prev.addEventListener('click', () => step(-1));
+	next.addEventListener('click', () => step(1));
 	root.insertBefore(find, back);
 	/** @type {(() => void) | null} */
 	let sheetClosed = null;
@@ -142,13 +156,23 @@ export function stage(o) {
 			else history.replaceState(history.state, '', here);
 		}
 		root.dataset.view = id ? 'card' : 'list';
-		for (const li of strip.children) {
-			const on = /** @type {HTMLElement} */ (li).dataset.id === id;
+		mark();
+		o.onChoose(id);
+	};
+	/** The chosen chip lit, the arrows and the position after it. */
+	const mark = () => {
+		let at = -1;
+		[...strip.children].forEach((li, i) => {
+			const on = /** @type {HTMLElement} */ (li).dataset.id === chosen;
+			if (on) at = i;
 			li.setAttribute('aria-selected', String(on));
 			li.classList.toggle('is-on', on);
 			if (on && !NARROW.matches) li.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-		}
-		o.onChoose(id);
+		});
+		const n = strip.children.length;
+		/** @type {HTMLButtonElement} */ (prev).disabled = at <= 0;
+		/** @type {HTMLButtonElement} */ (next).disabled = at < 0 ? n === 0 : at >= n - 1;
+		index.textContent = n ? `${at < 0 ? '–' : at + 1} / ${n}` : '';
 	};
 
 	strip.addEventListener('click', (e) => {
@@ -197,7 +221,7 @@ export function stage(o) {
 			const button = (/** @type {Tool} */ tool) => {
 				const b = h(
 					'button',
-					{ type: 'button', class: `stage-tool${tool.filter ? ' is-filter' : ''}`, title: tool.label, 'aria-label': tool.label, 'aria-pressed': tool.pressed === undefined ? null : String(tool.pressed) },
+					{ type: 'button', class: `stage-tool${tool.filter ? ' is-filter' : ''}`, 'data-label': tool.label, 'aria-label': tool.label, 'aria-pressed': tool.pressed === undefined ? null : String(tool.pressed) },
 					icon(tool.icon, 18),
 					h('span', { class: 'stage-tool-label' }, tool.label),
 					tool.count !== undefined ? h('small', { class: 'stage-tool-count' }, String(tool.count)) : null,
@@ -224,7 +248,7 @@ export function stage(o) {
 				...list.map((c) =>
 					h(
 						'li',
-						{ role: 'option', 'data-id': c.id, class: `stage-chip${c.dim ? ' is-dim' : ''}`, 'aria-selected': 'false', tabindex: '-1', lang: c.lang },
+						{ role: 'option', 'data-id': c.id, 'data-stage': c.stage ?? (c.marked ? 'marked' : null), class: `stage-chip${c.dim ? ' is-dim' : ''}`, 'aria-selected': 'false', tabindex: '-1', lang: c.lang },
 						h('b', null, c.word),
 						h('span', null, ...(c.marked ? [h('i', { class: 'stage-chip-dot', 'aria-hidden': 'true' })] : []), c.note),
 						icon(ICONS.chevron, 14),
@@ -232,15 +256,8 @@ export function stage(o) {
 				),
 			);
 			strip.tabIndex = list.length ? 0 : -1;
-			strip.hidden = !list.length;
-			if (quiet) {
-				for (const li of strip.children) {
-					const on = /** @type {HTMLElement} */ (li).dataset.id === chosen;
-					li.setAttribute('aria-selected', String(on));
-					li.classList.toggle('is-on', on);
-				}
-				return;
-			}
+			tray.hidden = !list.length;
+			if (quiet) return mark();
 			const want = keep !== undefined ? keep : chosen;
 			const have = keep === null ? null : want && list.some((c) => c.id === want) ? want : NARROW.matches ? null : (list[0]?.id ?? null);
 			choose(have, false);
