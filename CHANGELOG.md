@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.29+1226
+
+- The stage's card is a box of its own; Find a word opens under its tool like Settings; the tools keep their width when pressed; finding or moving through words no longer redraws the page
+
 ## 26.11.29+1225
 
 - Liked and Practice, finished: the card sits in the upper part of the stage; a word's card in Practice shows its ladder of days and a Practise this word button; after a round the strip reads where each word moved; Settings is a small sheet under the gear; Liked's thumbs carry their names and the rated time reads once

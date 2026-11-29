@@ -157,7 +157,7 @@ export async function view(ctx) {
 		} else if (found && found.language === 'my') {
 			for (const s of found.entries.slice(0, 6)) list.append(h('div', { class: 'stage-sense' }, h('p', { class: 'stage-pos' }, posName(s.type)), h('p', { class: 'stage-my' }, plainSense(s.sense))));
 		} else list.append(h('p', { class: 'ws-quiet' }, t('The entry could not be read just now.')));
-		mine.replaceChildren(head, facts, h('p', { class: 'stage-pos' }, t('Whole entry')), list, thumbs);
+		mine.replaceChildren(head, facts, list, thumbs);
 	}
 
 	/**

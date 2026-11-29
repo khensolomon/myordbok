@@ -50,7 +50,27 @@ export function stage(o) {
 	const strip = h('ul', { class: 'stage-strip', role: 'listbox', 'aria-label': t('Words') });
 	const sheetBody = h('div', { class: 'stage-sheet-body' });
 	const sheet = h('div', { class: 'stage-sheet', role: 'dialog', hidden: true }, h('i', { class: 'stage-sheet-arrow', 'aria-hidden': 'true' }), sheetBody);
-	const root = h('section', { class: 'stage', 'data-page': o.page, 'data-view': 'list' }, palette, find, back, card, strip, sheet);
+	/**
+	 * A small sheet under a tool of the palette, its arrow at the tool's
+	 * middle; a click outside or Esc closes it (the caller sees `onClose`).
+	 * @param {HTMLButtonElement} anchor
+	 * @param {Node} content
+	 * @param {() => void} [onClose]
+	 */
+	const openSheet = (anchor, content, onClose) => {
+		closeSheet();
+		sheetBody.replaceChildren(content);
+		sheetClosed = onClose ?? null;
+		sheet.hidden = false;
+		const r = root.getBoundingClientRect();
+		const a = anchor.getBoundingClientRect();
+		sheet.style.top = `${a.bottom - r.top + 10}px`;
+		sheet.style.right = `${Math.max(0, r.right - a.right)}px`;
+		sheet.style.setProperty('--arrow-right', `${a.width / 2}px`);
+		/** @type {HTMLElement | null} */ (sheetBody.querySelector('input, button, a'))?.focus({ preventScroll: true });
+	};
+	const root = h('section', { class: 'stage', 'data-page': o.page, 'data-view': 'list' }, palette, back, card, strip, sheet);
+	root.insertBefore(find, back);
 	/** @type {(() => void) | null} */
 	let sheetClosed = null;
 	const closeSheet = () => {
@@ -71,12 +91,28 @@ export function stage(o) {
 	/** @type {string | null} */
 	let chosen = null;
 
+	/** @type {HTMLButtonElement | null} */
+	let findButton = null;
+	/** Wide: a sheet under the Find tool, like Settings; a phone: the field in the palette's place. */
 	const openFind = () => {
+		if (!NARROW.matches && findButton) {
+			find.hidden = false;
+			openSheet(findButton, find, () => {
+				find.hidden = true;
+				if (findInput.value) {
+					findInput.value = '';
+					o.onFind?.('');
+				}
+			});
+			findInput.focus();
+			return;
+		}
 		find.hidden = false;
 		palette.hidden = true;
 		findInput.focus();
 	};
 	const closeFind = () => {
+		if (find.closest('.stage-sheet')) return closeSheet();
 		find.hidden = true;
 		palette.hidden = false;
 		if (findInput.value) {
@@ -100,9 +136,10 @@ export function stage(o) {
 		if (id) url.searchParams.set('w', id);
 		else url.searchParams.delete('w');
 		const here = url.pathname + url.search;
+		// The address follows the choice; only a phone's choice is a new page (Back returns to the list).
 		if (here !== location.pathname + location.search) {
 			if (byUser && NARROW.matches) o.ctx.go(here);
-			else o.ctx.replace(here);
+			else history.replaceState(history.state, '', here);
 		}
 		root.dataset.view = id ? 'card' : 'list';
 		for (const li of strip.children) {
@@ -166,12 +203,14 @@ export function stage(o) {
 					tool.count !== undefined ? h('small', { class: 'stage-tool-count' }, String(tool.count)) : null,
 				);
 				b.addEventListener('click', () => (tool.id === 'find' ? openFind() : tool.press(/** @type {HTMLButtonElement} */ (b))));
+				if (tool.id === 'find') findButton = /** @type {HTMLButtonElement} */ (b);
 				return b;
 			};
 			const filters = tools.filter((tool) => tool.filter).map(button);
 			const extras = tools.filter((tool) => !tool.filter).map(button);
 			palette.replaceChildren(...(filters.length ? [h('div', { class: 'stage-filters' }, ...filters)] : []), ...(extras.length ? [h('div', { class: 'stage-extras' }, ...extras)] : []));
-			palette.hidden = !tools.length || !find.hidden;
+			if (!tools.some((tool) => tool.id === 'find')) findButton = null;
+			palette.hidden = !tools.length || (!find.hidden && !find.closest('.stage-sheet'));
 		},
 		/**
 		 * @param {import('./stage-data.js').Chip[]} list
@@ -215,25 +254,7 @@ export function stage(o) {
 		chosen: () => chosen,
 		chips: () => chips,
 		closeFind,
-		/**
-		 * A small sheet under a tool of the palette, its arrow at the tool's
-		 * middle; a click outside or Esc closes it. Pressing the tool again
-		 * closes it too (the caller sees `onClose`).
-		 * @param {HTMLButtonElement} anchor
-		 * @param {Node} content
-		 * @param {() => void} [onClose]
-		 */
-		openSheet(anchor, content, onClose) {
-			sheetBody.replaceChildren(content);
-			sheetClosed = onClose ?? null;
-			sheet.hidden = false;
-			const r = root.getBoundingClientRect();
-			const a = anchor.getBoundingClientRect();
-			sheet.style.top = `${a.bottom - r.top + 10}px`;
-			sheet.style.right = `${Math.max(0, r.right - a.right)}px`;
-			sheet.style.setProperty('--arrow-right', `${a.width / 2}px`);
-			/** @type {HTMLElement | null} */ (sheetBody.querySelector('input, button, a'))?.focus({ preventScroll: true });
-		},
+		openSheet,
 		closeSheet,
 		sheetOpen: () => !sheet.hidden,
 	};

@@ -3300,15 +3300,23 @@ body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: no
 .stage-palette[hidden], .stage-find[hidden], .stage-strip[hidden] { display: none; }
 .stage-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: 500 14px/1 var(--font-ui); cursor: pointer; }
 .stage-tool:hover { background: var(--row-hover); color: var(--ink); }
-.stage-tool[aria-pressed="true"] { background: var(--glass-fill); color: var(--ink); font-weight: 600; }
+.stage-tool[aria-pressed="true"] { background: var(--glass-fill); color: var(--ink); }
 .stage-tool-count { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stage-tool[aria-pressed="true"] .stage-tool-count { color: var(--brand-fill); }
 .stage-find { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--glass-fill); color: var(--muted); }
+.stage-sheet .stage-find { margin: 6px -6px 0; background: none; }
+.stage-sheet .stage-find-close { display: none; }
+.stage-sheet .stage-find-input, .stage-sheet .stage-find-input:focus, .stage-sheet .stage-find-input:focus-visible { border: 0; outline: none; box-shadow: none; background: transparent; appearance: none; -webkit-appearance: none; }
+.stage-find-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.stage-sheet:has(.stage-find) { padding-bottom: 6px; }
 .stage-find-input { flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; color: var(--ink); font: 16px var(--font-ui); outline: none; }
 .stage-find-close { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
 .stage-find-close:hover { background: var(--row-hover); color: var(--ink); }
 .stage-back { display: none; }
-.stage-card { align-self: start; justify-self: center; width: 100%; max-width: 580px; padding: clamp(16px, 9vh, 96px) 0 24px; min-width: 0; }
+.stage-card { align-self: start; justify-self: center; width: 100%; max-width: 620px; min-width: 0; margin: clamp(12px, 7vh, 72px) 0 24px; padding: 26px 30px 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 1px 2px rgba(23, 32, 43, 0.04), 0 4px 14px rgba(23, 32, 43, 0.05); }
+/* A round brings its own bubble; the card steps back. */
+.stage-card:has(.stage-round) { padding: 0; border: 0; background: none; box-shadow: none; }
+.stage-card:empty { display: none; }
 .stage-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0 0 6px; }
 .stage-card-head h2 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
 .stage-card-head h2:lang(my) { font-size: 30px; letter-spacing: 0; line-height: 1.5; }
@@ -3328,7 +3336,7 @@ body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: no
 .stage-thumb.is-on { border-color: var(--brand-fill); background: var(--term-tint); color: var(--brand-fill); }
 .stage-thumb:disabled { opacity: 0.5; cursor: default; }
 .stage-rate-note { margin: 0 0 0 6px; }
-.stage-loading, .stage-loading-line { display: flex; align-items: center; gap: 10px; min-height: 120px; color: var(--muted); font-size: 14px; }
+.stage-loading, .stage-loading-line { display: flex; align-items: center; gap: 10px; min-height: 80px; color: var(--muted); font-size: 14px; }
 .stage-loading-line { min-height: 48px; }
 .stage-loading i { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: stage-spin 0.9s linear infinite; }
 @keyframes stage-spin { to { transform: rotate(360deg); } }
@@ -3409,11 +3417,10 @@ body:is([data-route="liked"], [data-route="practice"]) main#view { max-width: no
 	.stage-extras .stage-tool { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
 	.stage-extras .stage-tool-label, .stage-extras .stage-tool-count { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 	.stage-extras .stage-tool[aria-pressed="true"] { background: var(--glass-fill); color: var(--brand-fill); }
-	.stage-card { max-width: none; padding: 0 0 24px; }
+	.stage-card { max-width: none; margin: 0 0 20px; padding: 18px 18px 20px; }
 	.stage-sheet { display: none; }
 	/* The list view keeps the card above the list when it has something to say (Practice at rest); a hint for the wide screen is left out. */
 	.stage[data-view="list"] .stage-card:empty, .stage[data-view="card"] .stage-strip { display: none; }
-	.stage[data-view="list"] .stage-card { padding-bottom: 18px; }
 	.stage[data-view="card"] .stage-palette, .stage[data-view="card"] .stage-find { display: none; }
 	.stage[data-view="card"] .stage-back { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0 6px -12px; border-radius: 50%; color: var(--brand); }
 	.stage[data-view="card"]:not([data-playing]) .stage-back:hover { background: var(--row-hover); }
