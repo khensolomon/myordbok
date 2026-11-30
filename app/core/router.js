@@ -68,6 +68,30 @@ function transition(kind, outlet, swap) {
 	setTimeout(end, 600);
 }
 
+/**
+ * A skeleton of a page not yet fetched: the shape of what is coming, in
+ * light bars that shimmer (app.css). An entry: the word, its lines of
+ * meaning; the rest: a title and lines.
+ * @param {string} route
+ */
+function skeleton(route) {
+	const bar = (/** @type {string} */ w, /** @type {string} */ h) => {
+		const b = document.createElement('i');
+		b.style.width = w;
+		b.style.height = h;
+		return b;
+	};
+	const el = document.createElement('section');
+	el.className = `page page-skeleton page-skeleton-${route}`;
+	el.setAttribute('aria-busy', 'true');
+	el.setAttribute('aria-label', t('Loading…'));
+	const rows = route === 'definition'
+		? [['46%', '34px'], ['22%', '12px'], ['', '0'], ['88%'], ['72%'], ['', '0'], ['30%', '12px'], ['92%'], ['64%'], ['', '0'], ['84%'], ['56%']]
+		: [['58%', '30px'], ['', '0'], ['90%'], ['82%'], ['70%'], ['', '0'], ['86%'], ['60%'], ['76%']];
+	for (const [w, h = '14px'] of rows) el.append(w ? bar(w, h) : Object.assign(document.createElement('b'), { className: 'page-skeleton-gap' }));
+	return el;
+}
+
 /** @returns {string} A key for a history entry, kept in its state. */
 function entryKey() {
 	return Math.random().toString(36).slice(2, 10);
@@ -147,23 +171,24 @@ export function startRouter(outlet, onRoute) {
 		const ctx = { query: url.searchParams, go, replace };
 		startProgress();
 		try {
-			let mod;
-			try {
-				mod = await route.load();
-			} catch (err) {
-				if (mine === token && reloadOnce()) return;
-				throw err;
-			}
-			const node = await mod.view(ctx);
-			if (mine !== token) return; // a newer navigation won
-			endProgress();
 			// Pushed pages come in sideways; a page gone back to only when a
 			// button asked (a swipe back has moved the pages already). One tab
 			// to another is a switch.
 			const moving = how === 'push' || (how === 'pop' && slideNextPop);
 			const kind = !moving ? null : how === 'push' && TABS.has(route.name) && wasTab ? 'tab' : how === 'push' ? 'push' : 'pop';
 			if (how === 'pop') slideNextPop = false;
-			transition(kind, outlet, () => {
+			const ready = (async () => {
+				let mod;
+				try {
+					mod = await route.load();
+				} catch (err) {
+					if (mine === token && reloadOnce()) return null;
+					throw err;
+				}
+				return { mod, node: await mod.view(ctx) };
+			})();
+			/** The page put in place: its title, and where it is scrolled to. @param {Node} node @param {any} mod */
+			const place = (node, mod) => {
 				outlet.replaceChildren(node);
 				// A view may name itself once it knows what it shows (an entry: the word and its first meanings).
 				const title = ctx.title ?? (mod.title ? mod.title(ctx) : null);
@@ -175,7 +200,28 @@ export function startRouter(outlet, onRoute) {
 				if (typeof saved === 'number') scrollPageTo(saved);
 				else if (target) target.scrollIntoView();
 				else scrollPageTo(0);
-			});
+			};
+			// A page that is quick comes in whole. One that has to be fetched
+			// does not hold the slide: a skeleton of it slides in at once, and
+			// the page fades in over it when it is ready.
+			const quick = await Promise.race([ready, new Promise((r) => setTimeout(() => r(undefined), 80))]);
+			if (mine !== token) return; // a newer navigation won
+			if (quick === null) return;
+			if (quick) {
+				endProgress();
+				transition(kind, outlet, () => place(quick.node, quick.mod));
+			} else {
+				if (kind) transition(kind, outlet, () => {
+					outlet.replaceChildren(skeleton(route.name));
+					scrollPageTo(0);
+				});
+				const got = await ready;
+				if (mine !== token) return;
+				endProgress();
+				if (got === null) return;
+				if (got.node instanceof HTMLElement && outlet.firstElementChild?.classList.contains('page-skeleton')) got.node.dataset.ready = '';
+				place(got.node, got.mod);
+			}
 			window.dispatchEvent(new CustomEvent('mo:navigated', { detail: route.name }));
 		} catch (err) {
 			if (mine !== token) return;

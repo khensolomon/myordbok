@@ -527,8 +527,8 @@ body[data-route="definition"] .search-bar { display: block; }
 	main#view[data-nav="push"] { z-index: 3; }
 	main#view[data-nav="pop"] { z-index: 1; }
 	.page-ghost[data-leave="push"] { animation: leave-push 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
-	main#view > [data-enter="push"] { animation: enter-push 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) both; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.1); }
-	.page-ghost[data-leave="pop"] { z-index: 4; animation: leave-pop 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) both; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.1); }
+	main#view > [data-enter="push"] { animation: enter-push 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) both; box-shadow: -1px 0 10px rgba(0, 0, 0, 0.05); }
+	.page-ghost[data-leave="pop"] { z-index: 4; animation: leave-pop 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) both; box-shadow: -1px 0 10px rgba(0, 0, 0, 0.05); }
 	main#view > [data-enter="pop"] { animation: enter-pop 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
 	.page-ghost[data-leave="tab"] { animation: leave-tab 0.16s ease-out both; }
 	main#view > [data-enter="tab"] { animation: enter-tab 0.16s ease-in both; }
@@ -3541,3 +3541,19 @@ body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) m
 .link-result:empty { display: none; }
 .link-card .ws-providers { margin-top: 4px; }
 @media (max-width: 760px) { .link-card { margin-top: 8px; padding: 20px 18px 22px; } .link-card h2 { font-size: 26px; } }
+
+/* A page not yet fetched (router.js, skeleton()): the shape of what is
+   coming in light bars that shimmer; the page fades in over it, each part
+   a little after the one before. */
+.page-skeleton { display: grid; gap: 12px; align-content: start; min-height: 60vh; }
+.page-skeleton i { display: block; border-radius: 7px; background: linear-gradient(90deg, var(--glass-fill) 0%, color-mix(in srgb, var(--glass-fill) 40%, var(--ground)) 50%, var(--glass-fill) 100%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+.page-skeleton i[style*="34px"], .page-skeleton i[style*="30px"] { border-radius: 9px; margin-bottom: 2px; }
+.page-skeleton-gap { display: block; height: 10px; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+main#view > [data-ready] > * { animation: content-in 0.32s ease-out both; }
+main#view > [data-ready] > :nth-child(2) { animation-delay: 0.04s; }
+main#view > [data-ready] > :nth-child(3) { animation-delay: 0.08s; }
+main#view > [data-ready] > :nth-child(4) { animation-delay: 0.12s; }
+main#view > [data-ready] > :nth-child(n + 5) { animation-delay: 0.16s; }
+@keyframes content-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .page-skeleton i { animation: none; } main#view > [data-ready] > * { animation: none; } }

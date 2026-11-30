@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.30+1240
+
+- A page that has to be fetched no longer holds the slide: a skeleton of it (light bars that shimmer, shaped for an entry or a page) slides in at once, and the page fades in over it part by part when it is ready; a quick page comes in whole as before. The sliding page's shadow is lighter
+
 ## 26.11.30+1239
 
 - Page transitions done by hand instead of the browser's view transitions, which snapshotted whole pages and stuttered: the page left stays as a ghost where it was while the next slides over it; transforms and opacity only, so the phone's compositor does it
