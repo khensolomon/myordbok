@@ -24,24 +24,48 @@ const KEPT_MAX = 16;
 const TABS = new Set(['home', 'liked', 'practice', 'more']);
 
 /**
- * Shows the next page with the browser's view transition where there is
- * one (iOS 18, Chrome 111: both apps), the pages sliding as a native stack
- * does, by `html[data-nav]` (app.css): push, pop, or a switch between tabs.
- * Elsewhere, at once (the page's own `data-enter` eases it in, app.css).
+ * Shows the next page as a native stack does, under 1024px: the page left
+ * stays as a ghost (fixed where it was on the screen, clipped to the
+ * window) while the next one slides in over it, or slides out from over it
+ * on Back; one tab to another is a cross-fade. Only transforms and opacity
+ * move (app.css, data-leave / data-enter), which the compositor does
+ * without a repaint, so it is smooth on a phone. Elsewhere, at once.
  * @param {'push' | 'pop' | 'tab' | null} kind  null: no transition.
+ * @param {HTMLElement} outlet
  * @param {() => void} swap  Puts the next page in.
  */
-function transition(kind, swap) {
-	const doc = /** @type {Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }} */ (document);
-	if (!kind || !doc.startViewTransition || !matchMedia('(max-width: 1023px)').matches) return swap();
-	document.documentElement.dataset.nav = kind;
-	const done = () => delete document.documentElement.dataset.nav;
-	try {
-		doc.startViewTransition(swap).finished.then(done, done);
-	} catch {
-		done();
-		swap();
-	}
+function transition(kind, outlet, swap) {
+	const leaving = outlet.firstElementChild;
+	if (!kind || !(leaving instanceof HTMLElement) || !matchMedia('(max-width: 1023px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+	// The ghost: the page left, held where it was on the screen.
+	const box = outlet.getBoundingClientRect();
+	const ghost = document.createElement('div');
+	ghost.className = 'page-ghost';
+	ghost.dataset.leave = kind;
+	// Where the outlet is on the screen, with its gutters, so the page sits as it did.
+	ghost.style.top = `${Math.max(0, box.top)}px`;
+	ghost.style.left = `${box.left}px`;
+	ghost.style.width = `${box.width}px`;
+	ghost.style.padding = getComputedStyle(outlet).padding;
+	leaving.style.transform = `translateY(${Math.min(0, box.top)}px)`;
+	leaving.removeAttribute('data-enter');
+	ghost.append(leaving);
+	outlet.dataset.nav = kind;
+	outlet.before(ghost);
+	swap();
+	const entering = outlet.firstElementChild;
+	if (entering instanceof HTMLElement) entering.dataset.enter = kind;
+	let ended = false;
+	const end = () => {
+		if (ended) return;
+		ended = true;
+		ghost.remove();
+		leaving.style.transform = '';
+		delete outlet.dataset.nav;
+		if (entering instanceof HTMLElement) entering.removeAttribute('data-enter');
+	};
+	ghost.addEventListener('animationend', (e) => e.target === ghost && end());
+	setTimeout(end, 600);
 }
 
 /** @returns {string} A key for a history entry, kept in its state. */
@@ -99,7 +123,7 @@ export function startRouter(outlet, onRoute) {
 			endProgress();
 			const slide = slideNextPop;
 			slideNextPop = false;
-			transition(slide ? 'pop' : null, () => {
+			transition(slide ? 'pop' : null, outlet, () => {
 				outlet.replaceChildren(keptPage.node);
 				document.title = keptPage.title;
 				const saved = history.state?.scroll;
@@ -139,8 +163,7 @@ export function startRouter(outlet, onRoute) {
 			const moving = how === 'push' || (how === 'pop' && slideNextPop);
 			const kind = !moving ? null : how === 'push' && TABS.has(route.name) && wasTab ? 'tab' : how === 'push' ? 'push' : 'pop';
 			if (how === 'pop') slideNextPop = false;
-			transition(kind, () => {
-				if (node instanceof HTMLElement && moving && !document.documentElement.dataset.nav) node.dataset.enter = how;
+			transition(kind, outlet, () => {
 				outlet.replaceChildren(node);
 				// A view may name itself once it knows what it shows (an entry: the word and its first meanings).
 				const title = ctx.title ?? (mod.title ? mod.title(ctx) : null);

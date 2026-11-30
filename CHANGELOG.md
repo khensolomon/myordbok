@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.30+1239
+
+- Page transitions done by hand instead of the browser's view transitions, which snapshotted whole pages and stuttered: the page left stays as a ghost where it was while the next slides over it; transforms and opacity only, so the phone's compositor does it
+
 ## 26.11.30+1238
 
 - Pages move as a native stack's under 1024px, in the apps and on phones with view transitions (iOS 18, Chrome 111): a page opened slides in over the one left, which drifts back and dims; Back the reverse; one tab to another a cross-fade; the bars stay. Elsewhere as before
