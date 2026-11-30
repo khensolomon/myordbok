@@ -18,9 +18,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to dev (or a pull request) cancels the run it supersedes;
+# a push to master, the live release, is never cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/dev' }}
 
 jobs:
   test:

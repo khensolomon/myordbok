@@ -66,6 +66,8 @@ jobs:
     name: Android (${{ inputs.build }})
     if: inputs.build == 'test-apk' || inputs.build == 'play-aab'
     runs-on: ubuntu-latest
+    # A build that hangs ends here, not at the runner's six hours.
+    timeout-minutes: 45
     steps:
       - name: The upload key, for a Play bundle
         if: env.PLAY == 'true'
@@ -212,6 +214,7 @@ jobs:
     # Apple takes only builds made with the current SDK (iOS 27 from April
     # 2027); this image carries Xcode 27 (github.blog changelog 2026-10-16).
     runs-on: xcode-27
+    timeout-minutes: 60
     steps:
       - name: The iOS SDK is 27 or later
         run: |
