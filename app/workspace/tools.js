@@ -329,6 +329,15 @@ export function toolsPane() {
 						h('li', null, 'On GitHub: ', h('b', null, 'Run workflow'), ', paste it into ', h('b', null, 'Command'), ', run'),
 						h('li', null, 'The run is titled by the command; what it found shows below'),
 					),
+					// What a run costs and where it stops: GitHub's free runners on a public repository.
+					h(
+						'ul',
+						{ class: 'tools-limits', 'aria-label': 'How a run goes' },
+						h('li', null, 'Builds run on GitHub\u2019s own runners, free for a public repository; Android in about 10 minutes, iOS in 15 to 25.'),
+						h('li', null, 'A build that hangs is stopped at 45 minutes (Android) or 60 (iOS); it fails, nothing is uploaded.'),
+						h('li', null, 'At most 5 iOS builds run at once; later ones queue.'),
+						h('li', null, 'The website deploys itself on every push: dev to beta, master to live. A newer push to dev cancels the beta deploy it supersedes.'),
+					),
 				),
 			),
 			h('section', { class: 'tools-card tools-recent', 'aria-label': 'Recent runs' }, h('div', { class: 'tools-recent-head' }, h('h2', null, 'Recent runs'), again), runsNote, runsList),

@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.30+1241
+
+- Tools says how a run goes: free runners, how long a build takes and where a hung one is stopped, how many iOS builds run at once, and that the website deploys itself on every push
+
 ## 26.11.30+1240
 
 - A page that has to be fetched no longer holds the slide: a skeleton of it (light bars that shimmer, shaped for an entry or a page) slides in at once, and the page fades in over it part by part when it is ready; a quick page comes in whole as before. The sliding page's shadow is lighter
