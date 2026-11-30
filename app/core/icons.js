@@ -32,6 +32,8 @@ export const ICONS = Object.freeze({
 	warning: '<path d="M12 4.2 20.5 19H3.5z"/><path d="M12 9.6v4.2"/><circle cx="12" cy="16.6" r=".7" fill="currentColor" stroke="none"/>',
 	plus: '<path d="M12 5.5v13M5.5 12h13"/>',
 	github: '<path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6 0C6.5 2.8 5.5 3.1 5.5 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+	phone: '<rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M10.5 17.5h3"/>',
+	computer: '<rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M8 19.5h8M12 16v3.5"/>',
 	check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
 	info: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5"/><path d="M12 8.1v.1"/>',
 	notice: '<path d="M4.5 10v4a1 1 0 0 0 1 1H8l6 4V5L8 9H5.5a1 1 0 0 0-1 1z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/>',

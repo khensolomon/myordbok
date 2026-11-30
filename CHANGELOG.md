@@ -1,5 +1,10 @@
 # Changelog
 
+## 26.11.30+1237
+
+- More and Liked draw themselves again when the app is linked to an account (or signed out), as the tab's picture already did
+- Link the app as one card: who is signed in, the code large as the app shows it (written four-dash-four as typed), the device asking with its icon, Link this device and Not me
+
 ## 26.11.29+1236
 
 - A long word in the tray wraps to a second line instead of being cut; the whole word shows on hover

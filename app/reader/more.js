@@ -22,7 +22,7 @@
 import { analyticsAvailable, getChoice, setChoice } from '../core/consent.js';
 import { h, icon } from '../core/dom.js';
 import { ICONS } from '../core/icons.js';
-import { member, providerLinks, signOut } from '../core/member.js';
+import { member, providerLinks, redrawOnMemberChange, signOut } from '../core/member.js';
 import { getTheme, setTheme } from '../core/prefs.js';
 import { SUPPORTER, TIPS, buy, products, restore, storeAvailable, supportState } from '../core/support.js';
 import { getAppSection } from '../core/get-app.js';
@@ -44,7 +44,7 @@ export async function view(ctx) {
 	// Sent here to sign in (rating a meaning): back there afterwards.
 	const asked = ctx.query.get('return');
 	const back = asked && /^\/(?!\/)[^\\\s]*$/.test(asked) && !asked.startsWith('/api/') ? asked : '/more';
-	return h(
+	const page = h(
 		'section',
 		{ class: 'page you-page' },
 		h('h1', { class: 'large-title' }, t('More')),
@@ -68,6 +68,8 @@ export async function view(ctx) {
 		),
 		h('p', { class: 'you-copy' }, '© MyOrdbok', versionText()),
 	);
+	redrawOnMemberChange(page, ctx, me);
+	return page;
 }
 
 /**

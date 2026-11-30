@@ -3493,3 +3493,34 @@ body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) m
 	.stage-note h2, .stage-big { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .stage-loading i { animation-duration: 2s; } .stage[data-playing] :is(.stage-palette, .stage-tray) { transition: none; } .stage-tool::after { transition: none; } }
+
+/* ---------------------------------------------------------- link the app
+   /link (reader/link.js): one card, in the iOS sign-in sheet or a tab. */
+.link { max-width: 520px; }
+@media (min-width: 761px) { .link { margin-inline: auto; } .link-card { margin-top: 40px; } }
+.link > .large-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.link-card { margin: 24px 0 0; padding: 26px 28px 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 1px 2px rgba(23, 32, 43, 0.04), 0 4px 14px rgba(23, 32, 43, 0.05); }
+.link-card h2 { margin: 0 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.link-who { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.link-lead { margin: 0 0 16px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.link-mark { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 0 16px; border-radius: 50%; background: var(--term-tint); color: var(--brand-fill); }
+.link-mark.is-done { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.link-code { display: grid; gap: 8px; margin: 18px 0 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.link-code-field { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--ground); color: var(--ink); font: 700 28px/1.2 var(--font-ui); letter-spacing: 0.12em; text-align: center; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.link-code-field::placeholder { color: var(--faint); font-weight: 600; letter-spacing: 0.12em; }
+.link-code-field:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.link-code-field:disabled { opacity: 0.6; }
+.link-code-still { display: grid; gap: 4px; margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+.link-code-still b { font: 700 24px/1.2 var(--font-ui); letter-spacing: 0.12em; color: var(--ink); }
+.link-asking { margin-top: 18px; }
+.link-asking > p:only-child { margin: 0; }
+.link-device { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--glass-fill); }
+.link-device p { margin: 0; font-size: 16px; line-height: 1.45; }
+.link-device-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--card); color: var(--brand-fill); box-shadow: 0 1px 2px rgba(23, 32, 43, 0.08); }
+.link-warn { margin: 10px 0 0; font-size: 13px; line-height: 1.5; }
+.link-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.link-approve { flex: 1 1 auto; justify-content: center; }
+.link-result { margin: 12px 0 0; font-size: 14px; color: var(--danger); }
+.link-result:empty { display: none; }
+.link-card .ws-providers { margin-top: 4px; }
+@media (max-width: 760px) { .link-card { margin-top: 8px; padding: 20px 18px 22px; } .link-card h2 { font-size: 26px; } }

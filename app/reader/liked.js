@@ -16,7 +16,7 @@ import { reviewed } from '#shared/quiz.js';
 import { h, icon } from '../core/dom.js';
 import { renderMarkup } from '../core/markup.js';
 import { ICONS } from '../core/icons.js';
-import { member, providerLinks } from '../core/member.js';
+import { member, providerLinks, redrawOnMemberChange } from '../core/member.js';
 import { definitionHref } from '../core/routes.js';
 import { lookup, react, workspaceRatings } from '../data/api.js';
 import { ago, posName, t } from '../i18n/index.js';
@@ -46,6 +46,7 @@ export async function view(ctx) {
 		},
 	});
 	page.append(st.root);
+	redrawOnMemberChange(page, ctx, me);
 	/** @type {Array<RatedEntry | RatedSense>} */
 	let items = [];
 	/** @type {import('../data/api.js').RatingsCounts | null} */

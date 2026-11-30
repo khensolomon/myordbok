@@ -63,6 +63,27 @@ export function signInHref(provider, back = '/workspace') {
 	return `/api/auth/${provider}/start?return=${encodeURIComponent(back)}&n=${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/**
+ * A page drawn for one member is drawn again when the member changes
+ * (the app linked to an account, a sign-out), as long as it is still
+ * shown: More, Liked and the link page say who is signed in.
+ * @param {Element} root  The page's element.
+ * @param {import('./routes.js').ViewContext} ctx
+ * @param {Member | null} drawnFor
+ */
+export function redrawOnMemberChange(root, ctx, drawnFor) {
+	const was = drawnFor?.id ?? null;
+	const follow = (/** @type {Event} */ e) => {
+		if (!root.isConnected) return document.removeEventListener('mo:member', follow);
+		const now = /** @type {CustomEvent<Member | null>} */ (e).detail?.id ?? null;
+		if (now !== was) {
+			document.removeEventListener('mo:member', follow);
+			ctx.replace(location.pathname + location.search);
+		}
+	};
+	document.addEventListener('mo:member', follow);
+}
+
 export async function signOut() {
 	await postJSON('/api/auth/signout');
 	await member({ fresh: true });
