@@ -520,6 +520,26 @@ body[data-route="definition"] .search-bar { display: block; }
 	main#view > [data-enter="pop"] { animation: enter-pop 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 	main#view { overflow-x: clip; }
 
+	/* With a view transition (router.js, html[data-nav]) both pages move, as
+	   a native stack's do: the page pushed slides in over the one left, which
+	   drifts back and dims; gone back, the reverse; one tab to another, a
+	   cross-fade. Only the page takes part: the bars stay. */
+	main#view { view-transition-name: page; }
+	.app-nav { view-transition-name: tabs; }
+	.search-bar { view-transition-name: bar; }
+	.site-header { view-transition-name: head; }
+	::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(tabs), ::view-transition-new(tabs), ::view-transition-old(bar), ::view-transition-new(bar), ::view-transition-old(head), ::view-transition-new(head) { animation: none; }
+	::view-transition-group(tabs), ::view-transition-group(bar), ::view-transition-group(head) { z-index: 2; animation: none; }
+	::view-transition-old(page), ::view-transition-new(page) { background: var(--ground); }
+	::view-transition-group(page) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+	::view-transition-old(page), ::view-transition-new(page) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); mix-blend-mode: normal; }
+	html[data-nav="push"]::view-transition-old(page) { animation-name: nav-drift-back; }
+	html[data-nav="push"]::view-transition-new(page) { animation-name: nav-slide-in; box-shadow: -12px 0 32px rgba(0, 0, 0, 0.12); }
+	html[data-nav="pop"]::view-transition-old(page) { animation-name: nav-slide-out; z-index: 1; box-shadow: -12px 0 32px rgba(0, 0, 0, 0.12); }
+	html[data-nav="pop"]::view-transition-new(page) { animation-name: nav-drift-forward; }
+	html[data-nav="tab"]::view-transition-old(page) { animation: nav-fade-out 0.16s ease-out; }
+	html[data-nav="tab"]::view-transition-new(page) { animation: nav-fade-in 0.16s ease-in; }
+
 	/* The search screen: while the field has focus, the bar covers the
 	   window, the field at the top with Cancel at its end, the suggestions
 	   (or this device's recent searches) under it. The page under stays
@@ -541,6 +561,17 @@ body[data-route="definition"] .search-bar { display: block; }
 
 @keyframes enter-push { from { transform: translateX(36px); opacity: 0; } }
 @keyframes enter-pop { from { transform: translateX(-36px); opacity: 0; } }
+@keyframes nav-slide-in { from { transform: translateX(100%); } }
+@keyframes nav-slide-out { to { transform: translateX(100%); } }
+@keyframes nav-drift-back { to { transform: translateX(-28%); filter: brightness(0.92); } }
+@keyframes nav-drift-forward { from { transform: translateX(-28%); filter: brightness(0.92); } }
+@keyframes nav-fade-out { to { opacity: 0; } }
+@keyframes nav-fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(page), ::view-transition-new(page) { animation-name: none !important; }
+	html[data-nav]::view-transition-old(page) { animation: nav-fade-out 0.12s ease-out !important; box-shadow: none; }
+	html[data-nav]::view-transition-new(page) { animation: nav-fade-in 0.12s ease-in !important; box-shadow: none; }
+}
 
 /* Home: the logo with the language line above the search box, centred;
    the bar does not stick and has no band of its own. */

@@ -20,6 +20,29 @@ import { t } from '../i18n/index.js';
 const KEEP = new Set(['definition', 'grammar', 'fonts', 'about', 'contact', 'privacy', 'terms', 'support', 'link']);
 /** How many pages are kept, the oldest let go first. */
 const KEPT_MAX = 16;
+/** The tab bar's pages: one to another is a switch (a cross-fade), not a push. */
+const TABS = new Set(['home', 'liked', 'practice', 'more']);
+
+/**
+ * Shows the next page with the browser's view transition where there is
+ * one (iOS 18, Chrome 111: both apps), the pages sliding as a native stack
+ * does, by `html[data-nav]` (app.css): push, pop, or a switch between tabs.
+ * Elsewhere, at once (the page's own `data-enter` eases it in, app.css).
+ * @param {'push' | 'pop' | 'tab' | null} kind  null: no transition.
+ * @param {() => void} swap  Puts the next page in.
+ */
+function transition(kind, swap) {
+	const doc = /** @type {Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }} */ (document);
+	if (!kind || !doc.startViewTransition || !matchMedia('(max-width: 1023px)').matches) return swap();
+	document.documentElement.dataset.nav = kind;
+	const done = () => delete document.documentElement.dataset.nav;
+	try {
+		doc.startViewTransition(swap).finished.then(done, done);
+	} catch {
+		done();
+		swap();
+	}
+}
 
 /** @returns {string} A key for a history entry, kept in its state. */
 function entryKey() {
@@ -66,6 +89,7 @@ export function startRouter(outlet, onRoute) {
 			kept.set(shownKey, { node: leaving, title: document.title, route: shownRoute });
 			while (kept.size > KEPT_MAX) kept.delete(/** @type {string} */ (kept.keys().next().value));
 		}
+		const wasTab = shownRoute !== null && TABS.has(shownRoute);
 		shownKey = history.state.key;
 		shownRoute = route?.name ?? null;
 		onRoute?.(route);
@@ -73,12 +97,14 @@ export function startRouter(outlet, onRoute) {
 		const keptPage = how === 'pop' && route ? kept.get(shownKey) : undefined;
 		if (keptPage && keptPage.route === route?.name) {
 			endProgress();
-			if (slideNextPop) keptPage.node.dataset.enter = 'pop';
+			const slide = slideNextPop;
 			slideNextPop = false;
-			outlet.replaceChildren(keptPage.node);
-			document.title = keptPage.title;
-			const saved = history.state?.scroll;
-			scrollPageTo(typeof saved === 'number' ? saved : 0);
+			transition(slide ? 'pop' : null, () => {
+				outlet.replaceChildren(keptPage.node);
+				document.title = keptPage.title;
+				const saved = history.state?.scroll;
+				scrollPageTo(typeof saved === 'number' ? saved : 0);
+			});
 			window.dispatchEvent(new CustomEvent('mo:navigated', { detail: route.name }));
 			return;
 		}
@@ -108,20 +134,25 @@ export function startRouter(outlet, onRoute) {
 			if (mine !== token) return; // a newer navigation won
 			endProgress();
 			// Pushed pages come in sideways; a page gone back to only when a
-			// button asked (a swipe back has moved the pages already).
-			if (node instanceof HTMLElement && (how === 'push' || (how === 'pop' && slideNextPop))) node.dataset.enter = how;
+			// button asked (a swipe back has moved the pages already). One tab
+			// to another is a switch.
+			const moving = how === 'push' || (how === 'pop' && slideNextPop);
+			const kind = !moving ? null : how === 'push' && TABS.has(route.name) && wasTab ? 'tab' : how === 'push' ? 'push' : 'pop';
 			if (how === 'pop') slideNextPop = false;
-			outlet.replaceChildren(node);
-			// A view may name itself once it knows what it shows (an entry: the word and its first meanings).
-			const title = ctx.title ?? (mod.title ? mod.title(ctx) : null);
-			document.title = title ? `${title} · MyOrdbok` : 'MyOrdbok';
-			// Back or forward to a page: where it was left. A deep link to a place
-			// in the page (/grammar/noun#s-2): that place. Otherwise the top.
-			const saved = history.state?.scroll;
-			const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-			if (typeof saved === 'number') scrollPageTo(saved);
-			else if (target) target.scrollIntoView();
-			else scrollPageTo(0);
+			transition(kind, () => {
+				if (node instanceof HTMLElement && moving && !document.documentElement.dataset.nav) node.dataset.enter = how;
+				outlet.replaceChildren(node);
+				// A view may name itself once it knows what it shows (an entry: the word and its first meanings).
+				const title = ctx.title ?? (mod.title ? mod.title(ctx) : null);
+				document.title = title ? `${title} · MyOrdbok` : 'MyOrdbok';
+				// Back or forward to a page: where it was left. A deep link to a place
+				// in the page (/grammar/noun#s-2): that place. Otherwise the top.
+				const saved = history.state?.scroll;
+				const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+				if (typeof saved === 'number') scrollPageTo(saved);
+				else if (target) target.scrollIntoView();
+				else scrollPageTo(0);
+			});
 			window.dispatchEvent(new CustomEvent('mo:navigated', { detail: route.name }));
 		} catch (err) {
 			if (mine !== token) return;

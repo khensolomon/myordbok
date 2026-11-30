@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.11.30+1238
+
+- Pages move as a native stack's under 1024px, in the apps and on phones with view transitions (iOS 18, Chrome 111): a page opened slides in over the one left, which drifts back and dims; Back the reverse; one tab to another a cross-fade; the bars stay. Elsewhere as before
+
 ## 26.11.30+1237
 
 - More and Liked draw themselves again when the app is linked to an account (or signed out), as the tab's picture already did
