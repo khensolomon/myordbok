@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.01+1242
+
+- Page moves start only once the new page is painted (two frames on), so the slide has nothing left to draw; one tab to another is at once, as a native tab bar's; the page after a skeleton fades in whole; the apps draw no loading bar
+
 ## 26.11.30+1241
 
 - Tools says how a run goes: free runners, how long a build takes and where a hung one is stopped, how many iOS builds run at once, and that the website deploys itself on every push

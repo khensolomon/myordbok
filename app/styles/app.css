@@ -521,7 +521,9 @@ body[data-route="definition"] .search-bar { display: block; }
 	   only, so the compositor does it. A swipe back on iOS has moved the pages
 	   already and gets none of this. */
 	main#view { overflow-x: clip; position: relative; }
-	.page-ghost { position: fixed; bottom: 0; z-index: 2; box-sizing: border-box; overflow: hidden; pointer-events: none; background: var(--ground); will-change: transform, opacity; }
+	.page-ghost { position: fixed; bottom: 0; z-index: 2; box-sizing: border-box; overflow: hidden; contain: layout paint; pointer-events: none; background: var(--ground); will-change: transform, opacity; }
+	/* Held at the first keyframe until the new page is painted (router.js). */
+	.page-ghost[data-wait], main#view[data-nav-wait] > [data-enter] { animation-play-state: paused; }
 	.page-ghost > * { will-change: transform; }
 	main#view[data-nav] > [data-enter] { background: var(--ground); will-change: transform, opacity; }
 	main#view[data-nav="push"] { z-index: 3; }
@@ -530,8 +532,6 @@ body[data-route="definition"] .search-bar { display: block; }
 	main#view > [data-enter="push"] { animation: enter-push 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) both; box-shadow: -1px 0 10px rgba(0, 0, 0, 0.05); }
 	.page-ghost[data-leave="pop"] { z-index: 4; animation: leave-pop 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) both; box-shadow: -1px 0 10px rgba(0, 0, 0, 0.05); }
 	main#view > [data-enter="pop"] { animation: enter-pop 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
-	.page-ghost[data-leave="tab"] { animation: leave-tab 0.16s ease-out both; }
-	main#view > [data-enter="tab"] { animation: enter-tab 0.16s ease-in both; }
 
 	/* The search screen: while the field has focus, the bar covers the
 	   window, the field at the top with Cancel at its end, the suggestions
@@ -556,8 +556,6 @@ body[data-route="definition"] .search-bar { display: block; }
 @keyframes leave-push { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-26%); opacity: 0.6; } }
 @keyframes leave-pop { from { transform: translateX(0); } to { transform: translateX(100%); } }
 @keyframes enter-pop { from { transform: translateX(-26%); opacity: 0.6; } to { transform: translateX(0); opacity: 1; } }
-@keyframes leave-tab { to { opacity: 0; } }
-@keyframes enter-tab { from { opacity: 0; } }
 
 /* Home: the logo with the language line above the search box, centred;
    the bar does not stick and has no band of its own. */
@@ -3552,10 +3550,8 @@ body:is([data-route="liked"], [data-route="practice"], [data-route="contact"]) m
 .page-skeleton i[style*="34px"], .page-skeleton i[style*="30px"] { border-radius: 9px; margin-bottom: 2px; }
 .page-skeleton-gap { display: block; height: 10px; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-main#view > [data-ready] > * { animation: content-in 0.32s ease-out both; }
-main#view > [data-ready] > :nth-child(2) { animation-delay: 0.04s; }
-main#view > [data-ready] > :nth-child(3) { animation-delay: 0.08s; }
-main#view > [data-ready] > :nth-child(4) { animation-delay: 0.12s; }
-main#view > [data-ready] > :nth-child(n + 5) { animation-delay: 0.16s; }
-@keyframes content-in { from { opacity: 0; transform: translateY(4px); } }
-@media (prefers-reduced-motion: reduce) { .page-skeleton i { animation: none; } main#view > [data-ready] > * { animation: none; } }
+main#view > [data-ready] { animation: content-in 0.24s ease-out both; }
+@keyframes content-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .page-skeleton i { animation: none; } main#view > [data-ready] { animation: none; } }
+/* The apps draw no bar for a page on its way: the skeleton says so where a page slides in. */
+html[data-app] .progress { display: none; }

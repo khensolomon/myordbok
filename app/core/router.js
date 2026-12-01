@@ -36,7 +36,8 @@ const TABS = new Set(['home', 'liked', 'practice', 'more']);
  */
 function transition(kind, outlet, swap) {
 	const leaving = outlet.firstElementChild;
-	if (!kind || !(leaving instanceof HTMLElement) || !matchMedia('(max-width: 1023px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+	// One tab to another is at once, as a native tab bar's is.
+	if (!kind || kind === 'tab' || !(leaving instanceof HTMLElement) || !matchMedia('(max-width: 1023px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
 	// The ghost: the page left, held where it was on the screen.
 	const box = outlet.getBoundingClientRect();
 	const ghost = document.createElement('div');
@@ -55,6 +56,15 @@ function transition(kind, outlet, swap) {
 	swap();
 	const entering = outlet.firstElementChild;
 	if (entering instanceof HTMLElement) entering.dataset.enter = kind;
+	// The pages stand at their first keyframe (the one entering off to the
+	// right) while the browser lays out and paints the new one; two frames
+	// on, the move starts, with nothing left to paint.
+	outlet.dataset.navWait = '';
+	ghost.dataset.wait = '';
+	requestAnimationFrame(() => requestAnimationFrame(() => {
+		delete outlet.dataset.navWait;
+		delete ghost.dataset.wait;
+	}));
 	let ended = false;
 	const end = () => {
 		if (ended) return;
@@ -65,7 +75,7 @@ function transition(kind, outlet, swap) {
 		if (entering instanceof HTMLElement) entering.removeAttribute('data-enter');
 	};
 	ghost.addEventListener('animationend', (e) => e.target === ghost && end());
-	setTimeout(end, 600);
+	setTimeout(end, 700);
 }
 
 /**
