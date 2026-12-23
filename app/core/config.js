@@ -19,6 +19,8 @@ export const GIVE = Object.freeze({
 export const STORES = Object.freeze({
 	android: 'https://play.google.com/store/apps/details?id=com.myordbok.app',
 	ios: 'https://apps.apple.com/app/id1570959654',
+	/** The same listing, opened in the Mac App Store app. */
+	mac: 'macappstore://apps.apple.com/app/id1570959654',
 });
 
 /** The open-source repository: code, issues. */

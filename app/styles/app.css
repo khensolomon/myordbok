@@ -3190,7 +3190,7 @@ body[data-route="grammar"] main { max-width: calc(760px + 56px + 240px + 2 * var
 /* The app (app/platform/tauri/boot.js): no asking for gifts on iOS; an update asked for, over everything. */
 /* In the apps, asking for money outside the store's own payments is not
    shown (Apple's and Google's rules): More offers the store's instead. */
-html:is([data-app="ios"], [data-app="android"]) [data-store-hidden] { display: none !important; }
+html:is([data-app="ios"], [data-app="android"], [data-store]) [data-store-hidden] { display: none !important; }
 /* Supporting, in the apps (reader/more.js, core/support.js): each row's
    price is its button; the earlier buyer's thank-you is a sheet. */
 .support-label { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; }

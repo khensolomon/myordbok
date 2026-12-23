@@ -26,6 +26,18 @@
 #                         first open needs "Open Anyway"). With --apply
 #                         (upload) a GitHub release v<version> is published
 #                         with the files and the updater's latest.json.
+#   desktop build mac-store  mac-store: the macOS app for the Mac App Store
+#                         (TestFlight for Mac, then the store): universal,
+#                         sandboxed, signed with the Apple Distribution
+#                         certificate in the secret APPLE_MAC_P12 (with
+#                         APPLE_MAC_P12_PASSWORD; the Mac Installer
+#                         Distribution certificate in the same file signs
+#                         the .pkg), its provisioning profile fetched or made
+#                         through the App Store Connect API
+#                         (scripts/mac-profile.js), validated, and with
+#                         --apply (upload) uploaded to App Store Connect.
+#                         The copy keeps the store's rules (build.js --store
+#                         mac). Always asks the live server.
 #
 # Inputs: build (above); server, beta or live, the API a test APK or a
 # TestFlight build asks; for a bundle, track (alpha, internal, beta,
@@ -420,3 +432,131 @@ jobs:
       - name: Remove the key
         if: always()
         run: rm -rf "$HOME/.appstoreconnect"
+
+  mac-store:
+    name: macOS (App Store)
+    if: inputs.build == 'mac-store'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Xcode
+        run: xcodebuild -version
+
+      # The App Store Connect API key: the profile is read or made through
+      # it (scripts/mac-profile.js), and the .pkg validated and uploaded.
+      - name: The App Store Connect API key
+        env:
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY }}
+          P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          for name in ISSUER KEY_ID P8; do
+            test -n "${!name}" || { echo "::error::A secret is missing: APPLE_API_ISSUER, APPLE_API_KEY and APPLE_API_KEY_P8 are needed (docs/deploy.md, The app)"; exit 1; }
+          done
+          grep -q 'BEGIN PRIVATE KEY' <<< "$P8" || { echo "::error::APPLE_API_KEY_P8 is not the .p8 file's text"; exit 1; }
+          dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$dir"
+          printf '%s\n' "$P8" > "$dir/AuthKey_$KEY_ID.p8"
+          {
+            echo "APPLE_API_ISSUER=$ISSUER"
+            echo "APPLE_API_KEY=$KEY_ID"
+            echo "APPLE_API_KEY_PATH=$dir/AuthKey_$KEY_ID.p8"
+          } >> "$GITHUB_ENV"
+
+      # The two certificates, from one .p12 exported from Keychain Access
+      # (Apple Distribution signs the app, Mac Installer Distribution the
+      # .pkg), into a keychain of this run's own.
+      - name: The certificates
+        env:
+          P12: ${{ secrets.APPLE_MAC_P12 }}
+          P12_PASSWORD: ${{ secrets.APPLE_MAC_P12_PASSWORD }}
+        run: |
+          test -n "$P12" || { echo "::error::Secret APPLE_MAC_P12 is missing: the Apple Distribution and Mac Installer Distribution certificates as one .p12, base64 (docs/deploy.md, The Mac App Store)"; exit 1; }
+          test -n "$P12_PASSWORD" || { echo "::error::Secret APPLE_MAC_P12_PASSWORD is missing: the .p12's password"; exit 1; }
+          echo "$P12" | base64 -d > "$RUNNER_TEMP/mac.p12"
+          keychain="$RUNNER_TEMP/mac.keychain-db"
+          keypass=$(uuidgen)
+          security create-keychain -p "$keypass" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keypass" "$keychain"
+          security import "$RUNNER_TEMP/mac.p12" -P "$P12_PASSWORD" -k "$keychain" -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keypass" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          app=$(security find-identity -v -p codesigning "$keychain" | grep -o '"Apple Distribution: [^"]*"' | head -n 1 | tr -d '"')
+          pkg=$(security find-identity -v "$keychain" | grep -o '"3rd Party Mac Developer Installer: [^"]*"' | head -n 1 | tr -d '"')
+          test -n "$app" || { echo "::error::The .p12 holds no Apple Distribution certificate (with its private key)"; security find-identity -v "$keychain"; exit 1; }
+          test -n "$pkg" || { echo "::error::The .p12 holds no Mac Installer Distribution certificate (3rd Party Mac Developer Installer)"; security find-identity -v "$keychain"; exit 1; }
+          # The certificates as PEM, for the profile script to find the signing one's serial number.
+          openssl pkcs12 -in "$RUNNER_TEMP/mac.p12" -passin env:P12_PASSWORD -nokeys -out "$RUNNER_TEMP/certs.pem" 2>/dev/null \
+            || openssl pkcs12 -legacy -in "$RUNNER_TEMP/mac.p12" -passin env:P12_PASSWORD -nokeys -out "$RUNNER_TEMP/certs.pem"
+          rm -f "$RUNNER_TEMP/mac.p12"
+          echo "Signing as $app; the installer as $pkg"
+          {
+            echo "APPLE_SIGNING_IDENTITY=$app"
+            echo "INSTALLER_IDENTITY=$pkg"
+            echo "MAC_KEYCHAIN=$keychain"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: The provisioning profile, and the team
+        run: |
+          node scripts/mac-profile.js --certs "$RUNNER_TEMP/certs.pem" --out src-tauri/embedded.provisionprofile --apply | tee "$RUNNER_TEMP/profile.log"
+          team=$(sed -n 's/^TEAM_ID=//p' "$RUNNER_TEMP/profile.log")
+          test -n "$team" || { echo "::error::No TEAM_ID from the profile"; exit 1; }
+          sed "s/TEAM_ID/$team/g" src-tauri/Entitlements.store.plist > src-tauri/Entitlements.ci.plist
+          echo "TEAM_ID=$team" >> "$GITHUB_ENV"
+
+      - name: Build the app's files
+        run: node scripts/build.js --target tauri --api https://myordbok.com --store mac
+      - name: Version
+        run: |
+          node scripts/app-config.js > src-tauri/tauri.ci.json
+          cat src-tauri/tauri.ci.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: mac-universal
+      - name: Icons
+        run: npm run tauri -- icon src-tauri/app-icon.png
+
+      # tauri.store.json: the sandbox entitlements, the profile, the category.
+      - name: Build
+        run: npm run tauri -- build --bundles app --target universal-apple-darwin --config src-tauri/tauri.ci.json --config src-tauri/tauri.store.json
+
+      - name: What was signed
+        run: |
+          app=src-tauri/target/universal-apple-darwin/release/bundle/macos/MyOrdbok.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -d --entitlements - "$app"
+          test -f "$app/Contents/embedded.provisionprofile" || { echo "::error::The profile was not embedded"; exit 1; }
+          lipo -archs "$app/Contents/MacOS/MyOrdbok"
+
+      - name: The package
+        run: |
+          app=src-tauri/target/universal-apple-darwin/release/bundle/macos/MyOrdbok.app
+          mkdir -p release
+          xcrun productbuild --sign "$INSTALLER_IDENTITY" --component "$app" /Applications release/MyOrdbok.pkg
+      - name: Validate with App Store Connect
+        run: xcrun altool --validate-app --type macos --file release/MyOrdbok.pkg --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: myordbok-mac-store
+          path: release/MyOrdbok.pkg
+          if-no-files-found: error
+      - name: Upload to App Store Connect
+        if: inputs.upload
+        run: xcrun altool --upload-app --type macos --file release/MyOrdbok.pkg --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
+      - name: Remove the keys
+        if: always()
+        run: |
+          rm -rf "$HOME/.appstoreconnect"
+          test -z "$MAC_KEYCHAIN" || security delete-keychain "$MAC_KEYCHAIN" || true

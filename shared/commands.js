@@ -197,6 +197,16 @@ export const COMMANDS = Object.freeze([
 		summary: (v, apply) => `Desktop · build ▸ macOS (${v.server})${apply ? ', released' : ' (built, not released)'}`,
 	},
 	{
+		words: ['desktop', 'build', 'mac-store'],
+		title: 'The macOS app for the Mac App Store (TestFlight for Mac)',
+		runs: 'build',
+		secrets: [],
+		changes: true,
+		fields: {},
+		build: (_v, apply) => ({ build: 'mac-store', server: 'live', upload: apply }),
+		summary: (_v, apply) => `Desktop · build ▸ Mac App Store${apply ? ', uploaded to App Store Connect' : ' (built and validated, not uploaded)'}`,
+	},
+	{
 		words: ['apple', 'listing'],
 		title: 'The version being prepared, from store/app-store/',
 		runs: 'linux',

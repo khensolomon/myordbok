@@ -801,8 +801,9 @@ ID `com.myordbok.app` (Play, App Store id1570959654).
 ### Building
 
 Through the Run workflow (below): `google build apk`, `google build bundle`,
-`apple build testflight` or `desktop build mac` (the App workflow, `app.yml`,
-does the build; the desktop app has its own section below).
+`apple build testflight`, `desktop build mac` or `desktop build mac-store`
+(the App workflow, `app.yml`, does the build; the desktop app and the Mac
+App Store have their own sections below).
 The run tests, builds the app's files, then the app, and leaves it among
 the run's artifacts:
 
@@ -1002,6 +1003,64 @@ through the App Store Connect API key already set for iOS
 (`APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8`), and the app opens
 without a word. Windows and Linux builds are not made yet; the script and
 the manifest already know their names for when they are.
+
+### The Mac App Store
+
+`desktop build mac-store` (the App workflow's **mac-store** job) builds the
+same app for the Mac App Store, which is how it reaches TestFlight for Mac
+and then the store, under the same App Store Connect record as the iPhone
+app (`com.myordbok.app`): universal, inside the App Sandbox (with the
+network as a client; `src-tauri/Entitlements.store.plist`), signed with
+the Apple Distribution certificate, wrapped as a `.pkg` signed with the Mac
+Installer Distribution certificate, validated against App Store Connect,
+and with `--apply` uploaded (`xcrun altool`, through the API key). Without
+`--apply` the `.pkg` is the run's artifact. The build number is the change
+number, as on the phones (`bundle.macOS.bundleVersion`), so every upload
+is above the one before.
+
+The copy is built with `--store mac` (`scripts/build.js`): `<meta
+name="mo-store" content="mac">` puts `data-store="mac"` on `<html>`, by
+which the outside ways to give are hidden as in the phones' copies, the
+app does not update itself (the store does), and the **Update MyOrdbok**
+dialog opens the Mac App Store. The in-app purchases are not offered on
+the Mac yet (the store plugin is iOS and Android only), so the copy has no
+way to give at all, which App Review accepts.
+
+**Certificates (once).** Two, both from the Apple Developer membership
+(developer.apple.com → Certificates → +), each made with a request from
+Keychain Access (*Certificate Assistant → Request a Certificate from a
+Certificate Authority*, saved to disk) and installed by opening the
+downloaded `.cer`:
+
+- **Apple Distribution** — signs the app. One may exist already for the
+  iPhone app; it serves only if its private key is in the Keychain (it is
+  not when Xcode made it on the runner): otherwise make one.
+- **Mac Installer Distribution** — signs the `.pkg`.
+
+In Keychain Access → My Certificates, select both and *File → Export
+Items* as one `.p12` with a password, then:
+
+```sh
+base64 -i mac.p12 | gh secret set APPLE_MAC_P12 -R khensolomon/myordbok
+gh secret set APPLE_MAC_P12_PASSWORD -R khensolomon/myordbok   # prompts
+rm mac.p12
+```
+
+The provisioning profile is not a secret and is not kept: each build reads
+the team's "Mac App Store Connect" profile for the App ID and that
+certificate through the API, or makes one (`scripts/mac-profile.js`),
+which needs the API key to have the Developer role or higher (App Manager
+has it). The App ID `com.myordbok.app` must exist for macOS: the iPhone
+app's App ID is reused when it was registered as universal (most are);
+otherwise register it for macOS at developer.apple.com → Identifiers.
+
+**In App Store Connect (once).** The app's page → *App Information* has
+no Mac yet: add the platform (**+** by the platforms, *macOS*). The
+uploaded build then appears under TestFlight → macOS a few minutes after
+processing, and internal testers get it in the TestFlight app for Mac.
+The App Privacy answers and the age rating are shared with the iPhone
+app; the Mac needs its own screenshots (1280×800, 1440×900, 2560×1600 or
+2880×1800) before a store submission, not for TestFlight.
 
 ### Old builds
 

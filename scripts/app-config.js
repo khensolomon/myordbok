@@ -9,6 +9,7 @@
  *   version                       "26.11.26"  (what the stores show)
  *   bundle.android.versionCode    1210        (the change number itself)
  *   bundle.iOS.bundleVersion      "1210"      (the same; CFBundleVersion)
+ *   bundle.macOS.bundleVersion    "1210"      (the same, for the Mac App Store)
  *
  * Android and iOS need a build number above every one uploaded before. The
  * change number only grows (scripts/version.js) and is at least STORE_FLOOR
@@ -33,7 +34,7 @@ export function appConfig(version) {
 	const code = Number(m[4]);
 	if (code < STORE_FLOOR) throw new Error(`app-config: build ${code} is below ${STORE_FLOOR}, where the stores' numbers are (shared/version.js): move the version on first (node scripts/version.js)`);
 	if (code > VERSION_CODE_MAX) throw new Error(`app-config: version code ${code} is above Android's largest`);
-	return { version: `${m[1]}.${m[2]}.${m[3]}`, bundle: { android: { versionCode: code }, iOS: { bundleVersion: String(code) } } };
+	return { version: `${m[1]}.${m[2]}.${m[3]}`, bundle: { android: { versionCode: code }, iOS: { bundleVersion: String(code) }, macOS: { bundleVersion: String(code) } } };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

@@ -5,7 +5,7 @@ import { appConfig } from '../scripts/app-config.js';
 import { STORE_FLOOR, nextVersion } from '../shared/version.js';
 
 test('app version: the store version and a version code above the Flutter app’s', () => {
-	assert.deepEqual(appConfig('26.11.26+1210'), { version: '26.11.26', bundle: { android: { versionCode: 1210 }, iOS: { bundleVersion: '1210' } } });
+	assert.deepEqual(appConfig('26.11.26+1210'), { version: '26.11.26', bundle: { android: { versionCode: 1210 }, iOS: { bundleVersion: '1210' }, macOS: { bundleVersion: '1210' } } });
 	assert.throws(() => appConfig('26.11.26+209'), /below 1210/, 'below the stores\' numbers');
 	assert.equal(STORE_FLOOR, 1210, 'above 1207, the last store build of 1000 + the counter');
 	assert.equal(nextVersion('26.11.26+209', new Date('2026-11-26T12:00:00Z')), '26.11.26+1210', 'the one jump');

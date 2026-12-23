@@ -6,3 +6,7 @@
 /gen/
 /icons/
 /tauri.ci.json
+
+# Written by the Mac App Store build (app.yml, mac-store): the profile and the entitlements with the team put in.
+embedded.provisionprofile
+Entitlements.ci.plist
