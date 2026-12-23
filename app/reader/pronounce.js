@@ -16,6 +16,7 @@ import { mediaUrl, request } from '#platform/http.js';
 import { h, icon } from '../core/dom.js';
 import { ICONS } from '../core/icons.js';
 import { t } from '../i18n/index.js';
+import { used } from '../core/used.js';
 
 /** @type {{ audio: HTMLAudioElement, button: HTMLElement } | null} */
 let playing = null;
@@ -70,6 +71,7 @@ export function pronounceButton(word, lang) {
 		const mine = playing?.button === button;
 		stop();
 		if (mine) return;
+		used('say');
 		clearTimeout(clear);
 		button.title = label;
 		said.textContent = '';

@@ -24,6 +24,7 @@ import { num, posName, t, tn } from '../i18n/index.js';
 import { ended, keptLine, kindsHere, lookups, play, popular, thanked } from './quiz.js';
 import { byStage, comingUp, findChips, practiceChips } from './stage-data.js';
 import { NARROW, noteCard, stage } from './stage.js';
+import { used } from '../core/used.js';
 
 /** Words in one round, at most. */
 const ROUND = 8;
@@ -160,6 +161,7 @@ export function view(ctx) {
 		go.textContent = t('Making questions…');
 		moved.clear();
 		st.closeSheet();
+		used('practice');
 		const qs = await questions(words).catch((err) => {
 			console.warn('Questions could not be made:', err);
 			return [];

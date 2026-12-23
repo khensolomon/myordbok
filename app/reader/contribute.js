@@ -22,6 +22,7 @@ import { member } from '../core/member.js';
 import { editableSenses, react, reactions, suggestEdit } from '../data/api.js';
 import { noZawgyi } from '../core/zawgyi.js';
 import { holdMenu } from './hold.js';
+import { used } from '../core/used.js';
 
 /** @typedef {import('../data/api.js').OwnEdit} OwnEdit */
 /** @typedef {{ likes: number, dislikes: number, mine: number }} Counts */
@@ -143,6 +144,7 @@ export function entryFeedback(lang, word) {
 		const current = target.sense_id === undefined ? state.mine : (state.senses[String(target.sense_id)]?.mine ?? 0);
 		control.busy(true);
 		try {
+			used('rating');
 			const next = await react(lang, target.word ?? word, current === value ? 0 : value, target.sense_id);
 			// A sense of another spelling or root answers for that word; keep this entry's counts.
 			if ((target.word ?? word) === word) show(next);

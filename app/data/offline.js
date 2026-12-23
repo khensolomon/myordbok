@@ -22,6 +22,7 @@
 import { newSealKey, seal, unseal } from './seal.js';
 import { getJSON, postJSON, request } from '#platform/http.js';
 import { AppError } from '#shared/errors.js';
+import { used } from '../core/used.js';
 
 const DB_NAME = 'myordbok-offline';
 const DB_VERSION = 2;
@@ -142,6 +143,7 @@ export async function installed() {
  * @param {(fraction: number) => void} [onProgress]
  */
 export async function install(pack, build, onProgress) {
+	used('offline');
 	// Counted on the server as a first download or an update (worker/index.js).
 	const had = (await installed().catch(() => [])).some((p) => p.id === pack.id);
 	const res = await request(`/api/packs/${pack.id}`, { headers: had ? { 'x-pack-update': '1' } : {} });

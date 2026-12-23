@@ -2767,40 +2767,10 @@ a.ws-tile:hover::after, a.ws-tile:focus-visible::after { opacity: 1; transform: 
 
 .account-error { padding: 10px 14px; border-radius: 10px; background: var(--term-tint); color: var(--ink); }
 
-/* ---------------------------------------------------------- consent */
-
-.consent {
-	/* Over everything, the tab bar, the search screen and menus included:
-	   the choice is asked before anything else. Under 1024px it sits just
-	   above the tab bar. */
-	position: fixed;
-	z-index: 1000;
-	left: var(--edge-l);
-	right: var(--edge-r);
-	bottom: max(calc(var(--gutter) + var(--safe-b)), var(--tabs-room));
-	max-width: 420px;
-	padding: 14px 16px;
-	border-radius: 18px;
-	background: var(--glass);
-	-webkit-backdrop-filter: saturate(180%) blur(20px);
-	backdrop-filter: saturate(180%) blur(20px);
-	border: 0.5px solid var(--glass-edge);
-	box-shadow: var(--shadow);
-	font-size: 14px;
-	line-height: 1.45;
-}
-.consent p { margin: 0 0 12px; }
-.consent-actions { display: flex; gap: 8px; justify-content: flex-end; }
-.consent-actions button {
-	min-height: 40px;
-	padding: 0 16px;
-	border-radius: 999px;
-	border: 0.5px solid var(--line);
-	background: var(--card);
-	cursor: pointer;
-	font-weight: 500;
-}
-.consent-actions .consent-yes { background: var(--brand-fill); border-color: var(--brand-fill); color: #ffffff; }
+/* The usage-counts switch on the privacy page (reader/privacy.js). */
+.prose .choice { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 12px 0; padding: 12px 14px; border: 0.5px solid var(--line); border-radius: 12px; background: var(--card); }
+.prose .choice .you-label { display: grid; gap: 2px; font-size: 15px; }
+.prose .choice .ws-quiet { font-size: 13px; }
 
 /* ---------------------------------------------------------- pages */
 
@@ -2810,7 +2780,6 @@ a.ws-tile:hover::after, a.ws-tile:focus-visible::after { opacity: 1; transform: 
 .prose ul { padding-left: 20px; }
 .choice { margin-top: 12px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface); }
 .choice p { margin: 0 0 10px; color: var(--ink); }
-.choice .consent-actions { justify-content: flex-start; }
 
 .page h1 { font-size: 32px; letter-spacing: -0.01em; margin: 0 0 12px; }
 .notice { color: var(--muted); }

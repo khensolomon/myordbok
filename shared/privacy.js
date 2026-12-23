@@ -14,7 +14,7 @@
  * ({ external: true } opens elsewhere).
  */
 
-export const UPDATED = '25 November 2026';
+export const UPDATED = '23 December 2026';
 export const TITLE = 'Privacy Policy';
 /** The page's description, for the server's <meta name="description">. */
 export const DESCRIPTION = 'What data the MyOrdbok dictionary, its website and its iOS and Android apps handle, why, and the choices available.';
@@ -72,7 +72,7 @@ export const SECTIONS = [
 			{ p: ['Some data stays in the browser or app on the device and is never sent to MyOrdbok:'] },
 			{
 				ul: [
-					['Settings such as theme, interface language and the analytics choice (local storage).'],
+					['Settings such as theme, interface language and whether usage counts are sent (local storage), and the counts gathered until they are sent.'],
 					['The last few searches, shown under the search box on the home page (local storage); “Clear” there removes them all, and a single one can be removed on its own.'],
 					['Test yourself: the words practised, when each comes back, and the day streak (local storage); “Forget my progress” on the Practice page removes them. Signed in, the same is also kept with the account, so it follows the account to every device; forgetting it there removes that copy too.'],
 					['Dictionary data kept for offline use (IndexedDB): the word lists, which arrive by themselves after the first visit (about 0.6 MB, not when the browser saves data), and the definitions chosen on the Offline page.'],
@@ -83,25 +83,24 @@ export const SECTIONS = [
 		],
 	},
 	{
-		heading: 'Analytics',
+		heading: 'Usage counts',
 		blocks: [
 			{
 				p: [
-					'With permission, MyOrdbok uses Google Analytics to count visits and see which pages are used, so the dictionary can be improved. Nothing is loaded and no analytics cookies are set until “Allow” is chosen.',
+					'MyOrdbok counts its own use, with no third-party analytics: no Google Analytics, no advertising or tracking cookies. Once a day, a device sends plain numbers of what it did since it last said: how many entries were opened, which features were used and how often (search, practice, ratings, pronunciation, sharing, grammar, offline packs, comments), minutes in front, days used of the last seven, the interface language, and errors met. While the app is in front it also says so once a minute, with the page shown and a random id made when it was opened, kept in memory only.',
 				],
 			},
 			{
 				p: [
-					'When allowed, Google Analytics sets the cookies _ga and _ga_<id> and records pages viewed, approximate location (country or city), device and browser type. Advertising features are switched off. Google processes this data under its own ',
-					{ href: 'https://policies.google.com/privacy', text: 'privacy policy', external: true },
-					'.',
+					'Nothing in these counts names a reader, a device or an address, and never what was looked up, searched or written. The platform and app version come from the app itself; the country, and an estimate of the city, from Cloudflare at the time of the request. The address itself is not kept. The counts are added up by day and shown to MyOrdbok’s editors as totals.',
 				],
 			},
 			{
 				p: [
-					'The same choice covers Test yourself: when allowed, the answers of a round are counted on MyOrdbok’s own server by question and choice (the word, the right answer and the one picked), with no account, device or address, so editors can see which questions are often missed. A question reported as wrong is kept as shown, with the note written and, when signed in, the account.',
+					'The same switch covers Test yourself: when on, the answers of a round are counted by question and choice (the word, the right answer and the one picked), with no account, device or address, so editors can see which questions are often missed. A question reported as wrong is kept as shown, with the note written and, when signed in, the account.',
 				],
 			},
+			{ p: ['Sending is on until turned off, here or under More; off, the device sends nothing and drops what it had gathered.'] },
 			{ choice: true },
 		],
 	},
@@ -149,7 +148,7 @@ export const SECTIONS = [
 		blocks: [
 			{
 				p: [
-					'MyOrdbok does not sell or share personal data. The only services involved are Cloudflare (hosting), Google, GitHub or Apple (sign-in, when used), Apple’s App Store and Google Play (the apps, and payments when given), and Google Analytics (when allowed).',
+					'MyOrdbok does not sell or share personal data. The only services involved are Cloudflare (hosting), Google, GitHub or Apple (sign-in, when used), Apple’s App Store and Google Play (the apps, and payments when given), and no analytics service.',
 				],
 			},
 		],
@@ -159,7 +158,7 @@ export const SECTIONS = [
 		blocks: [
 			{
 				p: [
-					'Anyone may ask to see, correct or delete personal data held about them, or object to its use. Analytics consent can be withdrawn at any time on this page, and sign-in data is kept only as long as the account exists.',
+					'Anyone may ask to see, correct or delete personal data held about them, or object to its use. Usage counts can be turned off at any time on this page, and sign-in data is kept only as long as the account exists.',
 				],
 			},
 		],
@@ -194,7 +193,7 @@ function inlineHtml(inline) {
 
 /**
  * The whole policy as HTML, for the server's page: what the app draws, but
- * for the analytics choice, which needs the app's scripts.
+ * for the usage-counts switch, which needs the app's scripts.
  * @returns {string}
  */
 export function privacyHtml() {
@@ -202,7 +201,7 @@ export function privacyHtml() {
 	const block = (b) => {
 		if ('p' in b) return `<p>${inlineHtml(b.p)}</p>`;
 		if ('ul' in b) return `<ul>${b.ul.map((li) => `<li>${inlineHtml(li)}</li>`).join('')}</ul>`;
-		return '<p class="notice">The analytics choice is made on this page in the app, or with the notice shown at the first visit.</p>';
+		return '<p class="notice">The switch for usage counts is on this page in the app, and under More.</p>';
 	};
 	return [
 		'<article class="page prose" lang="en">',

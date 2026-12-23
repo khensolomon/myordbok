@@ -19,7 +19,7 @@
  * leads to them; when an admin opens them to everyone, one button keeps
  * them all.
  */
-import { analyticsAvailable, getChoice, setChoice } from '../core/consent.js';
+import { counting, setCounting } from '../core/used.js';
 import { h, icon } from '../core/dom.js';
 import { ICONS } from '../core/icons.js';
 import { member, providerLinks, redrawOnMemberChange, signOut } from '../core/member.js';
@@ -50,7 +50,7 @@ export async function view(ctx) {
 		h('h1', { class: 'large-title' }, t('More')),
 		me ? account(me) : signIn(back),
 		h('h2', { class: 'you-section' }, t('This device')),
-		h('div', { class: 'you-group you-device' }, ...(await offlineRows(me)), themeRow(), languageRow(), analyticsAvailable() ? statsRow() : ''),
+		h('div', { class: 'you-group you-device' }, ...(await offlineRows(me)), themeRow(), languageRow(), statsRow()),
 		...(storeAvailable() ? supportSection() : []),
 		...getAppSection(),
 		// The site's pages: the sidebar lists them all (1024px to 1179px), so there this is not shown (app.css).
@@ -236,15 +236,15 @@ function themeRow() {
 }
 
 /** Usage statistics (Google Analytics), on or off. */
+/** Send usage counts: plain numbers of the app's use, nothing that names the device (core/counting.js). */
 function statsRow() {
-	const on = getChoice() === 'granted';
-	const sw = /** @type {HTMLButtonElement} */ (h('button', { type: 'button', role: 'switch', class: 'you-switch', 'aria-checked': String(on), 'aria-label': t('Usage statistics') }));
+	const sw = /** @type {HTMLButtonElement} */ (h('button', { type: 'button', role: 'switch', class: 'you-switch', 'aria-checked': String(counting()), 'aria-label': t('Send usage counts') }));
 	sw.addEventListener('click', () => {
 		const next = sw.getAttribute('aria-checked') !== 'true';
 		sw.setAttribute('aria-checked', String(next));
-		setChoice(next ? 'granted' : 'denied');
+		setCounting(next);
 	});
-	return h('div', { class: 'you-row' }, h('span', { class: 'you-label' }, t('Usage statistics'), h('a', { class: 'you-hint', href: '/privacy' }, t('What is sent'))), sw);
+	return h('div', { class: 'you-row' }, h('span', { class: 'you-label' }, t('Send usage counts'), h('a', { class: 'you-hint', href: '/privacy' }, t('What is sent'))), sw);
 }
 
 /** The tips, in the order shown, with their names. */

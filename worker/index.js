@@ -37,10 +37,12 @@ import { quiz } from './routes/quiz.js';
 import { help } from './routes/help.js';
 import { today } from './routes/today.js';
 import { addUsage, reportUsage } from './lib/usage.js';
+import { live, ping, pulse, rollupNow, stats } from './routes/counting.js';
+import { rollup } from './lib/usage-rollup.js';
 import { getSetting, getSettings } from './lib/settings.js';
 
 /**
- * @typedef {import('./lib/dict.js').DictEnv & import('./lib/guard.js').GuardEnv & import('./routes/auth.js').AuthEnv & {
+ * @typedef {import('./lib/dict.js').DictEnv & import('./lib/guard.js').GuardEnv & import('./routes/auth.js').AuthEnv & import('./lib/analytics-engine.js').AnalyticsEnv & {
  *   ASSETS: Fetcher,
  *   NOINDEX?: string,
  *   APP_MIN?: string,
@@ -89,9 +91,9 @@ async function health(env) {
 async function siteSwitches(env) {
 	const min = Number(env.APP_MIN ?? '0');
 	if (!Number.isInteger(min) || min < 0) throw new AppError('internal', `APP_MIN must be a build number, not "${env.APP_MIN}"`);
-	const s = await getSettings(env, ['site.readonly', 'comments.open', 'contact.open', 'ratings.open', 'suggestions.open', 'support.ask', 'support.lines', 'quiz.open', 'help.open']);
+	const s = await getSettings(env, ['site.readonly', 'comments.open', 'contact.open', 'ratings.open', 'suggestions.open', 'support.ask', 'support.lines', 'quiz.open', 'help.open', 'usage.counting', 'usage.live', 'usage.pulse', 'usage.staff']);
 	return json(
-		{ readonly: s['site.readonly'] === 'on', comments: s['comments.open'], contact: s['contact.open'] === 'on', ratings: s['ratings.open'] === 'on', suggestions: s['suggestions.open'] === 'on', support_ask: s['support.ask'] === 'on', support_lines: s['support.lines'], quiz: s['quiz.open'] === 'on', help: s['help.open'] === 'on', app: { min }, signin: await providersOffered(env) },
+		{ readonly: s['site.readonly'] === 'on', comments: s['comments.open'], contact: s['contact.open'] === 'on', ratings: s['ratings.open'] === 'on', suggestions: s['suggestions.open'] === 'on', support_ask: s['support.ask'] === 'on', support_lines: s['support.lines'], quiz: s['quiz.open'] === 'on', help: s['help.open'] === 'on', usage: { counting: s['usage.counting'], live: s['usage.live'], pulse: s['usage.pulse'], staff: s['usage.staff'] }, app: { min }, signin: await providersOffered(env) },
 		{ headers: { 'cache-control': 'public, max-age=60' } },
 	);
 }
@@ -151,6 +153,10 @@ async function answer(request, env, url, parts) {
 		if (parts.length === 1 && parts[0] === 'messages') return sendMessage(request, env);
 		if (parts.length === 2 && parts[0] === 'messages' && parts[1] === 'seen') return seenMessages(request, env);
 		if (parts.length === 1 && parts[0] === 'usage') return reportUsage(request, env);
+		// The app's count of its own use (routes/counting.js); the rollup, asked for by an admin.
+		if (parts.length === 1 && parts[0] === 'ping') return ping(request, env, pkg.version);
+		if (parts.length === 1 && parts[0] === 'pulse') return pulse(request, env, pkg.version);
+		if (parts.length === 2 && parts[0] === 'counts' && parts[1] === 'rollup') return rollupNow(request, env);
 		if (parts[0] === 'comments') return comments(request, env, parts);
 		if (parts[0] === 'quiz') return quiz(request, env, parts);
 		if (parts[0] === 'help') return help(request, env, parts);
@@ -170,6 +176,7 @@ async function answer(request, env, url, parts) {
 		if (parts[0] === 'me') return me(request, env);
 		if (parts[0] === 'notices') return activeNotices(request, env, url);
 		if (parts[0] === 'stats') return publicStats(env);
+		if (parts[0] === 'counts') return stats(request, env);
 		if (parts[0] === 'site') return siteSwitches(env);
 		if (parts[0] === 'support') return publicSupport(env);
 		if (parts[0] === 'comments') return comments(request, env, parts);
@@ -177,6 +184,7 @@ async function answer(request, env, url, parts) {
 		if (parts[0] === 'reactions') return reactions(request, env);
 		if (parts[0] === 'senses') return senses(request, env);
 	}
+	if (parts.length === 2 && parts[0] === 'counts' && parts[1] === 'live') return live(request, env);
 	if (parts[0] === 'workspace') return workspace(request, env, parts);
 	if (parts[0] === 'devices') return devices(request, env, parts);
 	if (parts[0] === 'help') return help(request, env, parts);
@@ -206,6 +214,16 @@ export async function asset(request, env) {
 }
 
 export default {
+	/**
+	 * The hourly rollup of the day's usage totals (wrangler.toml, triggers);
+	 * a failure is logged and kept in usage_rollups for the Overview.
+	 * @param {{ cron: string }} event
+	 * @param {Env} env
+	 * @param {ExecutionContext} ctx
+	 */
+	async scheduled(event, env, ctx) {
+		ctx.waitUntil(rollup(env).catch((err) => console.error(JSON.stringify({ event: 'rollup_failed', cron: event.cron, error: String(err) }))));
+	},
 	/**
 	 * @param {Request} request
 	 * @param {Env} env

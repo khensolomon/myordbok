@@ -43,6 +43,7 @@ import { commentsSection } from './comments.js';
 import { pronounceButton } from './pronounce.js';
 import { addRecent, removeRecent } from '../data/recent.js';
 import { withoutInvisible } from '#shared/validate.js';
+import { used } from '../core/used.js';
 import { plainItem } from '#shared/quiz.js';
 import { classify, understoodHref } from './query.js';
 
@@ -136,6 +137,7 @@ export async function view(ctx) {
  * @param {string[]} [said]  How the query was read (typed in Zawgyi).
  */
 async function result(data, asked, said = []) {
+	if (data.entries.length) used(data.language === 'my' ? 'look-my' : 'look-en');
 	if (data.language === 'my') {
 		if (!data.entries.length) return null;
 		const feedback = entryFeedback('my', data.query);

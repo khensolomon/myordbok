@@ -59,6 +59,10 @@ run_worker_first = ["/api/*", "/.well-known/*", "/guide/*", "/definition", "/rob
 # live). Local: .dev.vars (see .dev.vars.example), which overrides these.
 [vars]
 DICT_DB = "live"
+# The app's count of its own use (worker/routes/counting.js, docs/usage.md):
+# the Analytics Engine dataset written to, and the site the totals are kept
+# under. beta and live write to the same dataset and keep one set of totals.
+USAGE_DATASET = "myordbok_local"
 # The GitHub app is the same as beta's and live's (localhost is one of
 # its callbacks); its secret goes in .dev.vars.
 GITHUB_CLIENT_ID = "fa6b2eaa13cd8623ac9a"
@@ -83,6 +87,10 @@ simple = { limit = 120, period = 60 }
 name = "RATE_HEAVY"
 namespace_id = "1002"
 simple = { limit = 40, period = 60 }
+
+[[analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "myordbok_local"
 
 [[d1_databases]]
 binding = "APP"
@@ -118,7 +126,7 @@ routes = [{ pattern = "beta.myordbok.com", custom_domain = true }]
 # from _headers). DICT_DB empty: the database comes from dict_release.
 # APP_MIN: the lowest app build (the N of 26.11.21+N) still served; older
 # apps ask to be updated (GET /api/site).
-vars = { NOINDEX = "1", ENV_NAME = "beta", DICT_DB = "", API_GUARD = "1", APP_MIN = "0", GITHUB_CLIENT_ID = "fa6b2eaa13cd8623ac9a", GOOGLE_CLIENT_ID = "75095486220-bfoeemmgp0l9tm6roh2rneerbnv6crkr.apps.googleusercontent.com", APPLE_SIGNIN_SERVICE_ID = "com.myordbok.web", APPLE_SIGNIN_KEY_ID = "AAFA5JU2G2", APPLE_TEAM_ID = "AY23P8UZ8P" }
+vars = { NOINDEX = "1", ENV_NAME = "beta", USAGE_DATASET = "myordbok_live", USAGE_SITE = "live", DICT_DB = "", API_GUARD = "1", APP_MIN = "0", GITHUB_CLIENT_ID = "fa6b2eaa13cd8623ac9a", GOOGLE_CLIENT_ID = "75095486220-bfoeemmgp0l9tm6roh2rneerbnv6crkr.apps.googleusercontent.com", APPLE_SIGNIN_SERVICE_ID = "com.myordbok.web", APPLE_SIGNIN_KEY_ID = "AAFA5JU2G2", APPLE_TEAM_ID = "AY23P8UZ8P" }
 
 [[env.beta.ratelimits]]
 name = "RATE_LOOKUP"
@@ -129,6 +137,10 @@ simple = { limit = 120, period = 60 }
 name = "RATE_HEAVY"
 namespace_id = "1102"
 simple = { limit = 40, period = 60 }
+
+[[env.beta.analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "myordbok_live"
 
 [[env.beta.d1_databases]]
 binding = "APP"
@@ -161,7 +173,16 @@ name = "myordbok-live"
 workers_dev = false
 preview_urls = false
 routes = [{ pattern = "myordbok.com", custom_domain = true }]
-vars = { ENV_NAME = "live", DICT_DB = "", API_GUARD = "1", APP_MIN = "0", GITHUB_CLIENT_ID = "fa6b2eaa13cd8623ac9a", GOOGLE_CLIENT_ID = "75095486220-bfoeemmgp0l9tm6roh2rneerbnv6crkr.apps.googleusercontent.com", APPLE_SIGNIN_SERVICE_ID = "com.myordbok.web", APPLE_SIGNIN_KEY_ID = "AAFA5JU2G2", APPLE_TEAM_ID = "AY23P8UZ8P" }
+vars = { ENV_NAME = "live", USAGE_DATASET = "myordbok_live", USAGE_SITE = "live", DICT_DB = "", API_GUARD = "1", APP_MIN = "0", GITHUB_CLIENT_ID = "fa6b2eaa13cd8623ac9a", GOOGLE_CLIENT_ID = "75095486220-bfoeemmgp0l9tm6roh2rneerbnv6crkr.apps.googleusercontent.com", APPLE_SIGNIN_SERVICE_ID = "com.myordbok.web", APPLE_SIGNIN_KEY_ID = "AAFA5JU2G2", APPLE_TEAM_ID = "AY23P8UZ8P" }
+
+# The day's usage totals, worked out once an hour (worker/lib/usage-rollup.js);
+# beta has no trigger, as both sites keep one set of totals.
+[env.live.triggers]
+crons = ["7 * * * *"]
+
+[[env.live.analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "myordbok_live"
 
 [[env.live.ratelimits]]
 name = "RATE_LOOKUP"

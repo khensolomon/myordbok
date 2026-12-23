@@ -82,6 +82,13 @@ export const SETTINGS = {
 	},
 	'support.monthly_cost': { fallback: 0, valid: whole(0, 100000), about: 'What running MyOrdbok costs a month, in whole US dollars, shown on the Support page; 0 shows no cost line. Edited in Sponsors.' },
 	'support.ask': { fallback: 'on', valid: onOff, about: 'Whether pages invite readers to support MyOrdbok (a line on the home page). The Support page and its link stay either way; members who support it never see an invitation.' },
+	// Counting the app's use (routes/counting.js, docs/usage.md).
+	'usage.counting': { fallback: 'on', valid: onOff, about: 'Whether the app’s use is counted at all. Off: the site keeps nothing and the apps stop sending.' },
+	'usage.live': { fallback: 'on', valid: onOff, about: 'Whether devices pulse while in front, for the Overview’s Now card. Off: the daily counts go on without it.' },
+	'usage.pulse': { fallback: 60, valid: (v) => v === 30 || v === 60 || v === 120, about: 'Seconds between a device’s pulses while it is in front: 30, 60 or 120.' },
+	'usage.staff': { fallback: 'skipped', valid: (v) => v === 'skipped' || v === 'counted', about: 'Whether signed-in admins’ and owners’ devices count: skipped (the default) or counted.' },
+	'usage.city': { fallback: 'on', valid: onOff, about: 'Whether Cloudflare’s estimate of the city is kept with the country. Off: the country only.' },
+	'usage.keep': { fallback: 'forever', valid: (v) => v === 'forever' || v === '2y' || v === '1y', about: 'How long the daily totals stay: forever, 2y or 1y; the hourly rollup removes older ones.' },
 	'offline.words_auto': { fallback: 'on', valid: onOff, about: 'Whether the word lists download by themselves after a first visit.' },
 };
 

@@ -447,10 +447,24 @@ export function moderateComment(id, status) {
 
 /**
  * The switches pages follow (worker/lib/settings.js), the same for everyone.
- * @returns {Promise<{ readonly: boolean, comments: 'on' | 'off' | 'hidden', contact: boolean, ratings: boolean, suggestions: boolean, support_ask: boolean, support_lines: Array<{ en: string, my?: string }>, quiz: boolean, help: boolean, app: { min: number }, signin: Array<import('../core/member.js').Provider> }>}
+ * @returns {Promise<{ readonly: boolean, comments: 'on' | 'off' | 'hidden', contact: boolean, ratings: boolean, suggestions: boolean, support_ask: boolean, support_lines: Array<{ en: string, my?: string }>, quiz: boolean, help: boolean, usage: { counting: string, live: string, pulse: number, staff: string }, app: { min: number }, signin: Array<import('../core/member.js').Provider> }>}
  */
 export function siteSwitches() {
 	return getJSON('/api/site');
+}
+
+/**
+ * The device's count of its use for a day (core/counting.js): plain numbers,
+ * nothing that names it.
+ * @param {{ lang: string, lookups: number, minutes: number, features: Record<string, number>, errors: number, first?: boolean, days?: number, again?: boolean }} data
+ */
+export function sendPing(data) {
+	return postJSON('/api/ping', data);
+}
+
+/** A device in front, once a minute: the page shown and the sitting. @param {{ view: string, sitting: string }} data */
+export function sendPulse(data) {
+	return postJSON('/api/pulse', data);
 }
 
 /** @returns {Promise<Overview>} The home board; editors and admins get the site's figures. */

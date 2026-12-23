@@ -23,6 +23,7 @@ import { deleteComment, entryComments, postComment, reportComment } from '../dat
 import { ago, num, shortDate, t, tn } from '../i18n/index.js';
 import { noZawgyi } from '../core/zawgyi.js';
 import { COMMENT_MAX } from '#shared/limits.js';
+import { used } from '../core/used.js';
 
 /** @typedef {import('../data/api.js').EntryComment} EntryComment */
 
@@ -281,6 +282,7 @@ export function commentsSection(lang, word) {
 			if (!(await noZawgyi([box], out))) return;
 			send.disabled = true;
 			try {
+				used('comment');
 				const { comment } = await postComment(lang, word, box.value);
 				items = [comment, ...items];
 				show();

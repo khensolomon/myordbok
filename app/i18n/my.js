@@ -33,11 +33,6 @@ export const MY = {
 
 	// Header tools
 
-	// Analytics choice
-	'Analytics choice': 'စာရင်းဇယား ရွေးချယ်မှု',
-	'Allow anonymous usage statistics (Google Analytics) to help improve MyOrdbok?': 'MyOrdbok ကို ပိုမိုကောင်းမွန်စေရန် အမည်မဖော်သော အသုံးပြုမှု စာရင်းဇယား (Google Analytics) ကို ခွင့်ပြုမလား။',
-	'No thanks': 'မလိုပါ',
-	Allow: 'ခွင့်ပြုမည်',
 
 	// Search
 	'Search the dictionary': 'အဘိဓာန်တွင် ရှာရန်',
@@ -234,7 +229,7 @@ export const MY = {
 	"As the device": "စက်အတိုင်း",
 	"Light": "အလင်း",
 	"Dark": "အမှောင်",
-	"Usage statistics": "အသုံးပြုမှု စာရင်းဇယား",
+	"Send usage counts": "အသုံးပြုမှု ရေတွက်ချက်များ ပို့ရန်",
 	"What is sent": "ပို့သည့်အရာ",
 	"Definitions kept on this device": "အဓိပ္ပာယ်များ ဤစက်ထဲတွင် ရှိသည်",
 	"Word lists kept on this device": "စကားလုံးစာရင်းများ ဤစက်ထဲတွင် ရှိသည်",
@@ -720,6 +715,25 @@ export const MY = {
 	'Comments on the first day': 'ပထမနေ့ မှတ်ချက်များ',
 	'Most comments a new account posts on its first day. Spam accounts are usually new.': 'အကောင့်သစ်တစ်ခု ပထမနေ့တွင် ရေးနိုင်သော အများဆုံး မှတ်ချက်။ စပမ်းအကောင့်များသည် များသောအားဖြင့် အသစ်ဖြစ်သည်။',
 	'on day one': 'ပထမနေ့တွင်',
+	// Site settings: counting use (workspace/settings.js).
+	'Counting use': 'အသုံးပြုမှု ရေတွက်ခြင်း',
+	'Count the app’s use': 'အက်ပ်၏ အသုံးပြုမှုကို ရေတွက်ရန်',
+	'Whether devices send plain numbers of what they did (the Overview’s Usage cards). Off: the site keeps nothing and the apps stop sending. Nothing names a reader or a device either way.': 'စက်များက ၎င်းတို့ လုပ်ခဲ့သည်များကို ကိန်းဂဏန်းသက်သက်အဖြစ် ပို့ခြင်း ရှိ/မရှိ (ခြုံငုံသုံးသပ်ချက်၏ အသုံးပြုမှုကတ်များ)။ ပိတ်ထားလျှင် ဆိုက်က ဘာမျှမသိမ်းဘဲ အက်ပ်များလည်း ပို့ခြင်း ရပ်သည်။ မည်သို့ပင်ဖြစ်စေ စာဖတ်သူ သို့မဟုတ် စက်ကို ဖော်ပြသော အချက် မပါပါ။',
+	'Reading now': 'ယခု ဖတ်နေသည်',
+	'Whether devices pulse while in front, for the Overview’s Now card. Off: the daily counts go on without it.': 'စက်များက ရှေ့တွင်ရှိနေစဉ် အချက်ပြခြင်း ရှိ/မရှိ၊ ခြုံငုံသုံးသပ်ချက်၏ ယခုကတ်အတွက်။ ပိတ်ထားလျှင် နေ့စဉ်ရေတွက်မှုများ ဆက်လက်ရေတွက်သည်။',
+	'Seconds between pulses': 'အချက်ပြမှုများကြား စက္ကန့်',
+	'How often a device in front says so. More often: a sharper Now card, more points written.': 'ရှေ့တွင်ရှိနေသော စက်က မည်မျှ ကြာကြာတစ်ကြိမ် ပြောသည်။ ပိုမကြာခဏဆို ယခုကတ် ပိုတိကျပြီး ရေးမှတ်ချက် ပိုများသည်။',
+	'Admins’ and owners’ devices': 'စီမံခန့်ခွဲသူနှင့် ပိုင်ရှင်များ၏ စက်များ',
+	'Whether the devices of signed-in admins and owners count. Skipped keeps testing out of the numbers.': 'ဝင်ရောက်ထားသော စီမံခန့်ခွဲသူနှင့် ပိုင်ရှင်များ၏ စက်များကို ရေတွက်ခြင်း ရှိ/မရှိ။ ကျော်လျှင် စမ်းသပ်ခြင်းများ ကိန်းဂဏန်းထဲ မပါပါ။',
+	'Skipped': 'ကျော်သည်',
+	'Counted': 'ရေတွက်သည်',
+	'Cities': 'မြို့များ',
+	'Whether Cloudflare’s estimate of the city is kept with the country. Off: the country only.': 'Cloudflare ၏ မြို့ခန့်မှန်းချက်ကို နိုင်ငံနှင့်အတူ သိမ်းခြင်း ရှိ/မရှိ။ ပိတ်ထားလျှင် နိုင်ငံသာ။',
+	'Keep the daily totals': 'နေ့စဉ် စုစုပေါင်းများကို သိမ်းထားရန်',
+	'How long the day-by-day totals stay; the hourly rollup removes older ones.': 'နေ့အလိုက် စုစုပေါင်းများ မည်မျှကြာ ထားမည်၊ နာရီစဉ် စုစည်းမှုက အဟောင်းများကို ဖယ်ရှားသည်။',
+	'Forever': 'အမြဲ',
+	'Two years': 'နှစ်နှစ်',
+	'One year': 'တစ်နှစ်',
 	'Contact form': 'ဆက်သွယ်ရန်ပုံစံ',
 	'Whether the contact form takes messages. Closed, it says so instead.': 'ဆက်သွယ်ရန်ပုံစံက စာ လက်ခံ/မခံ။ ပိတ်လျှင် ထိုသို့ ဖော်ပြမည်။',
 	'Count searches': 'ရှာဖွေမှုများကို ရေတွက်ရန်',

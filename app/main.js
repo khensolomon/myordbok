@@ -5,7 +5,8 @@
  * render into <main>. The one search bar serves every page.
  */
 import { boot } from '#platform/boot.js';
-import { initConsent } from './core/consent.js';
+import { startCounting } from './core/counting.js';
+import { forgetAnalytics } from './core/used.js';
 import { initLang, t } from './i18n/index.js';
 import { member } from './core/member.js';
 import { followTheme } from './core/prefs.js';
@@ -141,7 +142,9 @@ window.addEventListener('mo:navigated', () => {
 });
 markScrolled();
 
-initConsent();
+// What Google Analytics left on devices goes; the app counts its own use instead (core/counting.js).
+forgetAnalytics();
+startCounting();
 boot();
 
 // The More tab, and the classic header's person button (1180px and up,

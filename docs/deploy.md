@@ -669,14 +669,11 @@ rm ~/sponsors.json
 A donor marked as consenting whose note says they wish to remain anonymous
 is imported as anonymous; the dry run lists them, to check with each one.
 
-## Analytics
+## Counting use
 
-Google Analytics (`G-E74XPBN0S9`) loads only on `myordbok.com` and
-`beta.myordbok.com`, and only after the visitor allows it. Beta traffic can be
-separated in reports by hostname. Settings worth checking in the GA property:
-
-- **Data retention:** choose the period and state it on the privacy page.
-- **Google signals** and advertising features: off, as the privacy page says.
+MyOrdbok counts its own use, with no third-party service: [usage.md](usage.md)
+says what is sent, where it goes (Analytics Engine, the hourly rollup into
+`usage_daily`) and the two Worker secrets the Overview's reading needs.
 
 ## Security notes
 
@@ -929,8 +926,8 @@ and release the app before the Worker.
 - Signing in links the app to the account on the website (Sign-in above);
   the workspace opens on the website.
 - On iOS, no asking for gifts (`data-store-hidden`).
-- No Google Analytics (the consent banner and Analytics belong to the
-  website's hosts only).
+- The app counts its own use as the website does (`app/core/counting.js`);
+  the platform and version come from its header.
 - Links to other sites open in the system browser.
 - A light haptic tap on the tabs, searching and the thumbs
   (tauri-plugin-haptics); no scrollbar drawn and no tap highlight

@@ -89,6 +89,40 @@ const GROUPS = [
 		},
 	],
 	[
+		mark('Counting use'),
+		{
+			'usage.counting': { title: mark('Count the app’s use'), about: mark('Whether devices send plain numbers of what they did (the Overview’s Usage cards). Off: the site keeps nothing and the apps stop sending. Nothing names a reader or a device either way.'), choices: ON_OFF },
+			'usage.live': { title: mark('Reading now'), about: mark('Whether devices pulse while in front, for the Overview’s Now card. Off: the daily counts go on without it.'), choices: ON_OFF },
+			'usage.pulse': {
+				title: mark('Seconds between pulses'),
+				about: mark('How often a device in front says so. More often: a sharper Now card, more points written.'),
+				choices: [
+					[30, '30'],
+					[60, '60'],
+					[120, '120'],
+				],
+			},
+			'usage.staff': {
+				title: mark('Admins’ and owners’ devices'),
+				about: mark('Whether the devices of signed-in admins and owners count. Skipped keeps testing out of the numbers.'),
+				choices: [
+					['skipped', mark('Skipped')],
+					['counted', mark('Counted')],
+				],
+			},
+			'usage.city': { title: mark('Cities'), about: mark('Whether Cloudflare’s estimate of the city is kept with the country. Off: the country only.'), choices: ON_OFF },
+			'usage.keep': {
+				title: mark('Keep the daily totals'),
+				about: mark('How long the day-by-day totals stay; the hourly rollup removes older ones.'),
+				choices: [
+					['forever', mark('Forever')],
+					['2y', mark('Two years')],
+					['1y', mark('One year')],
+				],
+			},
+		},
+	],
+	[
 		mark('Contact'),
 		{
 			'contact.open': { title: mark('Contact form'), about: mark('Whether the contact form takes messages. Closed, it says so instead.'), choices: OPEN_CLOSED },

@@ -10,7 +10,7 @@
 import { checkTyped, dayOf, dueWords, KINDS, learnedCount, makeQuestions, otherWords, pickRound, streakOf } from '#shared/quiz.js';
 import { h, icon } from '../core/dom.js';
 import { ICONS } from '../core/icons.js';
-import { getChoice } from '../core/consent.js';
+import { counting } from '../core/used.js';
 import { lookup, popularWords, reportQuestion, sendQuizAnswers } from '../data/api.js';
 import { recentSearches } from '../data/recent.js';
 import { helpAfter } from './help.js';
@@ -250,11 +250,11 @@ export function play(f, questions, done) {
 
 /**
  * A round's answers counted on the server, by question and choice, only for
- * a reader who allowed usage statistics; nothing else about them goes.
+ * a reader who sends usage counts; nothing else about them goes.
  * @param {Answer[]} answers
  */
 function count(answers) {
-	if (getChoice() !== 'granted' || !answers.length) return;
+	if (!counting() || !answers.length) return;
 	sendQuizAnswers(answers.map((a) => ({ kind: a.question.kind, word: a.question.word, answer: rightOf(a.question), chosen: a.chosen }))).catch((err) => console.warn('Answers not counted:', err));
 }
 

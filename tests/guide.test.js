@@ -100,7 +100,7 @@ test('a question is read: its kind, its terms, the frame dropped, quotes kept as
 test('questions the docs answer land on the right passage, in the guide\'s own words', () => {
 	const cases = /** @type {[string, RegExp][]} */ ([
 		['how do I update the dictionary?', /Updating the dictionary/],
-		['what is the layer', /layer/i],
+		['what is the layer', /layer|Live edits over the build/i],
 		['how do I take a backup now', /Backups|backup|Everything else/i],
 		['how to restore a backup', /Restoring rows|Backups|A copy outside Cloudflare/],
 		['how is the app version numbered', /testflight|Version/i],

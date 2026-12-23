@@ -22,6 +22,7 @@ import { h, icon } from '../core/dom.js';
 import { ICONS } from '../core/icons.js';
 import { dictionaryStats, supportFigures } from '../data/api.js';
 import { num, t } from '../i18n/index.js';
+import { used } from '../core/used.js';
 
 /** The year MyOrdbok began. */
 const BEGAN = 2010;
@@ -240,6 +241,7 @@ function thanks(years) {
  */
 async function shareSite(button) {
 	const data = { title: 'MyOrdbok', text: t('A free English–Myanmar dictionary'), url: location.origin };
+	used('share');
 	try {
 		if (navigator.share) return await navigator.share(data);
 		await navigator.clipboard.writeText(data.url);

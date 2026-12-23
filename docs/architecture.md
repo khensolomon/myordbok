@@ -530,10 +530,11 @@ tests/                node:test; tests/helpers/d1.js runs D1 code on node:sqlite
   is outside the API's guard.
 - **Fail fast.** Errors carry a stable code (`shared/errors.js`) and reach the
   screen or the log; nothing falls back silently.
-- **Analytics only with consent.** Google Analytics loads on the public
-  hosts after the visitor allows it (`app/core/consent.js`); the choice
-  stays on the device and can be changed on the privacy page. The same
-  choice decides whether Test yourself answers are counted.
+- **The app counts its own use.** No third-party analytics: a device sends
+  plain numbers once a day and a pulse while in front (`app/core/counting.js`,
+  `worker/routes/counting.js`), nothing that names it; a switch on the
+  device (More, the privacy page) turns it off, and decides too whether
+  Test yourself answers are counted. See [usage.md](usage.md).
 - **Deployment.** Beta and live are Wrangler environments bound to the
   same three databases. Every push to `dev` is tested and deployed to beta by
   GitHub Actions (`.github/workflows/deploy.yml`); each release to `master`

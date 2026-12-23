@@ -2,11 +2,11 @@
 /**
  * Privacy policy: the text is shared/privacy.js, which the server also
  * writes as HTML for /privacy (worker/routes/page.js); here it is drawn
- * with the analytics choice in its place.
+ * with the usage-counts switch in its place.
  */
 import { INTRO, SECTIONS, TITLE, UPDATED } from '#shared/privacy.js';
 import { englishOnly, t } from '../i18n/index.js';
-import { analyticsAvailable, getChoice, setChoice } from '../core/consent.js';
+import { CHOICE_EVENT, counting, setCounting } from '../core/used.js';
 import { h } from '../core/dom.js';
 
 export function title() {
@@ -19,29 +19,18 @@ const inline = (inline) =>
 		typeof i === 'string' ? i : h('a', i.external ? { href: i.href, rel: 'noopener', target: '_blank' } : { href: i.href }, i.text),
 	);
 
+/** The switch: Send usage counts, on until turned off on this device. */
 function choiceControl() {
-	if (!analyticsAvailable()) {
-		return h('p', { class: 'notice' }, 'Analytics never runs on this address.');
-	}
-	const status = h('p', { 'aria-live': 'polite' });
+	const status = h('span', { class: 'ws-quiet', 'aria-live': 'polite' });
+	const sw = /** @type {HTMLButtonElement} */ (h('button', { type: 'button', role: 'switch', class: 'you-switch', 'aria-label': 'Send usage counts' }));
 	const render = () => {
-		const c = getChoice();
-		status.textContent =
-			c === 'granted' ? 'Current choice: analytics allowed.' : c === 'denied' ? 'Current choice: analytics declined.' : 'No choice made yet.';
+		sw.setAttribute('aria-checked', String(counting()));
+		status.textContent = counting() ? 'On: this device sends its counts.' : 'Off: this device sends nothing, and keeps nothing to send.';
 	};
 	render();
-	window.addEventListener('mo:consent', render);
-	return h(
-		'div',
-		{ class: 'choice' },
-		status,
-		h(
-			'div',
-			{ class: 'consent-actions' },
-			h('button', { type: 'button', class: 'consent-no', onClick: () => setChoice('denied') }, 'Decline analytics'),
-			h('button', { type: 'button', class: 'consent-yes', onClick: () => setChoice('granted') }, 'Allow analytics'),
-		),
-	);
+	window.addEventListener(CHOICE_EVENT, render);
+	sw.addEventListener('click', () => setCounting(!counting()));
+	return h('div', { class: 'choice you-row' }, h('span', { class: 'you-label' }, 'Send usage counts', status), sw);
 }
 
 /** @param {import('#shared/privacy.js').Block} b */

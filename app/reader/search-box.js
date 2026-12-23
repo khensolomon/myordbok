@@ -31,6 +31,7 @@ import { atLeast } from '#shared/roles.js';
 /** The role the guide is written for (core/guide.js, GUIDE_ROLE). */
 const GUIDE_ROLE = 'editor';
 import { classify, preview, understoodHref } from './query.js';
+import { used } from '../core/used.js';
 
 const DEBOUNCE_MS = 150;
 let uid = 0;
@@ -351,6 +352,7 @@ export class SearchBox extends HTMLElement {
 
 	/** @param {SubmitEvent} e */
 	submit(e) {
+		used('search');
 		e.preventDefault();
 		// A guide row chosen by key opens where it points, not a search for its words.
 		const chosen = /** @type {HTMLAnchorElement | null} */ (this.list?.querySelector('[aria-selected="true"].search-guide a'));
@@ -383,6 +385,7 @@ async function guideRows(q) {
 		// The same test as core/guide.js's readsGuide, without loading it for anyone else.
 		if (!me || !atLeast(me.role, GUIDE_ROLE)) return [];
 		const { loadGuide } = await import('../core/guide.js');
+		used('guide');
 		const [{ index }, { ask }] = await Promise.all([loadGuide(), import('#shared/guide/ask.js')]);
 		const reply = ask(index, q);
 		const words = q.split(/\s+/).filter(Boolean).length;
