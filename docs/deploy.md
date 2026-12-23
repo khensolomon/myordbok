@@ -770,8 +770,9 @@ ID `com.myordbok.app` (Play, App Store id1570959654).
 
 ### Building
 
-Through the Run workflow (below): `google build apk`, `google build bundle`
-or `apple build testflight` (the App workflow, `app.yml`, does the build).
+Through the Run workflow (below): `google build apk`, `google build bundle`,
+`apple build testflight` or `desktop build mac` (the App workflow, `app.yml`,
+does the build; the desktop app has its own section below).
 The run tests, builds the app's files, then the app, and leaves it among
 the run's artifacts:
 
@@ -910,11 +911,70 @@ ID above the keys table), `APPLE_API_KEY` (the Key ID) and
 `APPLE_API_KEY_P8` (the text of the `.p8`, which Apple lets download once).
 The team (`AY23P8UZ8P`) is in `src-tauri/tauri.conf.json`; it is no secret.
 
+### The desktop app
+
+`desktop build mac` (the App workflow's **mac-dmg** job, on GitHub's macOS
+runner) builds the macOS app, one universal build for Apple silicon and
+Intel, from the same code as the phones' app, asking beta or live:
+
+- `MyOrdbok.mac.universal.dmg`, to install (drag to Applications);
+- `MyOrdbok.mac.universal.app.tar.gz` and its `.sig`, which an installed app
+  updates itself from;
+- `latest.json`, the updater's manifest naming them (`scripts/desktop-release.js`).
+
+Without `--apply` the files are the run's artifact only. With it, the run
+publishes a GitHub release tagged `v<version>` with `+` as `-`
+(`v26.12.23-1243`), titled `MyOrdbok v…`, with every file on it, in one step
+once all are there: installed copies read
+`releases/latest/download/latest.json` (`src-tauri/tauri.desktop.json`,
+merged only into desktop builds), so nothing is offered before its download
+exists. A tag already released is an error, not an overwrite; the next
+release comes from a later version (`make release`). The file names never
+change, so `releases/latest/download/MyOrdbok.mac.universal.dmg` is the
+link to give out.
+
+**Updating.** Twenty seconds after starting, then every six hours, the app
+asks `latest.json` for a newer release than its own version, build and all
+(`src-tauri/src/update.rs`: semver alone would call two builds of one day
+equal). One found is offered in a bar under the header, as a site notice
+is: **Update** downloads it, checks its signature against the public key,
+installs it and restarts; **Later** keeps quiet about that release for the
+run (`app/core/app-update.js`). When `APP_MIN` (Old builds, below) is above
+the app's build, the **Update MyOrdbok** dialog installs the same way, or
+links to the release page when no newer release is published yet.
+
+**The updater's key (once).** Installed copies accept only updates signed
+with it; the workflow refuses a build while the public key is still the
+placeholder.
+
+```sh
+npx tauri signer generate -w ~/.tauri/myordbok.key   # asks for a password; empty is allowed
+```
+
+Put the public key it prints in `src-tauri/tauri.desktop.json`
+(`plugins.updater.pubkey`) and commit it; put the private key's text
+(`~/.tauri/myordbok.key`) in the secret `TAURI_SIGNING_PRIVATE_KEY` and its
+password, when one was given, in `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep
+the private key: a new one would leave every installed copy unable to take
+an update, each needing the .dmg again.
+
+**Signing (optional).** With no certificate the app is signed ad hoc and
+not notarized: the first open is refused until *System Settings → Privacy &
+Security → Open Anyway* (or `xattr -cr /Applications/MyOrdbok.app`). With
+a **Developer ID Application** certificate (the Apple Developer membership
+has it: Certificates → +) exported from Keychain as a `.p12`, set
+`APPLE_CERTIFICATE` (the file as base64, `base64 -i cert.p12 | pbcopy`) and
+`APPLE_CERTIFICATE_PASSWORD`; the build then signs with it and notarizes
+through the App Store Connect API key already set for iOS
+(`APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8`), and the app opens
+without a word. Windows and Linux builds are not made yet; the script and
+the manifest already know their names for when they are.
+
 ### Old builds
 
 `APP_MIN` in `wrangler.toml` (per environment) is the lowest app build the
 API still serves; an app below it shows **Update MyOrdbok** over everything,
-with a link to its store. It stays `0` until a change to the API would break
+with a link to its store (on a computer, the update installed in place). It stays `0` until a change to the API would break
 an older app: then set it to the first build that works with the change,
 and release the app before the Worker.
 

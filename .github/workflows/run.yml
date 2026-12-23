@@ -78,6 +78,10 @@ jobs:
     name: Build
     needs: plan
     if: needs.plan.outputs.runs == 'build'
+    # A desktop build released publishes a GitHub release (app.yml, desktop);
+    # the other builds write nothing here.
+    permissions:
+      contents: write
     uses: ./.github/workflows/app.yml
     with:
       build: ${{ fromJSON(needs.plan.outputs.build).build }}

@@ -3197,8 +3197,11 @@ html:is([data-app="ios"], [data-app="android"]) [data-store-hidden] { display: n
 .app-update-box h2 { margin: 0 0 8px; font-size: 20px; }
 .app-update-box p { margin: 0 0 18px; color: var(--ink-2); }
 .app-link-code { margin: 4px 0 16px !important; font: 700 30px/1.2 var(--font-ui); letter-spacing: 0.08em; color: var(--ink) !important; font-variant-numeric: tabular-nums; min-height: 1.2em; }
-.app-link .app-update-go { border: none; font: 600 16px var(--font-ui); cursor: pointer; }
-.app-link .app-update-go:disabled { opacity: 0.45; cursor: default; }
+.app-link .app-update-go, button.app-update-go { border: none; font: 600 16px var(--font-ui); cursor: pointer; }
+.app-link .app-update-go:disabled, button.app-update-go:disabled { opacity: 0.45; cursor: default; }
+/* The desktop app's offer of a newer release (core/app-update.js), a site notice's bar. */
+.app-update-bar .app-update-now { border: none; background: none; padding: 0; color: var(--notice-ink); cursor: pointer; }
+.app-update-bar .app-update-now:disabled { opacity: 0.6; cursor: default; }
 .app-link-status { margin: 14px 0 6px !important; font-size: 14px; }
 .app-link-cancel { margin-top: 4px; padding: 8px 16px; border: none; background: none; color: var(--brand); font: 600 15px var(--font-ui); cursor: pointer; }
 .app-update-go { display: inline-block; padding: 10px 22px; border-radius: 999px; background: var(--brand-fill); color: #fff; font-weight: 600; text-decoration: none; }

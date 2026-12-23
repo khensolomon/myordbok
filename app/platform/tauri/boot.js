@@ -22,7 +22,9 @@
  *   scrollbar and the browser's tap and selection marks (app.css,
  *   html[data-app]).
  * - The app asks to be updated once the server no longer serves its build
- *   (GET /api/site, app.min; worker/index.js).
+ *   (GET /api/site, app.min; worker/index.js): to the store on a phone; on
+ *   a computer it installs the newer release itself (core/app-update.js), as it
+ *   offers to anyway when one is published.
  */
 import { AppError } from '#shared/errors.js';
 import { STORES } from '../../core/config.js';
@@ -33,13 +35,15 @@ import { restoreQuietly } from '../../core/support.js';
 import { t } from '../../i18n/index.js';
 import { getJSON, postJSON } from './http.js';
 import { platformOf } from '../../core/app-os.js';
+import { RELEASES, checkUpdate, install, startUpdates } from '../../core/app-update.js';
 
 /** A value the build wrote into the page (scripts/build.js --target tauri). @param {string} name */
 const meta = (name) => globalThis.document?.querySelector(`meta[name="${name}"]`)?.getAttribute('content') ?? '';
 /** The server, as the HTTP adapter has it. */
 const API = meta('mo-api');
-/** The app's build number: 161 of "26.11.21+161". */
-const BUILD = Number(meta('mo-version').split('+')[1] ?? NaN);
+/** The app's version, "26.11.21+161", and its build number, 161. */
+const VERSION = meta('mo-version');
+const BUILD = Number(VERSION.split('+')[1] ?? NaN);
 /** Paths of this site the app does not hold: they open on the website. */
 const WEBSITE = /^\/(workspace|api\/auth)(\/|\?|$)/;
 /** A sign-in link, with its provider. */
@@ -68,6 +72,7 @@ export async function boot() {
 		restoreQuietly();
 		followAppLinks();
 	}
+	if (os === 'desktop') startUpdates(VERSION);
 	checkVersion(os).catch((err) => console.warn('The app could not ask which builds are served:', err));
 }
 
@@ -308,12 +313,27 @@ async function checkVersion(os) {
 	const min = Number(site?.app?.min ?? 0);
 	if (!(BUILD < min)) return;
 	const store = os === 'ios' ? STORES.ios : os === 'android' ? STORES.android : null;
-	const go = store ? h('a', { class: 'app-update-go', href: store }, t('Update')) : null;
+	const text = h('p', null, store ? t('This version of the app is no longer supported. The new version is in the store.') : t('This version of the app is no longer supported.'));
+	/** @type {HTMLElement} */
+	let go;
+	if (store) {
+		go = h('a', { class: 'app-update-go', href: store }, t('Update'));
+	} else {
+		// A computer: the newer release installed here when the feed has one; otherwise the release page.
+		const newer = await checkUpdate(VERSION).then((r) => r.newer).catch(() => false);
+		if (newer) {
+			const button = h('button', { type: 'button', class: 'app-update-go' }, t('Update'));
+			button.addEventListener('click', () => install(button, text));
+			go = button;
+		} else {
+			go = h('a', { class: 'app-update-go', href: RELEASES, target: '_blank', rel: 'noopener' }, t('Download'));
+		}
+	}
 	document.body.append(
 		h(
 			'div',
 			{ class: 'app-update', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'app-update-title' },
-			h('div', { class: 'app-update-box' }, h('h2', { id: 'app-update-title' }, t('Update MyOrdbok')), h('p', null, t('This version of the app is no longer supported. The new version is in the store.')), go),
+			h('div', { class: 'app-update-box' }, h('h2', { id: 'app-update-title' }, t('Update MyOrdbok')), text, go),
 		),
 	);
 }

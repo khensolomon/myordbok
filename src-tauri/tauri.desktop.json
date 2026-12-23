@@ -1,0 +1,16 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"bundle": {
+		"createUpdaterArtifacts": true,
+		"macOS": {
+			"minimumSystemVersion": "12.0"
+		}
+	},
+	"plugins": {
+		"updater": {
+			"pubkey": "REPLACE WITH THE PUBLIC KEY FROM: npx tauri signer generate -w ~/.tauri/myordbok.key",
+			"endpoints": ["https://github.com/khensolomon/myordbok/releases/latest/download/latest.json"],
+			"windows": { "installMode": "passive" }
+		}
+	}
+}

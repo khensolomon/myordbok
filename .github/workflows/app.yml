@@ -14,6 +14,18 @@
 #                         App Store Connect API key (secrets APPLE_API_ISSUER,
 #                         APPLE_API_KEY, APPLE_API_KEY_P8) and uploaded to App
 #                         Store Connect, where it reaches TestFlight.
+#   desktop build mac     mac-dmg: the macOS app, one universal build for
+#                         Apple silicon and Intel: a .dmg to install, and the
+#                         .app.tar.gz the installed app updates itself from,
+#                         signed for the updater (secret
+#                         TAURI_SIGNING_PRIVATE_KEY, with _PASSWORD when the
+#                         key has one; scripts/desktop-release.js). With a
+#                         Developer ID certificate (secret APPLE_CERTIFICATE,
+#                         _PASSWORD) it is signed and notarized through the
+#                         App Store Connect API key; without, ad hoc (the
+#                         first open needs "Open Anyway"). With --apply
+#                         (upload) a GitHub release v<version> is published
+#                         with the files and the updater's latest.json.
 #
 # Inputs: build (above); server, beta or live, the API a test APK or a
 # TestFlight build asks; for a bundle, track (alpha, internal, beta,
@@ -58,6 +70,7 @@ env:
   # of every 64-bit native library since 1 November 2025).
   NDK_VERSION: 28.2.13676358
   SERVER: ${{ inputs.build == 'play-aab' && 'live' || inputs.server }}
+  API: https://${{ (inputs.build == 'play-aab' || inputs.server == 'live') && 'myordbok.com' || 'beta.myordbok.com' }}
   # A Play bundle is made.
   PLAY: ${{ inputs.build == 'play-aab' }}
 
@@ -291,6 +304,119 @@ jobs:
           ipa=$(find src-tauri/gen/apple/build -name '*.ipa' | head -n 1)
           test -n "$ipa" || { echo "::error::No .ipa was built"; exit 1; }
           xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect"
+
+  desktop:
+    name: macOS (dmg)
+    if: inputs.build == 'mac-dmg'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Installed copies take only updates signed with this key's private
+      # half; a release without it would be one nobody is ever offered.
+      - name: The updater's signing key
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          test -n "$KEY" || { echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY is missing (docs/deploy.md, The desktop app)"; exit 1; }
+          node scripts/desktop-release.js plan
+          echo "TAG=$(node scripts/desktop-release.js tag)" >> "$GITHUB_ENV"
+
+      # A Developer ID certificate, when there is one: the app is then signed
+      # and notarized (Tauri does both; notarization through the App Store
+      # Connect API key the iOS build uses too). Without, Tauri signs ad hoc.
+      - name: Apple signing, when a certificate is set
+        env:
+          CERT: ${{ secrets.APPLE_CERTIFICATE }}
+          CERT_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY }}
+          P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ -z "$CERT" ]; then
+            echo "::notice::No APPLE_CERTIFICATE: the app is signed ad hoc, not notarized; the first open needs System Settings → Privacy & Security → Open Anyway"
+            exit 0
+          fi
+          for name in CERT_PASSWORD ISSUER KEY_ID P8; do
+            test -n "${!name}" || { echo "::error::With APPLE_CERTIFICATE set, APPLE_CERTIFICATE_PASSWORD, APPLE_API_ISSUER, APPLE_API_KEY and APPLE_API_KEY_P8 are needed too (docs/deploy.md, The desktop app)"; exit 1; }
+          done
+          dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$dir"
+          printf '%s\n' "$P8" > "$dir/AuthKey_$KEY_ID.p8"
+          {
+            echo "APPLE_CERTIFICATE=$CERT"
+            echo "APPLE_CERTIFICATE_PASSWORD=$CERT_PASSWORD"
+            echo "APPLE_API_ISSUER=$ISSUER"
+            echo "APPLE_API_KEY=$KEY_ID"
+            echo "APPLE_API_KEY_PATH=$dir/AuthKey_$KEY_ID.p8"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the app's files
+        run: node scripts/build.js --target tauri --api "$API"
+      - name: Version
+        run: |
+          node scripts/app-config.js > src-tauri/tauri.ci.json
+          cat src-tauri/tauri.ci.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: mac-universal
+      - name: Icons
+        run: npm run tauri -- icon src-tauri/app-icon.png
+
+      # The desktop config (src-tauri/tauri.desktop.json) is merged only
+      # here: the updater's key and endpoint, and the updater's artifacts
+      # (the .app.tar.gz and its signature) are nothing to the store builds.
+      - name: Build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npm run tauri -- build --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.ci.json --config src-tauri/tauri.desktop.json
+
+      - name: Gather the files under their published names
+        run: node scripts/desktop-release.js collect --os mac --from src-tauri/target/universal-apple-darwin/release/bundle --to release --apply
+      - name: The updater's latest.json
+        run: node scripts/desktop-release.js manifest --dir release --apply
+      - uses: actions/upload-artifact@v5
+        with:
+          name: myordbok-mac-${{ env.SERVER }}
+          path: release/*
+          if-no-files-found: error
+
+      # One GitHub release per version, published at once with every file on
+      # it: releases/latest/download/latest.json is what installed copies
+      # read, so nothing is offered before its download is there. A tag
+      # already released is an error, not an overwrite: the next release
+      # comes from a later version (make release).
+      - name: Publish the release
+        if: inputs.upload
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::$TAG is already released; the next desktop release comes from a later version (make release)"
+            exit 1
+          fi
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "MyOrdbok $TAG" \
+            --notes "MyOrdbok for macOS, $(node -p "require('./package.json').version"). The app updates itself from here; CHANGELOG.md has what changed."
+          gh release upload "$TAG" release/* --clobber
+          gh release edit "$TAG" --draft=false --latest
       - name: Remove the key
         if: always()
         run: rm -rf "$HOME/.appstoreconnect"

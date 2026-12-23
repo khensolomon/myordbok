@@ -2,8 +2,8 @@
 # Architecture
 
 MyOrdbok is a single-page HTML5 app (PWA) backed by a Cloudflare Worker and
-D1. One codebase serves the web and the MyOrdbok app for iOS and Android
-(Tauri).
+D1. One codebase serves the web and the MyOrdbok app for iOS, Android and
+macOS (Tauri).
 The dictionary data comes from a separate, private dataset.
 
 ## Layout
@@ -540,10 +540,12 @@ tests/                node:test; tests/helpers/d1.js runs D1 code on node:sqlite
   GitHub Actions (`.github/workflows/deploy.yml`); each release to `master`
   is deployed to live after approval. See [deploy.md](deploy.md).
 
-- **The app holds its own files.** The iOS and Android app (`src-tauri/`)
-  carries the build of `app/` (`--target tauri`); only the dictionary and
-  what readers send go over the network. A change to the pages reaches
-  phones with a store update, so the API keeps answering older builds; the
+- **The app holds its own files.** The iOS, Android and macOS app
+  (`src-tauri/`) carries the build of `app/` (`--target tauri`); only the
+  dictionary and what readers send go over the network. A change to the
+  pages reaches phones with a store update, and a computer through the
+  app's own updater (`src-tauri/src/update.rs`, `app/core/app-update.js`:
+  GitHub releases), so the API keeps answering older builds; the
   lowest build it serves is `APP_MIN` (`wrangler.toml`), and an app below
   it asks to be updated. The app's requests are made natively (the HTTP
   plugin) and name the app in `X-MyOrdbok-App`, which the guard accepts
