@@ -320,6 +320,36 @@ make version NOTE="Add Google sign-in"           # dry run
 make version NOTE="Add Google sign-in" APPLY=1   # writes package.json and CHANGELOG.md
 ```
 
+### End to end
+
+`npm test` runs the unit tests (`tests/*.test.js`, standard library only) on
+every push. Two more suites drive the real build in a browser, and need
+`playwright-core` with its Chromium, which is not a dependency of the
+project:
+
+```bash
+npm i --no-save playwright-core@1 && npx playwright-core install --with-deps chromium
+make db-reset        # the local databases, with the sample dictionary
+make test-e2e        # tests/e2e/*.test.js: the fold suite (docs/fold.md), more to come
+make crawl           # tests/e2e/crawl.js at six sizes, languages and themes
+```
+
+Each starts `wrangler dev --local` on a free port (`tests/e2e/harness.js`),
+or uses a server already running when `E2E_URL` names it; `E2E_SESSION`, a
+session cookie, signs the crawl in so the workspace's sections are crawled
+too (locally: a row of `sessions` made by hand). Without the browser
+the suites skip, saying why.
+
+The crawl opens every page of the app and inspects the screen for what a
+reader would call broken: errors logged, a page that scrolls sideways, a
+placeholder or "undefined" shown as text, a label cut through without an
+ellipsis, one control over another, a button with no name, an image that
+did not load. Screenshots of every page with a finding and `report.json`
+go to the system's temporary folder under `myordbok-crawl/<name>`. The
+Crawl workflow (`crawl.yml`) runs both weekly, on demand, and on a pull
+request to `dev` that changes the app, with the screenshots as its
+artifact.
+
 ## Branches and releases
 
 - `dev` is where work happens. It is always deployable and always on beta.

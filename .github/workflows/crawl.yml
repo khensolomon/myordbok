@@ -1,0 +1,56 @@
+# The end-to-end suites and the crawl (tests/e2e/): the built app on a local
+# Worker with the sample dictionary, driven in Chromium. Every page is
+# opened at six sizes, languages and themes and inspected for what a reader
+# would call broken (tests/e2e/crawl.js); the fold suite opens and closes a
+# folding phone. Weekly, on demand, and on a pull request to dev that
+# changes the app's pages or styles. Slow (some minutes), so not on every
+# push: the unit tests (deploy.yml) are.
+#
+# Screenshots of every page with a finding and each run's report.json are
+# the run's artifact.
+name: Crawl
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+  pull_request:
+    branches: [dev]
+    paths: ['app/**', 'tests/e2e/**', 'worker/**', 'shared/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crawl-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: The browser
+        run: |
+          npm i --no-save playwright-core@1
+          npx playwright-core install --with-deps chromium
+      - name: The local databases, with the sample dictionary
+        run: |
+          make db-migrate
+          make data-sample
+      - name: End to end
+        run: npm run test:e2e
+      - name: The crawl
+        run: npm run test:crawl
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: crawl
+          path: /tmp/myordbok-crawl
+          if-no-files-found: ignore

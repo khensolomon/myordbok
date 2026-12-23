@@ -3028,7 +3028,7 @@ a.support-way:hover, button.support-way:hover { background: var(--surface-hover)
 .g-group { margin-top: 40px; }
 .g-group h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--faint); }
 .g-group h2 span { font-size: 15px; letter-spacing: 0; text-transform: none; }
-.g-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
+.g-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 28px; margin: 0; padding: 0; list-style: none; }
 .g-topics a { display: block; padding: 10px 12px; margin: 0 -12px; border-radius: 12px; color: var(--ink); }
 .g-topics a:hover { text-decoration: none; background: var(--glass-fill); }
 .g-topic-my { font-size: 20px; font-weight: 600; }

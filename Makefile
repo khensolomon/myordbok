@@ -11,7 +11,7 @@ DATA     := node scripts/data.js
 OUT      ?= exports
 
 .DEFAULT_GOAL := help
-.PHONY: help install dev api db-migrate data-sample data-local db-reset test build build-beta build-tauri \
+.PHONY: help install dev api db-migrate data-sample data-local db-reset test test-e2e crawl build build-beta build-tauri \
         version dataset-sync db-status db-migrate-remote data-setup data-status data-beta data-live data-publish data-stats data-packs data-promote edits-export data-switch \
         grant deploy-beta deploy-live logs-beta logs-live run store-shots release clean \
         backup-deploy backup-now backup-list backup-pull restore sponsors-import data-release
@@ -48,6 +48,12 @@ db-reset: ## Delete the local databases, then migrate and load the sample
 
 test: ## Run the test suite
 	npm test
+
+test-e2e: ## The end-to-end suites in Chromium (playwright-core; docs/deploy.md, End to end)
+	npm run test:e2e
+
+crawl: ## Every page at six sizes, languages and themes, inspected for what looks broken (tests/e2e/crawl.js)
+	npm run test:crawl
 
 build: ## Live build → dist/web, minified (NOMINIFY=1 keeps the files as written)
 	node scripts/build.js $(if $(NOMINIFY),--no-minify)
