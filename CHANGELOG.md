@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.23+1245
+
+- A screen that folds (iPhone Duo): the place on the page kept when it opens or closes, and open like a book the entry on the first half with its aside on the second; an end-to-end crawl of every page and a fold suite in Chromium (make crawl, make test-e2e); the grammar index's topic links no longer overlap at the gap
+
 ## 26.12.23+1244
 
 - A macOS app: desktop build mac in Tools releases a universal .dmg on GitHub, and the installed app updates itself from there
