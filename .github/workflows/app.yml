@@ -345,7 +345,10 @@ jobs:
       - run: npm ci
 
       - name: The team
-        run: echo "TEAM_ID=$(node scripts/apple-team.js)" >> "$GITHUB_ENV"
+        run: |
+          team=$(node scripts/apple-team.js)
+          test -n "$team" || { echo "::error::No team from the App ID"; exit 1; }
+          echo "TEAM_ID=$team" >> "$GITHUB_ENV"
       - name: Build the app's files
         run: node scripts/build.js --target tauri --api https://myordbok.com
       - name: Version
@@ -371,7 +374,7 @@ jobs:
           app=src-tauri/target/universal-apple-darwin/release/bundle/macos/MyOrdbok.app
           codesign --force --deep --sign - --entitlements src-tauri/Entitlements.store.plist "$app"
           codesign -d --entitlements - "$app"
-          lipo -archs "$app/Contents/MacOS/MyOrdbok"
+          lipo -archs "$app/Contents/MacOS/"*
 
       # An archive as Xcode would have made, around the built app, so that
       # Xcode's export signs, provisions and packages it (scripts/mac-archive.js).

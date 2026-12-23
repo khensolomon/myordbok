@@ -7,10 +7,12 @@
  *
  *   node scripts/apple-team.js
  *
- * Needs the API key as the environment has it for the other scripts:
- * APPLE_API_ISSUER, APPLE_API_KEY, APPLE_API_KEY_P8.
+ * Needs the API key: APPLE_API_ISSUER, APPLE_API_KEY, and the key itself as
+ * APPLE_API_KEY_P8 (its text) or APPLE_API_KEY_PATH (its file, as Xcode
+ * has it).
  */
 import { sign } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const API = 'https://api.appstoreconnect.apple.com/v1';
 const IDENTIFIER = 'com.myordbok.app';
@@ -23,8 +25,9 @@ function fail(message) {
 
 /** A token for the API: a JWT the key signs (ES256), good for 20 minutes. */
 function token() {
-	const { APPLE_API_ISSUER: issuer, APPLE_API_KEY: kid, APPLE_API_KEY_P8: p8 } = process.env;
-	if (!issuer || !kid || !p8) fail('APPLE_API_ISSUER, APPLE_API_KEY and APPLE_API_KEY_P8 are needed (the App Store Connect API key)');
+	const { APPLE_API_ISSUER: issuer, APPLE_API_KEY: kid, APPLE_API_KEY_PATH: path } = process.env;
+	const p8 = process.env.APPLE_API_KEY_P8 || (path ? readFileSync(path, 'utf8') : '');
+	if (!issuer || !kid || !p8) fail('APPLE_API_ISSUER, APPLE_API_KEY and APPLE_API_KEY_P8 (or APPLE_API_KEY_PATH) are needed (the App Store Connect API key)');
 	const b64 = (/** @type {object} */ o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 	const now = Math.floor(Date.now() / 1000);
 	const body = `${b64({ alg: 'ES256', kid, typ: 'JWT' })}.${b64({ iss: issuer, iat: now, exp: now + 1200, aud: 'appstoreconnect-v1' })}`;
