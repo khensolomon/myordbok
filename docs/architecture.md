@@ -535,6 +535,12 @@ tests/                node:test; tests/helpers/d1.js runs D1 code on node:sqlite
   `worker/routes/counting.js`), nothing that names it; a switch on the
   device (More, the privacy page) turns it off, and decides too whether
   Test yourself answers are counted. See [usage.md](usage.md).
+- **A screen that folds.** The block at the top of the page is kept there
+  when the width changes (a phone opened, a window resized), and a fold the
+  device reports (the browser's APIs, or the iOS app's native side) is marked
+  on `body[data-fold]` with `--fold-at` and `--fold-gap`; open like a book,
+  the page is read on the first half and the definition's aside takes the
+  second (`app/core/fold.js`, `fold-page.js`). See [fold.md](fold.md).
 - **Deployment.** Beta and live are Wrangler environments bound to the
   same three databases. Every push to `dev` is tested and deployed to beta by
   GitHub Actions (`.github/workflows/deploy.yml`); each release to `master`

@@ -1279,6 +1279,23 @@ body[data-quiz-off] .practice-paused { display: block; }
 	.entry .related { margin-left: calc(var(--logo-w) + var(--bar-gap)); }
 }
 
+/* ---------------------------------------------------------- a screen that folds */
+/* body[data-fold], --fold-at and --fold-gap are set by core/fold-page.js
+   (docs/fold.md). Open like a book under the phone's layout (an iPhone Duo
+   open is 951 x 669 points): the page is read on the first half, nothing is
+   drawn under the fold, and the definition's aside takes the second half.
+   The tab bar stands in the first half too. */
+@media (max-width: 1023px) {
+	body[data-fold="book"] main, body[data-fold="book"] .search-bar-inner, body[data-fold="book"] .site-footer-inner { max-width: var(--fold-at); margin-left: 0; margin-right: auto; padding-right: var(--gutter); }
+	body[data-fold="book"] .app-nav { left: calc(var(--fold-at) / 2); width: min(272px, calc(var(--fold-at) - 32px)); }
+	body[data-fold="book"][data-route="definition"] main { max-width: none; }
+	body[data-fold="book"] .definition { grid-template-columns: calc(var(--fold-at) - var(--edge-l) - var(--gutter)) minmax(0, 1fr); column-gap: calc(var(--fold-gap) + 2 * var(--gutter)); }
+	body[data-fold="book"] .entry-aside { display: flex; flex-direction: column; position: sticky; top: calc(var(--safe-t) + 12px); align-self: start; max-width: none; }
+}
+/* Standing half open (tabletop): the lower half lies flat, where the
+   keyboard comes; the floating bars stay at the foot of the screen, under
+   the hand, and nothing is laid out for it yet. */
+
 /* ---------------------------------------------------------- definition aside */
 
 /* Large screens: two columns, the definition and, beside it, what the result

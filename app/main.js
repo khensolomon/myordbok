@@ -17,6 +17,7 @@ import { initSidebar } from './core/sidebar.js';
 import { startRouter } from './core/router.js';
 import { pageScroll, scrollPageTo } from './core/scroll.js';
 import { pullToRefresh } from './core/pull.js';
+import { followFold, keepPlace } from './core/fold-page.js';
 import { forgetKept, savingData, siteSwitches } from './data/api.js';
 import { checkIn, keepWordLists } from './data/offline.js';
 import { hrefFor } from './reader/query.js';
@@ -141,6 +142,11 @@ window.addEventListener('mo:navigated', () => {
 	else titleBar.textContent = name;
 });
 markScrolled();
+
+// A screen that folds (docs/fold.md): the page marked for the fold, and
+// what is at the top of the page kept there when the width changes.
+followFold();
+keepPlace();
 
 // What Google Analytics left on devices goes; the app counts its own use instead (core/counting.js).
 forgetAnalytics();
