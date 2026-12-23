@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.23+1246
+
+- The app for the Mac App Store: desktop build mac-store in Tools builds, validates and uploads it (TestFlight for Mac first); the Mac App Store copy keeps the store's rules
+
 ## 26.12.23+1245
 
 - A screen that folds (iPhone Duo): the place on the page kept when it opens or closes, and open like a book the entry on the first half with its aside on the second; an end-to-end crawl of every page and a fold suite in Chromium (make crawl, make test-e2e); the grammar index's topic links no longer overlap at the gap
