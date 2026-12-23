@@ -14,30 +14,16 @@
 #                         App Store Connect API key (secrets APPLE_API_ISSUER,
 #                         APPLE_API_KEY, APPLE_API_KEY_P8) and uploaded to App
 #                         Store Connect, where it reaches TestFlight.
-#   desktop build mac     mac-dmg: the macOS app, one universal build for
-#                         Apple silicon and Intel: a .dmg to install, and the
-#                         .app.tar.gz the installed app updates itself from,
-#                         signed for the updater (secret
-#                         TAURI_SIGNING_PRIVATE_KEY, with _PASSWORD when the
-#                         key has one; scripts/desktop-release.js). With a
-#                         Developer ID certificate (secret APPLE_CERTIFICATE,
-#                         _PASSWORD) it is signed and notarized through the
-#                         App Store Connect API key; without, ad hoc (the
-#                         first open needs "Open Anyway"). With --apply
-#                         (upload) a GitHub release v<version> is published
-#                         with the files and the updater's latest.json.
-#   desktop build mac-store  mac-store: the macOS app for the Mac App Store
-#                         (TestFlight for Mac, then the store): universal,
-#                         sandboxed, signed with the Apple Distribution
-#                         certificate in the secret APPLE_MAC_P12 (with
-#                         APPLE_MAC_P12_PASSWORD; the Mac Installer
-#                         Distribution certificate in the same file signs
-#                         the .pkg), its provisioning profile fetched or made
-#                         through the App Store Connect API
-#                         (scripts/mac-profile.js), validated, and with
-#                         --apply (upload) uploaded to App Store Connect.
-#                         The copy keeps the store's rules (build.js --store
-#                         mac). Always asks the live server.
+#   desktop build mac     mac-store: the macOS app for the Mac App Store
+#                         (TestFlight for Mac, then the store), under the
+#                         same App Store Connect record as the iPhone app.
+#                         Tauri builds the universal app inside the App
+#                         Sandbox; Xcode then signs it, makes its profile
+#                         and wraps it as a .pkg through the App Store
+#                         Connect API key, with the team's managed
+#                         certificates (which Xcode renews itself), and
+#                         with --apply (upload) uploads it. No certificate
+#                         is kept anywhere. Always asks the live server.
 #
 # Inputs: build (above); server, beta or live, the API a test APK or a
 # TestFlight build asks; for a bundle, track (alpha, internal, beta,
@@ -320,119 +306,6 @@ jobs:
         if: always()
         run: rm -rf "$HOME/.appstoreconnect"
 
-  desktop:
-    name: macOS (dmg)
-    if: inputs.build == 'mac-dmg'
-    runs-on: macos-latest
-    timeout-minutes: 60
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-
-      # Installed copies take only updates signed with this key's private
-      # half; a release without it would be one nobody is ever offered.
-      - name: The updater's signing key
-        env:
-          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-        run: |
-          test -n "$KEY" || { echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY is missing (docs/deploy.md, The desktop app)"; exit 1; }
-          node scripts/desktop-release.js plan
-          echo "TAG=$(node scripts/desktop-release.js tag)" >> "$GITHUB_ENV"
-
-      # A Developer ID certificate, when there is one: the app is then signed
-      # and notarized (Tauri does both; notarization through the App Store
-      # Connect API key the iOS build uses too). Without, Tauri signs ad hoc.
-      - name: Apple signing, when a certificate is set
-        env:
-          CERT: ${{ secrets.APPLE_CERTIFICATE }}
-          CERT_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-          KEY_ID: ${{ secrets.APPLE_API_KEY }}
-          P8: ${{ secrets.APPLE_API_KEY_P8 }}
-        run: |
-          if [ -z "$CERT" ]; then
-            echo "::notice::No APPLE_CERTIFICATE: the app is signed ad hoc, not notarized; the first open needs System Settings → Privacy & Security → Open Anyway"
-            exit 0
-          fi
-          for name in CERT_PASSWORD ISSUER KEY_ID P8; do
-            test -n "${!name}" || { echo "::error::With APPLE_CERTIFICATE set, APPLE_CERTIFICATE_PASSWORD, APPLE_API_ISSUER, APPLE_API_KEY and APPLE_API_KEY_P8 are needed too (docs/deploy.md, The desktop app)"; exit 1; }
-          done
-          dir="$HOME/.appstoreconnect/private_keys"
-          mkdir -p "$dir"
-          printf '%s\n' "$P8" > "$dir/AuthKey_$KEY_ID.p8"
-          {
-            echo "APPLE_CERTIFICATE=$CERT"
-            echo "APPLE_CERTIFICATE_PASSWORD=$CERT_PASSWORD"
-            echo "APPLE_API_ISSUER=$ISSUER"
-            echo "APPLE_API_KEY=$KEY_ID"
-            echo "APPLE_API_KEY_PATH=$dir/AuthKey_$KEY_ID.p8"
-          } >> "$GITHUB_ENV"
-
-      - name: Build the app's files
-        run: node scripts/build.js --target tauri --api "$API"
-      - name: Version
-        run: |
-          node scripts/app-config.js > src-tauri/tauri.ci.json
-          cat src-tauri/tauri.ci.json
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-          key: mac-universal
-      - name: Icons
-        run: npm run tauri -- icon src-tauri/app-icon.png
-
-      # The desktop config (src-tauri/tauri.desktop.json) is merged only
-      # here: the updater's key and endpoint, and the updater's artifacts
-      # (the .app.tar.gz and its signature) are nothing to the store builds.
-      - name: Build
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npm run tauri -- build --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.ci.json --config src-tauri/tauri.desktop.json
-
-      - name: Gather the files under their published names
-        run: node scripts/desktop-release.js collect --os mac --from src-tauri/target/universal-apple-darwin/release/bundle --to release --apply
-      - name: The updater's latest.json
-        run: node scripts/desktop-release.js manifest --dir release --apply
-      - uses: actions/upload-artifact@v5
-        with:
-          name: myordbok-mac-${{ env.SERVER }}
-          path: release/*
-          if-no-files-found: error
-
-      # One GitHub release per version, published at once with every file on
-      # it: releases/latest/download/latest.json is what installed copies
-      # read, so nothing is offered before its download is there. A tag
-      # already released is an error, not an overwrite: the next release
-      # comes from a later version (make release).
-      - name: Publish the release
-        if: inputs.upload
-        run: |
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            echo "::error::$TAG is already released; the next desktop release comes from a later version (make release)"
-            exit 1
-          fi
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "MyOrdbok $TAG" \
-            --notes "MyOrdbok for macOS, $(node -p "require('./package.json').version"). The app updates itself from here; CHANGELOG.md has what changed."
-          gh release upload "$TAG" release/* --clobber
-          gh release edit "$TAG" --draft=false --latest
-      - name: Remove the key
-        if: always()
-        run: rm -rf "$HOME/.appstoreconnect"
-
   mac-store:
     name: macOS (App Store)
     if: inputs.build == 'mac-store'
@@ -442,8 +315,9 @@ jobs:
       - name: Xcode
         run: xcodebuild -version
 
-      # The App Store Connect API key: the profile is read or made through
-      # it (scripts/mac-profile.js), and the .pkg validated and uploaded.
+      # Xcode signs through this key: it makes (and renews) the managed
+      # Distribution and Mac Installer Distribution certificates and the
+      # profile itself, so none is kept in the repository, as for iOS.
       - name: The App Store Connect API key
         env:
           ISSUER: ${{ secrets.APPLE_API_ISSUER }}
@@ -463,40 +337,6 @@ jobs:
             echo "APPLE_API_KEY_PATH=$dir/AuthKey_$KEY_ID.p8"
           } >> "$GITHUB_ENV"
 
-      # The two certificates, from one .p12 exported from Keychain Access
-      # (Apple Distribution signs the app, Mac Installer Distribution the
-      # .pkg), into a keychain of this run's own.
-      - name: The certificates
-        env:
-          P12: ${{ secrets.APPLE_MAC_P12 }}
-          P12_PASSWORD: ${{ secrets.APPLE_MAC_P12_PASSWORD }}
-        run: |
-          test -n "$P12" || { echo "::error::Secret APPLE_MAC_P12 is missing: the Apple Distribution and Mac Installer Distribution certificates as one .p12, base64 (docs/deploy.md, The Mac App Store)"; exit 1; }
-          test -n "$P12_PASSWORD" || { echo "::error::Secret APPLE_MAC_P12_PASSWORD is missing: the .p12's password"; exit 1; }
-          echo "$P12" | base64 -d > "$RUNNER_TEMP/mac.p12"
-          keychain="$RUNNER_TEMP/mac.keychain-db"
-          keypass=$(uuidgen)
-          security create-keychain -p "$keypass" "$keychain"
-          security set-keychain-settings -lut 3600 "$keychain"
-          security unlock-keychain -p "$keypass" "$keychain"
-          security import "$RUNNER_TEMP/mac.p12" -P "$P12_PASSWORD" -k "$keychain" -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/security
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$keypass" "$keychain" > /dev/null
-          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
-          app=$(security find-identity -v -p codesigning "$keychain" | grep -o '"Apple Distribution: [^"]*"' | head -n 1 | tr -d '"')
-          pkg=$(security find-identity -v "$keychain" | grep -o '"3rd Party Mac Developer Installer: [^"]*"' | head -n 1 | tr -d '"')
-          test -n "$app" || { echo "::error::The .p12 holds no Apple Distribution certificate (with its private key)"; security find-identity -v "$keychain"; exit 1; }
-          test -n "$pkg" || { echo "::error::The .p12 holds no Mac Installer Distribution certificate (3rd Party Mac Developer Installer)"; security find-identity -v "$keychain"; exit 1; }
-          # The certificates as PEM, for the profile script to find the signing one's serial number.
-          openssl pkcs12 -in "$RUNNER_TEMP/mac.p12" -passin env:P12_PASSWORD -nokeys -out "$RUNNER_TEMP/certs.pem" 2>/dev/null \
-            || openssl pkcs12 -legacy -in "$RUNNER_TEMP/mac.p12" -passin env:P12_PASSWORD -nokeys -out "$RUNNER_TEMP/certs.pem"
-          rm -f "$RUNNER_TEMP/mac.p12"
-          echo "Signing as $app; the installer as $pkg"
-          {
-            echo "APPLE_SIGNING_IDENTITY=$app"
-            echo "INSTALLER_IDENTITY=$pkg"
-            echo "MAC_KEYCHAIN=$keychain"
-          } >> "$GITHUB_ENV"
-
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -504,16 +344,10 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - name: The provisioning profile, and the team
-        run: |
-          node scripts/mac-profile.js --certs "$RUNNER_TEMP/certs.pem" --out src-tauri/embedded.provisionprofile --apply | tee "$RUNNER_TEMP/profile.log"
-          team=$(sed -n 's/^TEAM_ID=//p' "$RUNNER_TEMP/profile.log")
-          test -n "$team" || { echo "::error::No TEAM_ID from the profile"; exit 1; }
-          sed "s/TEAM_ID/$team/g" src-tauri/Entitlements.store.plist > src-tauri/Entitlements.ci.plist
-          echo "TEAM_ID=$team" >> "$GITHUB_ENV"
-
+      - name: The team
+        run: echo "TEAM_ID=$(node scripts/apple-team.js)" >> "$GITHUB_ENV"
       - name: Build the app's files
-        run: node scripts/build.js --target tauri --api https://myordbok.com --store mac
+        run: node scripts/build.js --target tauri --api https://myordbok.com
       - name: Version
         run: |
           node scripts/app-config.js > src-tauri/tauri.ci.json
@@ -528,35 +362,40 @@ jobs:
       - name: Icons
         run: npm run tauri -- icon src-tauri/app-icon.png
 
-      # tauri.store.json: the sandbox entitlements, the profile, the category.
+      # tauri.store.json: the category and the minimum system. The app is
+      # signed ad hoc here with the sandbox entitlements; Xcode signs it for
+      # real below and keeps them.
       - name: Build
-        run: npm run tauri -- build --bundles app --target universal-apple-darwin --config src-tauri/tauri.ci.json --config src-tauri/tauri.store.json
-
-      - name: What was signed
         run: |
+          npm run tauri -- build --bundles app --target universal-apple-darwin --config src-tauri/tauri.ci.json --config src-tauri/tauri.store.json
           app=src-tauri/target/universal-apple-darwin/release/bundle/macos/MyOrdbok.app
-          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign --force --deep --sign - --entitlements src-tauri/Entitlements.store.plist "$app"
           codesign -d --entitlements - "$app"
-          test -f "$app/Contents/embedded.provisionprofile" || { echo "::error::The profile was not embedded"; exit 1; }
           lipo -archs "$app/Contents/MacOS/MyOrdbok"
 
-      - name: The package
+      # An archive as Xcode would have made, around the built app, so that
+      # Xcode's export signs, provisions and packages it (scripts/mac-archive.js).
+      - name: The archive
+        run: node scripts/mac-archive.js --app src-tauri/target/universal-apple-darwin/release/bundle/macos/MyOrdbok.app --team "$TEAM_ID" --out "$RUNNER_TEMP/MyOrdbok.xcarchive" --apply
+      - name: Sign and package, through Xcode
         run: |
-          app=src-tauri/target/universal-apple-darwin/release/bundle/macos/MyOrdbok.app
-          mkdir -p release
-          xcrun productbuild --sign "$INSTALLER_IDENTITY" --component "$app" /Applications release/MyOrdbok.pkg
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/MyOrdbok.xcarchive" -exportPath release \
+            -exportOptionsPlist "$RUNNER_TEMP/MyOrdbok.xcarchive/ExportOptions.plist" \
+            -allowProvisioningUpdates -authenticationKeyPath "$APPLE_API_KEY_PATH" -authenticationKeyID "$APPLE_API_KEY" -authenticationKeyIssuerID "$APPLE_API_ISSUER"
+          ls -la release
+          pkg=$(find release -name '*.pkg' | head -n 1)
+          test -n "$pkg" || { echo "::error::Xcode exported no .pkg"; exit 1; }
+          echo "PKG=$pkg" >> "$GITHUB_ENV"
       - name: Validate with App Store Connect
-        run: xcrun altool --validate-app --type macos --file release/MyOrdbok.pkg --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
+        run: xcrun altool --validate-app --type macos --file "$PKG" --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
       - uses: actions/upload-artifact@v5
         with:
           name: myordbok-mac-store
-          path: release/MyOrdbok.pkg
+          path: release/*.pkg
           if-no-files-found: error
       - name: Upload to App Store Connect
         if: inputs.upload
-        run: xcrun altool --upload-app --type macos --file release/MyOrdbok.pkg --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
-      - name: Remove the keys
+        run: xcrun altool --upload-app --type macos --file "$PKG" --apiKey "$APPLE_API_KEY" --apiIssuer "$APPLE_API_ISSUER"
+      - name: Remove the key
         if: always()
-        run: |
-          rm -rf "$HOME/.appstoreconnect"
-          test -z "$MAC_KEYCHAIN" || security delete-keychain "$MAC_KEYCHAIN" || true
+        run: rm -rf "$HOME/.appstoreconnect"

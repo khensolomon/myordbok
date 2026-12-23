@@ -1,18 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The Mac App Store's copy (tauri.store.json; app.yml, mac-store). The
-     App Sandbox the store requires, with the network as a client for the
-     API; the team's identifier is put in by the build from the signing
-     certificate (TEAM_ID, into Entitlements.ci.plist). The .dmg from GitHub is not sandboxed. -->
+<!-- The Mac App Store's copy (app.yml, mac-store): the App Sandbox the
+     store requires, with the network as a client for the API. Applied by
+     the build's own ad hoc signing; Xcode keeps them when it signs for
+     real, and adds the team's identifiers from the profile it makes. -->
 <plist version="1.0">
 <dict>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
-	<key>com.apple.application-identifier</key>
-	<string>TEAM_ID.com.myordbok.app</string>
-	<key>com.apple.developer.team-identifier</key>
-	<string>TEAM_ID</string>
 </dict>
 </plist>

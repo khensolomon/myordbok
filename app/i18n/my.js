@@ -1504,11 +1504,4 @@ export const MY = {
 	'times used': 'အသုံးပြုသော အကြိမ်များ',
 	'{n} days of seven': 'ခုနစ်ရက်တွင် {n} ရက်',
 	'{n} reading': '{n} ယောက် ဖတ်နေသည်',
-	// The desktop app updating itself (platform/tauri/update.js)
-	'Later': 'နောက်မှ',
-	'MyOrdbok {version} is ready.': 'MyOrdbok {version} အသင့်ဖြစ်ပါပြီ။',
-	'Restarting…': 'ပြန်စနေသည်…',
-	'The update could not be installed.': 'အဆင့်မြှင့်မှုကို ထည့်သွင်း၍ မရပါ။',
-	'This version of the app is no longer supported.': 'ဤအက်ပ်ဗားရှင်းကို ပံ့ပိုးမှု မပေးတော့ပါ။',
-	'Updating…': 'အဆင့်မြှင့်နေသည်…',
 };

@@ -10,9 +10,6 @@
 //! - iap: the store's payments (App Store, Google Play) for supporting
 //!   MyOrdbok, and what the store account bought before
 //!   (app/core/support.js); nothing is unlocked by them.
-//! - updater (desktop only): the app installing a newer release itself
-//!   from GitHub's latest.json (src/update.rs, app/core/app-update.js);
-//!   on iOS and Android the store updates it.
 //! - deep-link: the website's links that open in the app once installed
 //!   (Android App Links, iOS Universal Links: plugins.deep-link of
 //!   tauri.conf.json, shared/stores.js), each shown as its page
@@ -25,9 +22,6 @@
 //! off there and on again elsewhere (`back_swipe`, from
 //! app/platform/tauri/boot.js). Android's back gesture and button go back
 //! by themselves (wry's WryActivity).
-
-#[cfg(desktop)]
-mod update;
 
 /// The web view's back swipe, on or off (iOS; elsewhere nothing to do).
 #[tauri::command]
@@ -48,23 +42,15 @@ fn back_swipe(webview: tauri::Webview, on: bool) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default()
+    tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_haptics::init())
         .plugin(tauri_plugin_iap::init())
         .plugin(tauri_plugin_web_sheet::init())
-        .plugin(tauri_plugin_deep_link::init());
-    #[cfg(desktop)]
-    let builder = builder
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![back_swipe, update::check_update, update::install_update]);
-    #[cfg(not(desktop))]
-    let builder = builder.invoke_handler(tauri::generate_handler![back_swipe]);
-    builder
+        .plugin(tauri_plugin_deep_link::init())
+        .invoke_handler(tauri::generate_handler![back_swipe])
         .setup(|_app| {
-            #[cfg(desktop)]
-            update::manage(_app.handle());
             #[cfg(target_os = "ios")]
             {
                 use tauri::Manager;

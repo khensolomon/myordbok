@@ -549,9 +549,8 @@ tests/                node:test; tests/helpers/d1.js runs D1 code on node:sqlite
 - **The app holds its own files.** The iOS, Android and macOS app
   (`src-tauri/`) carries the build of `app/` (`--target tauri`); only the
   dictionary and what readers send go over the network. A change to the
-  pages reaches phones with a store update, and a computer through the
-  app's own updater (`src-tauri/src/update.rs`, `app/core/app-update.js`:
-  GitHub releases), so the API keeps answering older builds; the
+  pages reaches phones and Macs with a store update, so the API keeps
+  answering older builds; the
   lowest build it serves is `APP_MIN` (`wrangler.toml`), and an app below
   it asks to be updated. The app's requests are made natively (the HTTP
   plugin) and name the app in `X-MyOrdbok-App`, which the guard accepts

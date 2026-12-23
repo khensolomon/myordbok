@@ -801,9 +801,8 @@ ID `com.myordbok.app` (Play, App Store id1570959654).
 ### Building
 
 Through the Run workflow (below): `google build apk`, `google build bundle`,
-`apple build testflight`, `desktop build mac` or `desktop build mac-store`
-(the App workflow, `app.yml`, does the build; the desktop app and the Mac
-App Store have their own sections below).
+`apple build testflight` or `desktop build mac` (the App workflow,
+`app.yml`, does the build; the Mac App Store has its own section below).
 The run tests, builds the app's files, then the app, and leaves it among
 the run's artifacts:
 
@@ -945,128 +944,48 @@ ID above the keys table), `APPLE_API_KEY` (the Key ID) and
 `APPLE_API_KEY_P8` (the text of the `.p8`, which Apple lets download once).
 The team (`AY23P8UZ8P`) is in `src-tauri/tauri.conf.json`; it is no secret.
 
-### The desktop app
-
-`desktop build mac` (the App workflow's **mac-dmg** job, on GitHub's macOS
-runner) builds the macOS app, one universal build for Apple silicon and
-Intel, from the same code as the phones' app, asking beta or live:
-
-- `MyOrdbok.mac.universal.dmg`, to install (drag to Applications);
-- `MyOrdbok.mac.universal.app.tar.gz` and its `.sig`, which an installed app
-  updates itself from;
-- `latest.json`, the updater's manifest naming them (`scripts/desktop-release.js`).
-
-Without `--apply` the files are the run's artifact only. With it, the run
-publishes a GitHub release tagged `v<version>` with `+` as `-`
-(`v26.12.23-1243`), titled `MyOrdbok v…`, with every file on it, in one step
-once all are there: installed copies read
-`releases/latest/download/latest.json` (`src-tauri/tauri.desktop.json`,
-merged only into desktop builds), so nothing is offered before its download
-exists. A tag already released is an error, not an overwrite; the next
-release comes from a later version (`make release`). The file names never
-change, so `releases/latest/download/MyOrdbok.mac.universal.dmg` is the
-link to give out.
-
-**Updating.** Twenty seconds after starting, then every six hours, the app
-asks `latest.json` for a newer release than its own version, build and all
-(`src-tauri/src/update.rs`: semver alone would call two builds of one day
-equal). One found is offered in a bar under the header, as a site notice
-is: **Update** downloads it, checks its signature against the public key,
-installs it and restarts; **Later** keeps quiet about that release for the
-run (`app/core/app-update.js`). When `APP_MIN` (Old builds, below) is above
-the app's build, the **Update MyOrdbok** dialog installs the same way, or
-links to the release page when no newer release is published yet.
-
-**The updater's key (once).** Installed copies accept only updates signed
-with it; the workflow refuses a build while the public key is still the
-placeholder.
-
-```sh
-npx tauri signer generate -w ~/.tauri/myordbok.key   # asks for a password; empty is allowed
-```
-
-Put the public key it prints in `src-tauri/tauri.desktop.json`
-(`plugins.updater.pubkey`) and commit it; put the private key's text
-(`~/.tauri/myordbok.key`) in the secret `TAURI_SIGNING_PRIVATE_KEY` and its
-password, when one was given, in `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Keep
-the private key: a new one would leave every installed copy unable to take
-an update, each needing the .dmg again.
-
-**Signing (optional).** With no certificate the app is signed ad hoc and
-not notarized: the first open is refused until *System Settings → Privacy &
-Security → Open Anyway* (or `xattr -cr /Applications/MyOrdbok.app`). With
-a **Developer ID Application** certificate (the Apple Developer membership
-has it: Certificates → +) exported from Keychain as a `.p12`, set
-`APPLE_CERTIFICATE` (the file as base64, `base64 -i cert.p12 | pbcopy`) and
-`APPLE_CERTIFICATE_PASSWORD`; the build then signs with it and notarizes
-through the App Store Connect API key already set for iOS
-(`APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8`), and the app opens
-without a word. Windows and Linux builds are not made yet; the script and
-the manifest already know their names for when they are.
-
 ### The Mac App Store
 
-`desktop build mac-store` (the App workflow's **mac-store** job) builds the
-same app for the Mac App Store, which is how it reaches TestFlight for Mac
-and then the store, under the same App Store Connect record as the iPhone
-app (`com.myordbok.app`): universal, inside the App Sandbox (with the
-network as a client; `src-tauri/Entitlements.store.plist`), signed with
-the Apple Distribution certificate, wrapped as a `.pkg` signed with the Mac
-Installer Distribution certificate, validated against App Store Connect,
-and with `--apply` uploaded (`xcrun altool`, through the API key). Without
-`--apply` the `.pkg` is the run's artifact. The build number is the change
-number, as on the phones (`bundle.macOS.bundleVersion`), so every upload
-is above the one before.
+`desktop build mac` (the App workflow's **mac-store** job) builds the same
+app for the Mac App Store, which is how it reaches TestFlight for Mac and
+then the store, under the same App Store Connect record as the iPhone app
+(`com.myordbok.app`). The Mac copy comes from the store alone: it is
+updated by the store, and keeps the stores' rules as the phones' copies do
+(no outside ways to give; `data-store-hidden`). The in-app purchases are
+not offered on the Mac yet (the store plugin is iOS and Android only), so
+the copy has no way to give at all.
 
-The copy is built with `--store mac` (`scripts/build.js`): `<meta
-name="mo-store" content="mac">` puts `data-store="mac"` on `<html>`, by
-which the outside ways to give are hidden as in the phones' copies, the
-app does not update itself (the store does), and the **Update MyOrdbok**
-dialog opens the Mac App Store. The in-app purchases are not offered on
-the Mac yet (the store plugin is iOS and Android only), so the copy has no
-way to give at all, which App Review accepts.
+Signing is Xcode's, as for iOS, through the App Store Connect API key:
+Tauri builds the universal app inside the App Sandbox (with the network as
+a client; `src-tauri/Entitlements.store.plist`, applied by an ad hoc
+signature), the build wraps it as an Xcode archive
+(`scripts/mac-archive.js`) and `xcodebuild -exportArchive` signs it with
+the team's managed *Distribution* certificate, makes and embeds the
+provisioning profile, and packages it as a `.pkg` signed with the managed
+*Mac Installer Distribution* certificate. Managed certificates are made and
+renewed by Xcode itself; nothing is exported, kept or expires on anyone's
+watch. The team is read from the App ID (`scripts/apple-team.js`). The
+`.pkg` is validated against App Store Connect on every run and is the
+run's artifact; with `--apply` it is uploaded (`xcrun altool`). The build
+number is the change number, as on the phones (`bundle.macOS.bundleVersion`),
+so every upload is above the one before.
 
-**Certificates (once).** Two, both from the Apple Developer membership
-(developer.apple.com → Certificates → +), each made with a request from
-Keychain Access (*Certificate Assistant → Request a Certificate from a
-Certificate Authority*, saved to disk) and installed by opening the
-downloaded `.cer`:
-
-- **Apple Distribution** — signs the app. One may exist already for the
-  iPhone app; it serves only if its private key is in the Keychain (it is
-  not when Xcode made it on the runner): otherwise make one.
-- **Mac Installer Distribution** — signs the `.pkg`.
-
-In Keychain Access → My Certificates, select both and *File → Export
-Items* as one `.p12` with a password, then:
-
-```sh
-base64 -i mac.p12 | gh secret set APPLE_MAC_P12 -R khensolomon/myordbok
-gh secret set APPLE_MAC_P12_PASSWORD -R khensolomon/myordbok   # prompts
-rm mac.p12
-```
-
-The provisioning profile is not a secret and is not kept: each build reads
-the team's "Mac App Store Connect" profile for the App ID and that
-certificate through the API, or makes one (`scripts/mac-profile.js`),
-which needs the API key to have the Developer role or higher (App Manager
-has it). The App ID `com.myordbok.app` must exist for macOS: the iPhone
-app's App ID is reused when it was registered as universal (most are);
-otherwise register it for macOS at developer.apple.com → Identifiers.
-
-**In App Store Connect (once).** The app's page → *App Information* has
-no Mac yet: add the platform (**+** by the platforms, *macOS*). The
-uploaded build then appears under TestFlight → macOS a few minutes after
-processing, and internal testers get it in the TestFlight app for Mac.
-The App Privacy answers and the age rating are shared with the iPhone
-app; the Mac needs its own screenshots (1280×800, 1440×900, 2560×1600 or
-2880×1800) before a store submission, not for TestFlight.
+**Once, in App Store Connect:** the app's page → *App Information* has no
+Mac yet: add the platform (**+** by the platforms, *macOS*). The App ID
+`com.myordbok.app` must be registered for macOS too (developer.apple.com →
+Identifiers; an App ID made for iOS is usually universal already, and the
+build says when it is not). The uploaded build then appears under
+TestFlight → macOS a few minutes after processing, and internal testers
+get it in the TestFlight app for Mac. The App Privacy answers and the age
+rating are shared with the iPhone app; the Mac needs its own screenshots
+(1280×800, 1440×900, 2560×1600 or 2880×1800) before a store submission,
+not for TestFlight.
 
 ### Old builds
 
 `APP_MIN` in `wrangler.toml` (per environment) is the lowest app build the
 API still serves; an app below it shows **Update MyOrdbok** over everything,
-with a link to its store (on a computer, the update installed in place). It stays `0` until a change to the API would break
+with a link to its store. It stays `0` until a change to the API would break
 an older app: then set it to the first build that works with the change,
 and release the app before the Worker.
 

@@ -6,12 +6,6 @@
  *   node scripts/build.js                  web build (PWA, service worker)
  *   node scripts/build.js --noindex        web build for beta: X-Robots-Tag noindex on every file
  *   node scripts/build.js --target tauri --api https://myordbok.com
- *   node scripts/build.js --target tauri --api https://myordbok.com --store mac
- *                                          the Mac App Store's copy: <meta
- *                                          name="mo-store" content="mac">, by
- *                                          which the app keeps the store's
- *                                          rules (no outside ways to give, no
- *                                          updating itself; platform/tauri/boot.js)
  *                                          Tauri build (no service worker): the app's
  *                                          files, which reach the API at --api
  *   node scripts/build.js --no-minify      any of these with the files as written, for debugging
@@ -166,13 +160,11 @@ export async function minify(code, url) {
  * @param {string} [options.grammar]  Grammar source folder (tests use a fixture).
  * @param {boolean} [options.minify]  Minify .js and .css (default); off to debug.
  * @param {string} [options.api]  Tauri: the server the app asks, "https://myordbok.com".
- * @param {string} [options.store]  Tauri: "mac" for the Mac App Store's copy.
  */
-export async function build({ target, out, root = ROOT, noindex = false, grammar = GRAMMAR_DIR, minify: small = true, api, store }) {
+export async function build({ target, out, root = ROOT, noindex = false, grammar = GRAMMAR_DIR, minify: small = true, api }) {
 	if (!TARGETS.includes(target)) throw new Error(`build: unknown target "${target}" (expected ${TARGETS.join(' or ')})`);
 	if (target === 'tauri' && !/^https:\/\/[a-z0-9.-]+$/.test(api ?? '')) throw new Error('build: the tauri target needs --api, the server the app asks (https://myordbok.com or https://beta.myordbok.com), without a trailing slash');
 	if (target !== 'tauri' && api) throw new Error('build: --api applies to the tauri target only');
-	if (store && (target !== 'tauri' || store !== 'mac')) throw new Error('build: --store takes mac, for the tauri target only');
 	const app = join(root, 'app');
 	const shared = join(root, 'shared');
 	const dist = out ?? join(root, 'dist', target);
@@ -276,7 +268,7 @@ export async function build({ target, out, root = ROOT, noindex = false, grammar
 		html,
 		/<!--importmap[\s\S]*?<!--\/importmap-->/,
 		`<script type="importmap">${JSON.stringify({ imports })}</script>\n${preload}${
-			target === 'web' ? `\n\t<meta name="mo-sw" content="1">\n\t<meta name="mo-version" content="${pkg.version}">\n\t<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">` : `\n\t<meta name="mo-api" content="${api}">\n\t<meta name="mo-version" content="${pkg.version}">${store ? `\n\t<meta name="mo-store" content="${store}">` : ''}`
+			target === 'web' ? `\n\t<meta name="mo-sw" content="1">\n\t<meta name="mo-version" content="${pkg.version}">\n\t<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">` : `\n\t<meta name="mo-api" content="${api}">\n\t<meta name="mo-version" content="${pkg.version}">`
 		}`,
 		'import map block in index.html',
 	);
@@ -316,8 +308,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
 	const target = /** @type {'web' | 'tauri'} */ (i > -1 ? process.argv[i + 1] : 'web');
 	const noindex = process.argv.includes('--noindex');
 	const a = process.argv.indexOf('--api');
-	const st = process.argv.indexOf('--store');
-	build({ target, noindex, minify: !process.argv.includes('--no-minify'), api: a > -1 ? process.argv[a + 1] : undefined, store: st > -1 ? process.argv[st + 1] : undefined })
+	build({ target, noindex, minify: !process.argv.includes('--no-minify'), api: a > -1 ? process.argv[a + 1] : undefined })
 		.then(({ dist, count, hashed }) => console.log(`build: ${target} → ${relative(ROOT, dist).split(sep).join('/')} (${count} files, ${hashed} hashed)`))
 		.catch((err) => {
 			console.error(err.message);

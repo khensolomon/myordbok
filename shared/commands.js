@@ -188,16 +188,6 @@ export const COMMANDS = Object.freeze([
 	},
 	{
 		words: ['desktop', 'build', 'mac'],
-		title: 'The macOS app, as a GitHub release',
-		runs: 'build',
-		secrets: [],
-		changes: true,
-		fields: { server: { type: 'choice', choices: SERVERS, default: 'live', label: 'Server it asks' } },
-		build: (v, apply) => ({ build: 'mac-dmg', server: String(v.server), upload: apply }),
-		summary: (v, apply) => `Desktop · build ▸ macOS (${v.server})${apply ? ', released' : ' (built, not released)'}`,
-	},
-	{
-		words: ['desktop', 'build', 'mac-store'],
 		title: 'The macOS app for the Mac App Store (TestFlight for Mac)',
 		runs: 'build',
 		secrets: [],
