@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.23+1243
+
+- The app counts its own use instead of Google Analytics (no consent box): a Send usage counts switch in More and Privacy, and for admins a Usage section in the Overview with who is reading now, devices, lookups, time in front, where, features, versions, hours and errors; settings under Counting use
+
 ## 26.12.01+1242
 
 - Page moves start only once the new page is painted (two frames on), so the slide has nothing left to draw; one tab to another is at once, as a native tab bar's; the page after a skeleton fades in whole; the apps draw no loading bar
