@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.23+1244
+
+- A macOS app: desktop build mac in Tools releases a universal .dmg on GitHub, and the installed app updates itself from there
+
 ## 26.12.23+1243
 
 - The app counts its own use instead of Google Analytics (no consent box): a Send usage counts switch in More and Privacy, and for admins a Usage section in the Overview with who is reading now, devices, lookups, time in front, where, features, versions, hours and errors; settings under Counting use
