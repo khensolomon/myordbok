@@ -467,6 +467,21 @@ export function sendPulse(data) {
 	return postJSON('/api/pulse', data);
 }
 
+/** The counts of the app's use over a period (docs/usage.md); admins and owners. @param {number} days 1, 7, 30 or 365. */
+export function usageCounts(days) {
+	return getJSON(`/api/counts?days=${days}`);
+}
+
+/** The last half hour from the pulses: who is reading now. @param {number} [window] Minutes a pulse counts as "now": 2, 3 or 5. */
+export function usageLive(window = 3) {
+	return getJSON(`/api/counts/live?window=${window}`);
+}
+
+/** Runs the hourly rollup now. @returns {Promise<{ site: string, days: string[], written: number }>} */
+export function usageRollup() {
+	return postJSON('/api/counts/rollup', {});
+}
+
 /** @returns {Promise<Overview>} The home board; editors and admins get the site's figures. */
 export function workspaceOverview() {
 	return getJSON('/api/workspace/overview');

@@ -20,6 +20,7 @@ import { atLeast } from '#shared/roles.js';
 import { STALE_DAYS } from '#shared/backup.js';
 import { num, posName, shortDate, t, tn } from '../i18n/index.js';
 import { plainSense } from './columns.js';
+import { usageSection } from './usage.js';
 
 /** @typedef {import('../data/api.js').Overview} Overview */
 /** @typedef {import('../data/api.js').DictStats} DictStats */
@@ -46,7 +47,7 @@ export async function overviewPane(me, health) {
 		h('div', null, h('p', { class: 'ws-hero-kicker' }, t('Overview')), h('h1', { class: 'ws-hero-title' }, t('Hello, {name}', { name: me.name })), h('p', { class: 'ws-hero-sub' }, roleName(data.role), health?.dictionary?.database ? ` · ${health.dictionary.database}` : '', build ? ` · ${t('Build {build}', { build })}` : '')),
 		h('p', { class: 'ws-hero-date' }, shortDate(new Date(), { year: true })),
 	);
-	main.append(h('div', { class: 'ws-work' }, head, h('div', { class: 'ws-ov' }, yours(data, editor), searches(data, Boolean(data.insights)), dictionary(data, health, atLeast(me.role, 'admin')), community(data), data.insights ? offline(data.usage ?? []) : '', editor ? review(data) : '', data.backup !== undefined ? backups(data.backup) : '')));
+	main.append(h('div', { class: 'ws-work' }, head, h('div', { class: 'ws-ov' }, yours(data, editor), searches(data, Boolean(data.insights)), dictionary(data, health, atLeast(me.role, 'admin')), community(data), data.insights ? offline(data.usage ?? []) : '', atLeast(me.role, 'admin') ? usageSection() : '', editor ? review(data) : '', data.backup !== undefined ? backups(data.backup) : '')));
 	return main;
 }
 
