@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.23+1247
+
+- The Mac app for the Mac App Store (TestFlight for Mac first): desktop build mac in Tools builds, validates and uploads it, signed by Xcode with the team's managed certificates; the GitHub-release road and the self-updater are gone
+
 ## 26.12.23+1246
 
 - The app for the Mac App Store: desktop build mac-store in Tools builds, validates and uploads it (TestFlight for Mac first); the Mac App Store copy keeps the store's rules
