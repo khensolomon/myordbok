@@ -24,4 +24,6 @@ Everything in MyOrdbok is free for everyone, with no ads and no account needed t
 
 If MyOrdbok helps you, you can support it with a one-time Supporter purchase or a tip. They unlock nothing; they help keep the dictionary growing.
 
+No tracking. MyOrdbok uses no analytics service. The app counts its own use as plain numbers (lookups a day, the app's version, the country), nothing that names you or your device, and a switch in More turns even that off.
+
 Privacy policy: https://myordbok.com/privacy

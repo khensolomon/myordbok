@@ -878,7 +878,7 @@ something only shows the change unless it ends in `--apply`.
 | `google listing` | The listing from `store/play/<language>/` (`--part texts|screenshots|icon|feature`) |
 | `apple status` | Versions, builds and in-app purchases |
 | `apple build testflight` | The iOS app to TestFlight |
-| `apple listing` | Texts and screenshots from `store/app-store/en-US/`; makes the version when none is being prepared |
+| `apple listing` | Texts, review notes and screenshots from `store/app-store/en-US/` (the iPhone Duo set from `iphone-duo-outer` and `iphone-duo-inner`, five each); makes the version when none is being prepared |
 | `apple review build` / `submit` | The build chosen for the version; sent for review (`--release manual|after-approval`) |
 | `apple release` | The approved version released |
 | `database status` / `migrate` | The app database's migrations: applied and waiting; with `--apply`, the waiting ones applied (beta and live share it) |
@@ -899,13 +899,16 @@ environment: `make run CMD="google status"`.
 
 The files and each store's limits are listed at the top of
 `scripts/play-listing.js` and `scripts/app-store.js`. Screenshots are taken
-of the app with `make store-shots` (`scripts/store-shots.mjs`), the icon
+of the app with `make store-shots` (`scripts/store-shots.mjs`; the iPhone
+Duo closed and open among them), the icon
 drawn with `node scripts/app-icon.js render` (one design: iOS, Android's
 adaptive icon, Play).
 
 The App Store key needs the App Manager or Admin role for the listing and
 the review. Two things stay in App Store Connect itself: the App Privacy
-answers, and a first in-app purchase, which goes for review only with a
+answers (with the app's own counts: *Usage Data → Product Interaction*,
+and *Diagnostics → Crash Data*, each "not linked to you" and not used for
+tracking; nothing else is collected), and a first in-app purchase, which goes for review only with a
 version, chosen on that version's page (so that first submission is made
 there; `submit` says so).
 

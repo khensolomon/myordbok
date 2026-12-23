@@ -38,8 +38,13 @@
  *     promotional-text.txt   at most 170 (changeable at any time)
  *     support-url.txt, marketing-url.txt
  *     whats-new.txt          at most 4000 (not for a first version)
+ *     review-notes.txt       at most 4000: the notes for App Review
  *     iphone-6.9/*.png       1320×2868 (or 1290×2796), up to 10
  *     ipad-13/*.png          2064×2752 (or 2048×2732), up to 10
+ *     iphone-duo-outer/*.png 1398×2034, up to 5, the phone closed; and
+ *     iphone-duo-inner/*.png 2007×2853, up to 5, the phone open: one set
+ *                            of ten (APP_IPHONE_DUO, which Apple's reference
+ *                            does not list; the service takes it)
  *   A file left out leaves that field as App Store Connect has it.
  *
  * Without --apply each command prints what it would change and changes
@@ -75,6 +80,7 @@ const INFO_TEXTS = /** @type {const} */ ([
 const SHOTS = {
 	'iphone-6.9': { type: 'APP_IPHONE_67', sizes: ['1320x2868', '1290x2796'] },
 	'ipad-13': { type: 'APP_IPAD_PRO_3GEN_129', sizes: ['2064x2752', '2048x2732'] },
+	'iphone-duo': { type: 'APP_IPHONE_DUO', sizes: ['1398x2034', '2007x2853'], from: [['iphone-duo-outer', 5], ['iphone-duo-inner', 5]] },
 };
 
 const args = process.argv.slice(2);
@@ -109,7 +115,7 @@ const AUTH = { authorization: `Bearer ${token()}` };
  * One call; a failure stops the run with Apple's own answer.
  * @param {string} what
  * @param {string} path  Under /v1, or a full address.
- * @param {{ method?: string, body?: object }} [init]
+ * @param {{ method?: string, body?: object, allow404?: boolean }} [init]  allow404: a missing thing answers null.
  */
 async function call(what, path, init = {}) {
 	const res = await fetch(path.startsWith('https:') ? path : `${API}${path}`, {
@@ -118,6 +124,7 @@ async function call(what, path, init = {}) {
 		body: init.body ? JSON.stringify(init.body) : undefined,
 	});
 	const text = await res.text();
+	if (res.status === 404 && init.allow404) return null;
 	if (!res.ok) {
 		const hint = res.status === 403 ? ' (the API key needs the App Manager or Admin role in App Store Connect, Users and Access, Integrations)' : '';
 		fail(`${what}: ${res.status}${hint}\n${text}`);
@@ -272,18 +279,47 @@ if (command === 'listing') {
 		}
 	}
 
+	if (only !== 'screenshots') {
+		// The notes for App Review: the version's review details, made if there are none.
+		const notes = await text('review-notes.txt', 4000);
+		if (notes !== undefined) {
+			const detail = (await call('Reading the review details', `/appStoreVersions/${version.id}/appStoreReviewDetail`, { allow404: true }))?.data ?? null;
+			if (detail?.attributes?.notes !== notes) {
+				changes++;
+				console.log('review notes');
+				if (apply) {
+					if (detail) await call('Changing the review notes', `/appStoreReviewDetails/${detail.id}`, { method: 'PATCH', body: patch('appStoreReviewDetails', detail.id, { notes }) });
+					else
+						await call('Adding the review details', '/appStoreReviewDetails', {
+							method: 'POST',
+							body: { data: { type: 'appStoreReviewDetails', attributes: { notes }, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } } },
+						});
+				}
+			}
+		}
+	}
+
 	if (only !== 'texts') {
 		if (!loc) fail(`version ${version.attributes.versionString} has no ${LOCALE} language for screenshots yet: send the texts first`);
 		const sets = (await call('Reading the screenshot sets', `/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?include=appScreenshots&limit=50`)).data ?? [];
-		for (const [folder, { type, sizes }] of Object.entries(SHOTS)) {
-			if (!files.includes(folder)) continue;
-			const names = (await readdir(join(dir, folder))).filter((f) => /\.png$/i.test(f)).sort();
-			if (!names.length || names.length > 10) fail(`${LOCALE}/${folder} holds ${names.length} pictures; the App Store takes 1–10`);
+		for (const [folder, { type, sizes, from }] of Object.entries(SHOTS)) {
+			/** @type {[string, number][]} A set from one folder, or several with how many each gives, in name order. */
+			const sources = (from ?? [[folder, 10]]).filter(([source]) => files.includes(source));
+			if (!sources.length) continue;
+			/** @type {{ source: string, file: string, name: string }[]} */
+			const names = [];
+			for (const [source, most] of sources) {
+				const held = (await readdir(join(dir, source))).filter((f) => /\.png$/i.test(f)).sort();
+				if (held.length > most) fail(`${LOCALE}/${source} holds ${held.length} pictures; ${from ? `the ${type} set takes ${most} from it` : 'the App Store takes 1–10'}`);
+				// In a set of several folders a picture is named for its folder too: two hold a 01-home.png.
+				for (const file of held) names.push({ source, file, name: from ? `${source}-${file}` : file });
+			}
+			if (!names.length || names.length > 10) fail(`${LOCALE}/${folder} comes to ${names.length} pictures; the App Store takes 1–10`);
 			const pictures = await Promise.all(
-				names.map(async (name) => {
-					const data = await readFile(join(dir, folder, name));
+				names.map(async ({ source, file, name }) => {
+					const data = await readFile(join(dir, source, file));
 					const size = `${data.readUInt32BE(16)}x${data.readUInt32BE(20)}`;
-					if (!sizes.includes(size)) fail(`${LOCALE}/${folder}/${name} is ${size}; ${type} takes ${sizes.join(' or ')}`);
+					if (!sizes.includes(size)) fail(`${LOCALE}/${source}/${file} is ${size}; ${type} takes ${sizes.join(' or ')}`);
 					return { name, data, md5: createHash('md5').update(data).digest('hex') };
 				}),
 			);

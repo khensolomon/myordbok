@@ -49,6 +49,8 @@ const SETS = [
 	{ id: 'play-tablet-10', dir: 'play/en-US/tenInchScreenshots', width: 1120, height: 630, scale: 2, agent: ANDROID.replace(' Mobile', ''), mobile: true },
 	{ id: 'ios-phone', dir: 'app-store/en-US/iphone-6.9', width: 440, height: 956, scale: 3, agent: IPHONE, mobile: true },
 	{ id: 'ios-tablet', dir: 'app-store/en-US/ipad-13', width: 1032, height: 1376, scale: 2, agent: IPAD, mobile: true },
+	{ id: 'ios-duo-outer', dir: 'app-store/en-US/iphone-duo-outer', width: 466, height: 678, scale: 3, agent: IPHONE, mobile: true, shots: ['home', 'english', 'myanmar', 'practice', 'dark'] },
+	{ id: 'ios-duo-inner', dir: 'app-store/en-US/iphone-duo-inner', width: 669, height: 951, scale: 3, agent: IPHONE, mobile: true, shots: ['home', 'english', 'related', 'grammar', 'dark'] },
 	// For App Review of the in-app purchases: where they are offered (not a
 	// store page; uploaded on each purchase's page in App Store Connect).
 	{ id: 'ios-review', dir: 'app-store/review', width: 440, height: 956, scale: 3, agent: IPHONE, mobile: true, shots: ['support'] },
@@ -146,13 +148,15 @@ for (const set of SETS.filter((s) => !ONLY || s.id === ONLY)) {
 			/** @type {any} */ (window).__TAURI__ = {
 				http: { fetch: (/** @type {any} */ u, /** @type {any} */ i) => fetch(u, i) },
 				opener: { openUrl: async () => {} },
+				// The website's links the app was opened with (deep-link): none.
+				event: { listen: async () => () => {} },
 				core: {
-					invoke: async (/** @type {string} */ cmd) => (cmd === 'plugin:iap|get_products' ? { products } : cmd === 'plugin:iap|restore_purchases' ? { purchases: [] } : null),
+					invoke: async (/** @type {string} */ cmd) => (cmd === 'plugin:iap|get_products' ? { products } : cmd === 'plugin:iap|restore_purchases' ? { purchases: [] } : cmd === 'check_update' ? { latest: '', newer: false } : null),
 					addPluginListener: async () => ({ unregister() {} }),
 				},
 			};
 			try {
-				localStorage.setItem('mo:analytics', 'denied');
+				localStorage.setItem('mo:usage-counts', 'off');
 				localStorage.setItem('mo:recent', JSON.stringify(['beautiful', 'ချစ်', 'light', 'happy', 'river']));
 			} catch {
 				// A screenshot without them still shows the app.

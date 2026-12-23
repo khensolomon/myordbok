@@ -1,0 +1,15 @@
+MyOrdbok is a free English–Myanmar dictionary. Everything in it can be read without an account: searching, meanings, related words, grammar, Practice and the offline download. No demo account is needed.
+
+SIGN-IN (optional)
+Sign in with Apple, Google or GitHub lets a reader rate a meaning, suggest a correction, comment, and keep Practice progress across devices. Sign-in opens in Apple's own sign-in sheet (ASWebAuthenticationSession) over the app. The account, and everything kept with it, can be deleted inside the app: More, under the account: Delete the account.
+
+IN-APP PURCHASES
+Supporter (one-time) and three tips (consumable) are offered under More → Support MyOrdbok. They unlock nothing: every feature is free for everyone, with no ads. Restore purchases is on the same page. Past buyers of the earlier app's products are recognised as supporters.
+
+ANALYTICS AND PRIVACY
+The app uses no analytics service and no advertising identifier. It sends its own counts once a day as plain numbers (lookups, minutes in front, the app's version, the country and the interface language) with nothing that names the reader or the device; More → Send usage counts turns this off. Privacy policy: https://myordbok.com/privacy
+
+IPHONE DUO
+The screenshots for iPhone Duo show the phone closed (466 points wide) and open (669 by 951). Open, the page keeps its place as the phone opens, and when it stands partly folded the entry is read on one half with its related words on the other; this layout follows the system's reserved regions (UIView.reservedRegions, iOS 27.1).
+
+The web version of the same app is at https://myordbok.com, and the same account works on both.
