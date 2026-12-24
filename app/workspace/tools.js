@@ -203,13 +203,15 @@ export function toolsPane() {
 		}
 		if (g === 'apple') {
 			const p = k.data.preparing;
-			const builds = /** @type {any[]} */ (k.data.builds ?? []).slice(0, 4);
+			// The newest few builds of each platform (iOS, macOS).
+			const all = /** @type {any[]} */ (k.data.builds ?? []);
+			const builds = [...new Set(all.map((b) => b.platform ?? 'iOS'))].flatMap((pl) => all.filter((b) => (b.platform ?? 'iOS') === pl).slice(0, 3));
 			return h(
 				'div',
 				{ class: 'tools-known' },
 				h('span', { class: 'tools-label' }, 'App Store Connect ', h('small', null, when)),
-				h('p', null, p ? `Being prepared: ${p.version}, build ${p.build ?? 'not chosen yet'}` : 'No version being prepared'),
-				h('table', null, h('tbody', null, builds.map((b) => h('tr', null, h('td', null, h('b', null, b.build)), h('td', null, b.version), h('td', null, b.expired ? 'expired' : b.state))))),
+				h('p', null, p ? `Being prepared${p.platform ? ` (${p.platform})` : ''}: ${p.version}, build ${p.build ?? 'not chosen yet'}` : 'No version being prepared'),
+				h('table', null, h('tbody', null, builds.map((b) => h('tr', null, h('td', null, b.platform ?? 'iOS'), h('td', null, h('b', null, b.build)), h('td', null, b.version), h('td', null, b.expired ? 'expired' : b.state))))),
 			);
 		}
 		return '';

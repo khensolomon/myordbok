@@ -801,7 +801,7 @@ ID `com.myordbok.app` (Play, App Store id1570959654).
 ### Building
 
 Through the Run workflow (below): `google build apk`, `google build bundle`,
-`apple build testflight` or `desktop build mac` (the App workflow,
+`apple build testflight` or `apple build mac` (the App workflow,
 `app.yml`, does the build; the Mac App Store has its own section below).
 The run tests, builds the app's files, then the app, and leaves it among
 the run's artifacts:
@@ -878,7 +878,7 @@ something only shows the change unless it ends in `--apply`.
 | `google listing` | The listing from `store/play/<language>/` (`--part texts|screenshots|icon|feature`) |
 | `apple status` | Versions, builds and in-app purchases |
 | `apple build testflight` | The iOS app to TestFlight |
-| `apple listing` | Texts, review notes and screenshots from `store/app-store/en-US/` (the iPhone Duo set from `iphone-duo-outer` and `iphone-duo-inner`, five each); makes the version when none is being prepared |
+| `apple listing` | Texts, review notes and screenshots from `store/app-store/en-US/` for the platform chosen (iOS: the iPhone, iPad and iPhone Duo sets, the last from `iphone-duo-outer` and `iphone-duo-inner`, five each; Mac: `mac/`); makes the version when none is being prepared |
 | `apple review build` / `submit` | The build chosen for the version; sent for review (`--release manual|after-approval`) |
 | `apple release` | The approved version released |
 | `database status` / `migrate` | The app database's migrations: applied and waiting; with `--apply`, the waiting ones applied (beta and live share it) |
@@ -946,7 +946,7 @@ The team (`AY23P8UZ8P`) is in `src-tauri/tauri.conf.json`; it is no secret.
 
 ### The Mac App Store
 
-`desktop build mac` (the App workflow's **mac-store** job) builds the same
+`apple build mac` (the App workflow's **mac-store** job) builds the same
 app for the Mac App Store, which is how it reaches TestFlight for Mac and
 then the store, under the same App Store Connect record as the iPhone app
 (`com.myordbok.app`). The Mac copy comes from the store alone: it is
@@ -978,8 +978,11 @@ build says when it is not). The uploaded build then appears under
 TestFlight → macOS a few minutes after processing, and internal testers
 get it in the TestFlight app for Mac. The App Privacy answers and the age
 rating are shared with the iPhone app; the Mac needs its own screenshots
-(1280×800, 1440×900, 2560×1600 or 2880×1800) before a store submission,
-not for TestFlight.
+(`store/app-store/en-US/mac/`, 1280×800, 1440×900, 2560×1600 or
+2880×1800) before a store submission, not for TestFlight. The App Store
+commands (`apple listing`, `apple review …`, `apple release`) work on one
+platform at a time, chosen by their Platform field; `apple status` shows
+both.
 
 ### Old builds
 

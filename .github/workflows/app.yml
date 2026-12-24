@@ -14,7 +14,7 @@
 #                         App Store Connect API key (secrets APPLE_API_ISSUER,
 #                         APPLE_API_KEY, APPLE_API_KEY_P8) and uploaded to App
 #                         Store Connect, where it reaches TestFlight.
-#   desktop build mac     mac-store: the macOS app for the Mac App Store
+#   apple build mac       mac-store: the macOS app for the Mac App Store
 #                         (TestFlight for Mac, then the store), under the
 #                         same App Store Connect record as the iPhone app.
 #                         Tauri builds the universal app inside the App

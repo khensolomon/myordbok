@@ -7,14 +7,19 @@
  * listing and the review). Standard library only.
  *
  *   node scripts/app-store.js status
- *   node scripts/app-store.js listing [--only texts|screenshots] [--apply]
- *   node scripts/app-store.js build [--build 1206] [--apply]
- *   node scripts/app-store.js submit [--release manual|after-approval] [--apply]
- *   node scripts/app-store.js release [--apply]
+ *   node scripts/app-store.js listing [--platform ios|mac] [--only texts|screenshots] [--apply]
+ *   node scripts/app-store.js build [--platform ios|mac] [--build 1206] [--apply]
+ *   node scripts/app-store.js submit [--platform ios|mac] [--release manual|after-approval] [--apply]
+ *   node scripts/app-store.js release [--platform ios|mac] [--apply]
+ *
+ * One App Store record holds the iPhone app and the Mac app, each with its
+ * own versions, builds, listing and review: --platform says which (ios,
+ * the default; mac). The texts are shared; the screenshots are each
+ * platform's own.
  *
  *   status    the app's versions and their state, the newest builds and
- *             their processing, the in-app purchases and their state.
- *             Changes nothing.
+ *             their processing, for both platforms, and the in-app
+ *             purchases and their state. Changes nothing.
  *   listing   the version being prepared given the texts and screenshots of
  *             store/app-store/en-US/ (below); a version is made for the
  *             newest build's version number when none is being prepared.
@@ -45,6 +50,8 @@
  *     iphone-duo-inner/*.png 2007×2853, up to 5, the phone open: one set
  *                            of ten (APP_IPHONE_DUO, which Apple's reference
  *                            does not list; the service takes it)
+ *     mac/*.png              1280×800, 1440×900, 2560×1600 or 2880×1800, up
+ *                            to 10: the Mac's set (--platform mac)
  *   A file left out leaves that field as App Store Connect has it.
  *
  * Without --apply each command prints what it would change and changes
@@ -76,12 +83,19 @@ const INFO_TEXTS = /** @type {const} */ ([
 	['subtitle.txt', 'subtitle', 30],
 	['privacy-url.txt', 'privacyPolicyUrl', 255],
 ]);
-/** Screenshot folders: App Store Connect's display type, the sizes it takes. */
+/** Screenshot folders: App Store Connect's display type, the sizes it takes, and the platform the set belongs to. */
 const SHOTS = {
-	'iphone-6.9': { type: 'APP_IPHONE_67', sizes: ['1320x2868', '1290x2796'] },
-	'ipad-13': { type: 'APP_IPAD_PRO_3GEN_129', sizes: ['2064x2752', '2048x2732'] },
-	'iphone-duo': { type: 'APP_IPHONE_DUO', sizes: ['1398x2034', '2007x2853'], from: [['iphone-duo-outer', 5], ['iphone-duo-inner', 5]] },
+	'iphone-6.9': { type: 'APP_IPHONE_67', sizes: ['1320x2868', '1290x2796'], platform: 'ios' },
+	'ipad-13': { type: 'APP_IPAD_PRO_3GEN_129', sizes: ['2064x2752', '2048x2732'], platform: 'ios' },
+	'iphone-duo': { type: 'APP_IPHONE_DUO', sizes: ['1398x2034', '2007x2853'], from: [['iphone-duo-outer', 5], ['iphone-duo-inner', 5]], platform: 'ios' },
+	mac: { type: 'APP_DESKTOP', sizes: ['1280x800', '1440x900', '2560x1600', '2880x1800'], platform: 'mac' },
 };
+/** The platform the command works on: its App Store Connect name and its word. */
+const PLATFORM = (() => {
+	const p = option('--platform') ?? 'ios';
+	if (!['ios', 'mac'].includes(p)) fail(`--platform "${p}": ios or mac`);
+	return { word: p, api: p === 'mac' ? 'MAC_OS' : 'IOS' };
+})();
 
 const args = process.argv.slice(2);
 const [command] = args;
@@ -140,12 +154,13 @@ if (!app) fail(`App Store Connect has no app ${BUNDLE} the key can see`);
 console.log(`${app.attributes.name} (${BUNDLE}, ${app.id})`);
 
 /** The app's versions for iOS, newest first. */
-async function versions() {
-	return (await call('Reading the versions', `/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`)).data ?? [];
+/** The platform's versions. @param {string} [platform] App Store Connect's name; the command's when left out. */
+async function versions(platform = PLATFORM.api) {
+	return (await call('Reading the versions', `/apps/${app.id}/appStoreVersions?filter[platform]=${platform}&limit=10`)).data ?? [];
 }
-/** The newest builds, newest first. */
-async function builds() {
-	return (await call('Reading the builds', `/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=10&include=preReleaseVersion`)).data ?? [];
+/** The platform's newest builds, newest first. @param {string} [platform] */
+async function builds(platform = PLATFORM.api) {
+	return (await call('Reading the builds', `/builds?filter[app]=${app.id}&filter[preReleaseVersion.platform]=${platform}&sort=-uploadedDate&limit=10&include=preReleaseVersion`)).data ?? [];
 }
 /** @param {any} b */
 const buildVersion = async (b) => (await call('Reading a build\'s version', `/builds/${b.id}/preReleaseVersion`)).data?.attributes?.version;
@@ -156,16 +171,22 @@ const editable = async () => (await versions()).find((/** @type {any} */ v) => E
 if (command === 'status') {
 	/** For the workspace's Tools (scripts/lib/result.js). */
 	const found = { versions: /** @type {object[]} */ ([]), builds: /** @type {object[]} */ ([]), purchases: /** @type {object[]} */ ([]), preparing: /** @type {object | null} */ (null) };
-	console.log('\nVersions:');
-	for (const v of await versions()) {
-		console.log(`  ${v.attributes.versionString}  ${state(v)}  ${v.attributes.releaseType ?? ''}  ${v.attributes.createdDate?.slice(0, 10) ?? ''}`);
-		found.versions.push({ version: v.attributes.versionString, state: state(v), release: v.attributes.releaseType ?? null });
-	}
-	console.log('\nBuilds (newest first):');
-	for (const b of await builds()) {
-		const bv = await buildVersion(b);
-		console.log(`  ${bv} (${b.attributes.version})  ${b.attributes.processingState}  uploaded ${b.attributes.uploadedDate?.slice(0, 16).replace('T', ' ')}${b.attributes.expired ? '  expired' : ''}`);
-		found.builds.push({ version: bv, build: b.attributes.version, state: b.attributes.processingState, uploaded: b.attributes.uploadedDate ?? null, expired: Boolean(b.attributes.expired) });
+	for (const [word, platform] of [['iOS', 'IOS'], ['macOS', 'MAC_OS']]) {
+		console.log(`\n${word} versions:`);
+		const vs = await versions(platform);
+		if (!vs.length) console.log(`  none${platform === 'MAC_OS' ? ' (the Mac is added as a platform on the app\'s page in App Store Connect)' : ''}`);
+		for (const v of vs) {
+			console.log(`  ${v.attributes.versionString}  ${state(v)}  ${v.attributes.releaseType ?? ''}  ${v.attributes.createdDate?.slice(0, 10) ?? ''}`);
+			found.versions.push({ platform: word, version: v.attributes.versionString, state: state(v), release: v.attributes.releaseType ?? null });
+		}
+		console.log(`${word} builds (newest first):`);
+		const bs = await builds(platform);
+		if (!bs.length) console.log('  none');
+		for (const b of bs) {
+			const bv = await buildVersion(b);
+			console.log(`  ${bv} (${b.attributes.version})  ${b.attributes.processingState}  uploaded ${b.attributes.uploadedDate?.slice(0, 16).replace('T', ' ')}${b.attributes.expired ? '  expired' : ''}`);
+			found.builds.push({ platform: word, version: bv, build: b.attributes.version, state: b.attributes.processingState, uploaded: b.attributes.uploadedDate ?? null, expired: Boolean(b.attributes.expired) });
+		}
 	}
 	console.log('\nIn-app purchases:');
 	const iaps = (await call('Reading the in-app purchases', `/apps/${app.id}/inAppPurchasesV2?limit=50`)).data ?? [];
@@ -176,8 +197,8 @@ if (command === 'status') {
 	const v = await editable();
 	if (v) {
 		const build = (await call('Reading the version\'s build', `/appStoreVersions/${v.id}/build`)).data;
-		found.preparing = { version: v.attributes.versionString, build: build ? build.attributes.version : null };
-		console.log(`\nBeing prepared: ${v.attributes.versionString}, build ${build ? build.attributes.version : 'not chosen yet'}`);
+		found.preparing = { platform: PLATFORM.word, version: v.attributes.versionString, build: build ? build.attributes.version : null };
+		console.log(`\nBeing prepared (${PLATFORM.word}): ${v.attributes.versionString}, build ${build ? build.attributes.version : 'not chosen yet'}`);
 		const locs = (await call('Reading the version\'s languages', `/appStoreVersions/${v.id}/appStoreVersionLocalizations`)).data ?? [];
 		for (const loc of locs) {
 			const sets = (await call('Reading the screenshot sets', `/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50`)).data ?? [];
@@ -204,7 +225,7 @@ async function prepared(/** @type {boolean} */ make) {
 	if (!apply) return null;
 	const made = await call('Making the version', '/appStoreVersions', {
 		method: 'POST',
-		body: { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString, releaseType: 'MANUAL' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } },
+		body: { data: { type: 'appStoreVersions', attributes: { platform: PLATFORM.api, versionString, releaseType: 'MANUAL' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } },
 	});
 	return made.data;
 }
@@ -302,7 +323,8 @@ if (command === 'listing') {
 	if (only !== 'texts') {
 		if (!loc) fail(`version ${version.attributes.versionString} has no ${LOCALE} language for screenshots yet: send the texts first`);
 		const sets = (await call('Reading the screenshot sets', `/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?include=appScreenshots&limit=50`)).data ?? [];
-		for (const [folder, { type, sizes, from }] of Object.entries(SHOTS)) {
+		for (const [folder, { type, sizes, from, platform }] of Object.entries(SHOTS)) {
+			if (platform !== PLATFORM.word) continue;
 			/** @type {[string, number][]} A set from one folder, or several with how many each gives, in name order. */
 			const sources = (from ?? [[folder, 10]]).filter(([source]) => files.includes(source));
 			if (!sources.length) continue;
@@ -362,7 +384,7 @@ if (command === 'listing') {
 		// Sets of older sizes, carried over from an earlier version: removed,
 		// so the App Store scales the 6.9" and 13" pictures down instead of
 		// showing old ones.
-		const ours = Object.values(SHOTS).map((x) => x.type);
+		const ours = Object.values(SHOTS).filter((x) => x.platform === PLATFORM.word).map((x) => x.type);
 		const sets = (await call('Reading the screenshot sets', `/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50`)).data ?? [];
 		for (const set of sets.filter((/** @type {any} */ x) => !ours.includes(x.attributes.screenshotDisplayType) && /^APP_(IPHONE|IPAD)/.test(x.attributes.screenshotDisplayType))) {
 			changes++;
@@ -405,7 +427,7 @@ if (command === 'submit') {
 	if (!apply) process.exit(0);
 	if (version.attributes.releaseType !== releaseType) await call('Setting the release', `/appStoreVersions/${version.id}`, { method: 'PATCH', body: patch('appStoreVersions', version.id, { releaseType }) });
 	const submission = (
-		await call('Opening a review submission', '/reviewSubmissions', { method: 'POST', body: { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: app.id } } } } } })
+		await call('Opening a review submission', '/reviewSubmissions', { method: 'POST', body: { data: { type: 'reviewSubmissions', attributes: { platform: PLATFORM.api }, relationships: { app: { data: { type: 'apps', id: app.id } } } } } })
 	).data;
 	await call('Adding the version', '/reviewSubmissionItems', {
 		method: 'POST',
