@@ -285,7 +285,8 @@ function bySpelling(senses) {
 
 /**
  * One headword as the dataset spells it, with its senses on the timeline.
- * The first on a page is the page's h1.
+ * The first on a page is the page's h1. Every headword has its Listen
+ * button, the first or not: a phrase's words are each read on their own.
  * @param {string} word
  * @param {import('#shared/types.js').EnglishSense[]} senses
  * @param {{ first?: boolean, link?: boolean, fit?: import('#shared/types.js').EnglishSense | null, fitLabel?: string, extra?: Extras | null, formOf?: FormOf | null, asForm?: Map<string, Array<[string, string]>> | null }} [options]
@@ -306,7 +307,7 @@ function wordBlock(word, senses, options = {}) {
 		h('header', { class: 'entry-head' },
 			h('span', { class: 'lang-badge', 'aria-label': t('English') }, 'en'),
 			h(first ? 'h1' : 'h2', { class: 'headword' }, name),
-			first ? pronounceButton(word, 'en') : null),
+			pronounceButton(word, 'en')),
 		timeline(groupByType(ordered), 'my', word, fit, fitLabel, extra, formOf, asForm),
 	);
 }
@@ -727,7 +728,7 @@ function phraseView(read, asked) {
 	const blocks = read.parts.flatMap((p) => {
 		if (!p.entries.length) {
 			return h('section', { class: 'entry-block' },
-				h('header', { class: 'entry-head' }, h('span', { class: 'lang-badge', 'aria-label': t('English') }, 'en'), h('h2', { class: 'headword headword-none' }, p.term)),
+				h('header', { class: 'entry-head' }, h('span', { class: 'lang-badge', 'aria-label': t('English') }, 'en'), h('h2', { class: 'headword headword-none' }, p.term), pronounceButton(p.term, 'en')),
 				h('p', { class: 'notice phrase-none' }, t('The dictionary has no entry for “{term}”.', { term: p.term })));
 		}
 		const fit = p.fit >= 0 ? p.entries[p.fit] : null;
