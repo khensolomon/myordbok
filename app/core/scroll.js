@@ -8,6 +8,7 @@
 
 /** The element that scrolls the page. */
 export function pageScroller() {
+	if (document.documentElement.dataset.app === 'desktop') return document.querySelector('.mac-main') ?? document.body;
 	return document.documentElement.dataset.app ? document.body : (document.scrollingElement ?? document.documentElement);
 }
 

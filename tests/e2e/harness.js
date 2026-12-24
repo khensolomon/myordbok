@@ -96,7 +96,7 @@ export async function server() {
 /**
  * A browser context for one run, and the errors its pages logged.
  * @param {any} chromium
- * @param {{ width: number, height: number, phone?: boolean, lang?: string, scheme?: 'light' | 'dark', session?: string, url: string }} o
+ * @param {{ width: number, height: number, phone?: boolean, app?: 'desktop', lang?: string, scheme?: 'light' | 'dark', session?: string, url: string }} o
  */
 export async function open(chromium, o) {
 	const browser = await chromium.launch();
@@ -109,11 +109,13 @@ export async function open(chromium, o) {
 	});
 	// The interface's language and theme are kept on the device (i18n/index.js, core/prefs.js).
 	await context.addInitScript(
-		(/** @type {{ lang?: string, scheme?: string }} */ p) => {
+		(/** @type {{ lang?: string, scheme?: string, app?: string }} */ p) => {
 			if (p.lang) localStorage.setItem('mo:lang', p.lang);
 			if (p.scheme) localStorage.setItem('mo:theme', p.scheme);
+			// The app's platform, as the splash's inline script marks it before main.js (scripts/build.js, appSplash).
+			if (p.app) new MutationObserver((_, o) => { if (document.documentElement) { document.documentElement.dataset.app = p.app; o.disconnect(); } }).observe(document, { childList: true });
 		},
-		{ lang: o.lang, scheme: o.scheme },
+		{ lang: o.lang, scheme: o.scheme, app: o.app },
 	);
 	const session = o.session ?? process.env.E2E_SESSION;
 	if (session) await context.addCookies([{ name: '__Host-mo_session', value: session, domain: new URL(o.url).hostname, path: '/', secure: true }]);

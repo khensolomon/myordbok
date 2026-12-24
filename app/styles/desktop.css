@@ -1,0 +1,197 @@
+/* The Mac app's window (core/desktop.js; docs/desktop.md): the frame the
+   website's pages are set in when the app runs on a computer
+   (html[data-app="desktop"]). Nothing here reaches the website or the
+   phones. The columns lay themselves out by their own width (container
+   queries), the chrome is the Mac's: 13 px, 6–7 px corners, a hairline. */
+
+html[data-app="desktop"] {
+	--mac-field: rgba(0, 0, 0, 0.055);
+	--mac-side: #eceff3;
+	--mac-sel: var(--brand);
+	--mac-sel-soft: rgba(49, 142, 215, 0.14);
+	--mac-hair: rgba(0, 0, 0, 0.08);
+	--mac-hover: rgba(0, 0, 0, 0.06);
+	--mac-r: 7px;
+}
+html[data-app="desktop"][data-theme="dark"] {
+	--mac-field: rgba(255, 255, 255, 0.09);
+	--mac-side: #22262c;
+	--mac-sel-soft: rgba(49, 142, 215, 0.22);
+	--mac-hair: rgba(255, 255, 255, 0.09);
+	--mac-hover: rgba(255, 255, 255, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+	html[data-app="desktop"]:not([data-theme="light"]) {
+		--mac-field: rgba(255, 255, 255, 0.09);
+		--mac-side: #22262c;
+		--mac-sel-soft: rgba(49, 142, 215, 0.22);
+		--mac-hair: rgba(255, 255, 255, 0.09);
+		--mac-hover: rgba(255, 255, 255, 0.08);
+	}
+}
+
+/* ------------------------------------------------------------ the frame */
+html[data-app="desktop"] { height: 100%; }
+html[data-app="desktop"] body {
+	display: flex;
+	flex-direction: row;
+	height: 100%;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--ground);
+	font-size: 13px;
+}
+html[data-app="desktop"] [hidden] { display: none !important; }
+/* The website's chrome: none of it is the window's. */
+html[data-app="desktop"] :is(.app-nav, .site-header, .site-footer, .title-bar, .page-back, .search-bar, .you-menu-arrow) { display: none !important; }
+
+html[data-app="desktop"] .mac-list {
+	position: relative;
+	flex: none;
+	width: var(--mac-list-w, 280px);
+	display: flex;
+	flex-direction: column;
+	background: var(--mac-side);
+	border-right: 0.5px solid var(--mac-hair);
+}
+html[data-app="desktop"] body[data-list-folded] .mac-list, html[data-app="desktop"] body[data-compact] .mac-list { display: none; }
+html[data-app="desktop"] .mac-lights { height: 52px; flex: none; }
+html[data-app="desktop"] .mac-lights-toolbar { display: none; width: 60px; height: 100%; }
+html[data-app="desktop"] body:is([data-list-folded], [data-compact]) .mac-lights-toolbar { display: block; }
+html[data-app="desktop"] .mac-list-search { padding: 0 10px 6px; }
+html[data-app="desktop"] .mac-list-handle { position: absolute; top: 0; right: -3px; width: 6px; height: 100%; cursor: col-resize; z-index: 2; }
+html[data-app="desktop"] .mac-list-handle:focus-visible { outline: none; background: var(--mac-sel-soft); }
+html[data-app="desktop"] body[data-resizing] { cursor: col-resize; user-select: none; }
+
+html[data-app="desktop"] .mac-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	container: page / inline-size;
+}
+/* The toolbar sits on the page and the page scrolls under it: a hairline appears once it does. */
+html[data-app="desktop"] .mac-toolbar {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	height: 52px;
+	padding: 0 14px;
+	background: color-mix(in srgb, var(--ground) 86%, transparent);
+	-webkit-backdrop-filter: blur(20px);
+	backdrop-filter: blur(20px);
+	border-bottom: 0.5px solid transparent;
+	user-select: none;
+	-webkit-user-select: none;
+}
+html[data-app="desktop"] body[data-scrolled] .mac-toolbar { border-bottom-color: var(--mac-hair); }
+html[data-app="desktop"] .mac-sep { width: 1px; height: 16px; margin: 0 8px; background: var(--mac-hair); }
+html[data-app="desktop"] .mac-space { flex: 1; align-self: stretch; }
+html[data-app="desktop"] .mac-sections { display: flex; gap: 2px; }
+html[data-app="desktop"] body[data-overflow] .mac-sections, html[data-app="desktop"] body[data-overflow] .mac-sep { display: none; }
+
+html[data-app="desktop"] .mac-btn {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: 6px;
+	background: none;
+	color: var(--muted);
+	cursor: default;
+	-webkit-app-region: no-drag;
+}
+html[data-app="desktop"] .mac-btn:hover { background: var(--mac-hover); color: var(--ink); }
+html[data-app="desktop"] .mac-btn:active { background: var(--mac-sel-soft); }
+html[data-app="desktop"] .mac-btn[disabled] { opacity: 0.4; pointer-events: none; }
+html[data-app="desktop"] .mac-btn[aria-current] { background: var(--mac-sel-soft); color: var(--brand); }
+html[data-app="desktop"] .mac-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+html[data-app="desktop"] .mac-btn .icon { width: 17px; height: 17px; }
+html[data-app="desktop"] .mac-you { margin-left: 8px; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--brand); color: #fff; -webkit-app-region: no-drag; }
+html[data-app="desktop"] .mac-you img { width: 100%; height: 100%; object-fit: cover; }
+html[data-app="desktop"] .mac-you .you-initial { font: 600 11px var(--font-ui); }
+
+/* » : the sections as a menu when the toolbar cannot hold them. */
+html[data-app="desktop"] .mac-menu {
+	position: absolute;
+	top: 44px;
+	right: 44px;
+	min-width: 190px;
+	padding: 5px;
+	border-radius: 8px;
+	background: var(--card);
+	box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 10px 30px rgba(0, 0, 0, 0.2);
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+html[data-app="desktop"] .mac-menu a { display: flex; align-items: center; gap: 9px; height: 26px; padding: 0 10px; border-radius: 5px; color: var(--ink); text-decoration: none; }
+html[data-app="desktop"] .mac-menu a:hover { background: var(--mac-sel); color: #fff; }
+html[data-app="desktop"] .mac-menu a .icon { color: var(--brand); }
+html[data-app="desktop"] .mac-menu a:hover .icon { color: #fff; }
+html[data-app="desktop"] .mac-menu kbd { margin-left: auto; font: 500 11px var(--font-ui); color: var(--muted); }
+html[data-app="desktop"] .mac-menu a:hover kbd { color: rgba(255, 255, 255, 0.85); }
+html[data-app="desktop"] .mac-menu hr { margin: 4px 6px; border: none; height: 0.5px; background: var(--mac-hair); }
+
+/* ------------------------------------------------------------ the search */
+/* In the list: a column, not a popover. The field as the Mac's, the rows under it. */
+html[data-app="desktop"] .mac-list mo-search { height: auto; }
+html[data-app="desktop"] .mac-list .search-box, html[data-app="desktop"] .mac-list mo-search[data-open] .search-box { position: static; inset: auto; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-app="desktop"] .mac-list .search-list { display: block !important; margin: 6px -4px 0; padding: 0; border: none; background: none; box-shadow: none; max-height: none !important; overflow: visible; }
+html[data-app="desktop"] mo-search { --lead-pad: 8px; --lead-icon: 15px; --lead-gap: 6px; }
+html[data-app="desktop"] .search, html[data-app="desktop"] mo-search[data-open] .search { height: 28px; min-height: 0; border-radius: var(--mac-r); background: var(--mac-field); gap: 6px; padding: 0 6px 0 8px; }
+html[data-app="desktop"] .search input, html[data-app="desktop"] .search input:placeholder-shown { height: 28px; font-size: 13px; }
+html[data-app="desktop"] .search-clear { width: 20px; height: 20px; }
+html[data-app="desktop"] .search-key, html[data-app="desktop"] .search-done, html[data-app="desktop"] .search-go { display: none !important; }
+html[data-app="desktop"] body mo-search { margin: 0; max-width: none; }
+html[data-app="desktop"] .search-list li { position: static; }
+html[data-app="desktop"] .search-list li + li::before { display: none; }
+html[data-app="desktop"] .search-list a, html[data-app="desktop"] .search-list li:last-child a, html[data-app="desktop"] .search-list :is(.search-recent, .search-word, .search-guide) a { display: flex; align-items: center; gap: 8px; height: 32px; min-height: 0; padding: 0 10px; border-radius: 6px; font-size: 13px; }
+html[data-app="desktop"] .search-list a:hover, html[data-app="desktop"] .search-list [aria-selected="true"] a { background: var(--mac-hover); }
+html[data-app="desktop"] .search-list a:active { background: var(--mac-sel-soft); }
+html[data-app="desktop"] .search-list li[aria-current] a { background: var(--mac-sel); color: #fff; }
+html[data-app="desktop"] .search-list li[aria-current] svg { color: rgba(255, 255, 255, 0.8); }
+html[data-app="desktop"] .search-list li:last-child a { border-radius: 6px; }
+/* In the toolbar (compact): the field takes the width; the rows open under it, the field's own width. */
+html[data-app="desktop"] .mac-toolbar-search { display: none; flex: 1; min-width: 0; margin: 0 6px; -webkit-app-region: no-drag; }
+html[data-app="desktop"] body[data-compact] .mac-toolbar-search { display: block; }
+html[data-app="desktop"] body[data-compact] .mac-space { flex: 0 0 6px; }
+html[data-app="desktop"] .mac-toolbar-search mo-search { height: 30px; }
+html[data-app="desktop"] .mac-toolbar-search .search-box, html[data-app="desktop"] .mac-toolbar-search mo-search[data-open] .search-box { position: absolute; inset: 0 0 auto 0; padding: 0; border: none; border-radius: var(--mac-r); background: none; box-shadow: none; }
+html[data-app="desktop"] .mac-toolbar-search .search { height: 30px; }
+html[data-app="desktop"] .mac-toolbar-search .search-list { margin: 4px 0 0; padding: 5px; border: none; border-radius: var(--mac-r); background: var(--card); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 12px 40px rgba(0, 0, 0, 0.22); max-height: min(60vh, 420px); overflow-y: auto; }
+
+/* ------------------------------------------------------------ the page */
+html[data-app="desktop"] main#view { max-width: none; padding: 8px 32px 40px; }
+html[data-app="desktop"] body[data-compact] main#view { padding: 6px 16px 32px; }
+html[data-app="desktop"] body[data-route="home"] main#view { padding-top: 0; }
+html[data-app="desktop"] .entry { max-width: none; }
+/* The headword, with Listen, stays under the toolbar as the meanings scroll. */
+html[data-app="desktop"] .entry-block > .entry-head { position: sticky; top: 52px; z-index: 5; padding: 6px 0; background: var(--ground); }
+/* The aside beside the entry only when the column has room: by the column, not the window. */
+html[data-app="desktop"] .definition { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+html[data-app="desktop"] .entry-aside { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; max-width: none; }
+@container page (min-width: 880px) {
+	html[data-app="desktop"] .definition { grid-template-columns: minmax(0, 1fr) 250px; gap: 26px; }
+	html[data-app="desktop"] .entry-aside { position: sticky; top: 60px; align-self: start; display: flex; flex-direction: column; gap: 12px; }
+}
+@container page (max-width: 560px) {
+	html[data-app="desktop"] .senses-grid, html[data-app="desktop"] .pos-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Motion and contrast as the system asks. */
+@media (prefers-reduced-motion: reduce) {
+	html[data-app="desktop"] .mac-toolbar, html[data-app="desktop"] .mac-btn { transition: none; }
+}
+@media (prefers-contrast: more) {
+	html[data-app="desktop"] { --mac-hair: rgba(0, 0, 0, 0.35); --mac-field: rgba(0, 0, 0, 0.1); }
+}

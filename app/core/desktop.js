@@ -1,0 +1,271 @@
+// @ts-check
+/**
+ * The Mac app's window (docs/desktop.md): what the pages are set in when
+ * the app runs on a computer (html[data-app="desktop"], set before anything
+ * loads by the app's splash script, scripts/build.js). The pages themselves
+ * are the website's; this is the frame around them, as a Mac app's.
+ *
+ *   list     a column at the left: the search field at its head, under it
+ *            the results as the reader types, or the recent searches when
+ *            the field is empty. The word being read is marked. Its right
+ *            edge drags (220–380 px, kept on the device); a button, or
+ *            ⌘⌥S, folds it.
+ *   toolbar  on the content, with nothing but navigation: the list's
+ *            toggle, back and forward, the four sections (Home, Grammar,
+ *            Practice, Liked; ⌘1–4) and the person button. What does not
+ *            fit folds into » (a menu) — by measurement, not by width.
+ *   main     the page, scrolling in its own column. The entry's actions
+ *            (Listen, Liked, Share) are on the headword, never here.
+ *
+ * Under 600 px the window is compact: the list folds away, the search
+ * field moves into the toolbar and its suggestions open under it, the
+ * field's own width. The window's smallest size is 400 × 400
+ * (src-tauri/tauri.macos.conf.json); the list's width and whether it is
+ * folded are remembered on the device.
+ *
+ * Keys: ⌘K search (search-box.js), ⌘[ ⌘] back and forward, ⌘1–4 the
+ * sections, ⌘D Liked, ⌘L Listen, ⌘, Settings (More), ⌘⌥S the list.
+ */
+import { h, icon } from './dom.js';
+import { ICONS } from './icons.js';
+import { t } from '../i18n/index.js';
+
+const LIST_KEY = 'mo:mac-list';
+const WIDTH_KEY = 'mo:mac-list-width';
+const COMPACT = 600;
+const LIST_MIN = 220;
+const LIST_MAX = 380;
+
+/** The toolbar's sections, in order; the icons as the tab bar draws them. */
+const SECTIONS = /** @type {const} */ ([
+	{ href: '/', route: 'home', name: 'Home', key: '1', icon: '<path d="M4 11 12 4.6 20 11"/><path d="M6.5 12.5v7h11v-7"/><path d="M10.5 17.5v-2a1.5 1.5 0 0 1 3 0v2"/>' },
+	{ href: '/grammar', route: 'grammar', name: 'Grammar', key: '2', icon: ICONS.grammar },
+	{ href: '/practice', route: 'practice', name: 'Practice', key: '3', icon: ICONS.practice },
+	{ href: '/liked', route: 'liked', name: 'Liked', key: '4', icon: ICONS.thumbUp },
+]);
+
+/** @param {string} key @param {string} fallback */
+function kept(key, fallback) {
+	try {
+		return localStorage.getItem(key) ?? fallback;
+	} catch {
+		return fallback;
+	}
+}
+/** @param {string} key @param {string} value */
+function keep(key, value) {
+	try {
+		localStorage.setItem(key, value);
+	} catch {
+		// kept for this run only
+	}
+}
+
+/**
+ * Sets the window up around the pages. Called once, before the router
+ * draws the first page, and only on a computer.
+ * @param {{ search: HTMLElement, view: HTMLElement, notices: HTMLElement | null }} parts  The search box, the page outlet and the notices, from index.html.
+ * @returns {{ you: HTMLAnchorElement }} The toolbar's person button, for the member's picture and the More panel (main.js).
+ */
+export function startDesktop({ search, view, notices }) {
+	const body = document.body;
+	const tool = (/** @type {string} */ label, /** @type {string} */ paths, /** @type {Record<string, unknown>} */ more = {}) =>
+		h('button', { type: 'button', class: 'mac-btn', 'aria-label': label, title: label, ...more }, icon(paths, 17));
+
+	// The list column: the lights' room, the search, the foot.
+	const lights = h('div', { class: 'mac-lights', 'data-tauri-drag-region': '' });
+	const searchSlot = h('div', { class: 'mac-list-search' });
+	const handle = h('div', { class: 'mac-list-handle', role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('The list’s width'), tabindex: '0' });
+	const list = h('aside', { class: 'mac-list', 'aria-label': t('Search') }, lights, searchSlot, handle);
+
+	// The toolbar: the list's toggle, back and forward, the sections, the person.
+	const toggle = tool(t('Hide the list'), '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', { 'aria-pressed': 'true' });
+	const back = tool(t('Back'), '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>');
+	const forward = tool(t('Forward'), '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>');
+	const sections = h(
+		'nav',
+		{ class: 'mac-sections', 'aria-label': t('Sections') },
+		...SECTIONS.map((s) => h('a', { class: 'mac-btn', href: s.href, 'data-route': s.route, 'aria-label': t(s.name), title: `${t(s.name)}  ⌘${s.key}` }, icon(s.icon, 17))),
+	);
+	const more = tool(t('More'), '<path d="m6.5 6 6 6-6 6M12.5 6l6 6-6 6"/>', { class: 'mac-btn mac-more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', hidden: true });
+	const menu = h('div', { class: 'mac-menu', role: 'menu', hidden: true });
+	const toolbarSearch = h('div', { class: 'mac-toolbar-search' });
+	const you = /** @type {HTMLAnchorElement} */ (h('a', { class: 'you mac-you', href: '/more', 'aria-label': t('More'), title: t('More') }, h('span', { class: 'you-face-slot' }, icon(ICONS.account, 18))));
+	const toolbar = h(
+		'header',
+		{ class: 'mac-toolbar', 'data-tauri-drag-region': '' },
+		h('div', { class: 'mac-lights mac-lights-toolbar', 'data-tauri-drag-region': '' }),
+		toggle,
+		back,
+		forward,
+		h('span', { class: 'mac-sep' }),
+		sections,
+		toolbarSearch,
+		h('div', { class: 'mac-space', 'data-tauri-drag-region': '' }),
+		more,
+		menu,
+		you,
+	);
+
+	// The main column: the toolbar on the page, which scrolls under it.
+	const main = h('div', { class: 'mac-main' });
+	view.before(main);
+	main.append(toolbar, notices ?? '', view);
+	body.prepend(list);
+	searchSlot.append(search);
+	body.dataset.mac = '';
+	/** @type {any} */ (search).column = true;
+
+	// --- the list: folded, its width ---
+	const setFolded = (/** @type {boolean} */ folded, remember = true) => {
+		body.toggleAttribute('data-list-folded', folded);
+		toggle.setAttribute('aria-pressed', String(!folded));
+		const label = folded ? t('Show the list') : t('Hide the list');
+		toggle.setAttribute('aria-label', label);
+		toggle.title = `${label}  ⌘⌥S`;
+		if (remember) keep(LIST_KEY, folded ? 'folded' : 'open');
+	};
+	setFolded(kept(LIST_KEY, 'open') === 'folded', false);
+	toggle.addEventListener('click', () => setFolded(!body.hasAttribute('data-list-folded')));
+	const width = Math.min(LIST_MAX, Math.max(LIST_MIN, Number(kept(WIDTH_KEY, '280')) || 280));
+	body.style.setProperty('--mac-list-w', `${width}px`);
+	handle.addEventListener('pointerdown', (e) => {
+		e.preventDefault();
+		handle.setPointerCapture(e.pointerId);
+		body.dataset.resizing = '';
+		const move = (/** @type {PointerEvent} */ ev) => {
+			const w = Math.min(LIST_MAX, Math.max(LIST_MIN, Math.round(ev.clientX)));
+			body.style.setProperty('--mac-list-w', `${w}px`);
+		};
+		const up = () => {
+			handle.removeEventListener('pointermove', move);
+			handle.removeEventListener('pointerup', up);
+			delete body.dataset.resizing;
+			keep(WIDTH_KEY, String(parseInt(body.style.getPropertyValue('--mac-list-w'), 10)));
+		};
+		handle.addEventListener('pointermove', move);
+		handle.addEventListener('pointerup', up);
+	});
+	handle.addEventListener('dblclick', () => {
+		body.style.setProperty('--mac-list-w', '280px');
+		keep(WIDTH_KEY, '280');
+	});
+	handle.addEventListener('keydown', (e) => {
+		const w = parseInt(body.style.getPropertyValue('--mac-list-w'), 10) || 280;
+		const by = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;
+		if (!by) return;
+		e.preventDefault();
+		const next = Math.min(LIST_MAX, Math.max(LIST_MIN, w + by));
+		body.style.setProperty('--mac-list-w', `${next}px`);
+		keep(WIDTH_KEY, String(next));
+	});
+
+	// --- compact: the search in the toolbar; and the toolbar's overflow ---
+	let compact = false;
+	const place = () => {
+		const narrow = window.innerWidth < COMPACT;
+		if (narrow !== compact) {
+			compact = narrow;
+			body.toggleAttribute('data-compact', compact);
+			(compact ? toolbarSearch : searchSlot).append(search);
+			/** @type {any} */ (search).column = !compact;
+		}
+		overflow();
+	};
+	/** The sections fold into » when the toolbar cannot hold them. */
+	const overflow = () => {
+		body.removeAttribute('data-overflow');
+		more.hidden = true;
+		// Room for the sections: what lies between them and the person button, the search's share taken.
+		const room = you.getBoundingClientRect().left - sections.getBoundingClientRect().right;
+		const fits = compact ? room >= 200 : room >= 40;
+		if (fits) return;
+		body.setAttribute('data-overflow', '');
+		more.hidden = false;
+	};
+	more.addEventListener('click', () => {
+		const open = menu.hidden;
+		menu.replaceChildren(
+			...SECTIONS.map((s) => h('a', { role: 'menuitem', href: s.href, 'data-route': s.route }, icon(s.icon, 15), t(s.name), h('kbd', null, `⌘${s.key}`))),
+			h('hr'),
+			h('a', { role: 'menuitem', href: '/more' }, icon(ICONS.settings, 15), t('Settings…'), h('kbd', null, '⌘,')),
+		);
+		menu.hidden = !open;
+		more.setAttribute('aria-expanded', String(open));
+	});
+	document.addEventListener('click', (e) => {
+		if (menu.hidden || menu.contains(/** @type {Node} */ (e.target)) || more.contains(/** @type {Node} */ (e.target))) return;
+		menu.hidden = true;
+		more.setAttribute('aria-expanded', 'false');
+	});
+	menu.addEventListener('click', () => {
+		menu.hidden = true;
+		more.setAttribute('aria-expanded', 'false');
+	});
+	new ResizeObserver(place).observe(body);
+	place();
+
+	// --- back and forward ---
+	back.addEventListener('click', () => history.back());
+	forward.addEventListener('click', () => history.forward());
+	const mark = () => {
+		const route = body.dataset.route ?? '';
+		for (const a of sections.querySelectorAll('a')) a.toggleAttribute('aria-current', a.dataset.route === route);
+		back.toggleAttribute('disabled', history.length <= 1);
+		markWord();
+	};
+	/** The row of the word being read, in the list. */
+	const markWord = () => {
+		const here = location.pathname + location.search;
+		for (const a of search.querySelectorAll('.search-list a')) a.closest('li')?.toggleAttribute('aria-current', a.getAttribute('href') === here);
+	};
+	window.addEventListener('mo:navigated', () => {
+		mark();
+		if (!menu.hidden) {
+			menu.hidden = true;
+			more.setAttribute('aria-expanded', 'false');
+		}
+	});
+	new MutationObserver(markWord).observe(search, { childList: true, subtree: true });
+	// The section lights as soon as the route is known (main.js sets body[data-route]
+	// before the page loads), the word's row once the list has changed.
+	new MutationObserver(mark).observe(body, { attributes: true, attributeFilter: ['data-route'] });
+	mark();
+
+	// --- keys ---
+	document.addEventListener('keydown', (e) => {
+		if (!e.metaKey || e.ctrlKey) return;
+		const typing = /** @type {HTMLElement | null} */ (e.target)?.closest('input, textarea, [contenteditable]:not([contenteditable="false"])');
+		const section = SECTIONS.find((s) => s.key === e.key);
+		if (section && !e.altKey && !e.shiftKey) {
+			e.preventDefault();
+			/** @type {HTMLAnchorElement | null} */ (sections.querySelector(`a[data-route="${section.route}"]`))?.click();
+		} else if (e.key === '[' && !typing) {
+			e.preventDefault();
+			history.back();
+		} else if (e.key === ']' && !typing) {
+			e.preventDefault();
+			history.forward();
+		} else if (e.key === ',') {
+			e.preventDefault();
+			you.click();
+		} else if (e.altKey && e.code === 'KeyS') {
+			e.preventDefault();
+			setFolded(!body.hasAttribute('data-list-folded'));
+		} else if (e.key.toLowerCase() === 'l' && !typing && !e.altKey) {
+			const say = /** @type {HTMLButtonElement | null} */ (view.querySelector('.headword + .pronounce, .entry-head .pronounce'));
+			if (say) {
+				e.preventDefault();
+				say.click();
+			}
+		} else if (e.key.toLowerCase() === 'd' && !typing && !e.altKey) {
+			const like = /** @type {HTMLButtonElement | null} */ (view.querySelector('.entry-head .entry-like'));
+			if (like) {
+				e.preventDefault();
+				like.click();
+			}
+		}
+	});
+
+	return { you };
+}

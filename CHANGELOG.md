@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.24+1248
+
+- The Mac window: a list column with the search field and its results, a toolbar with nothing but navigation, the page scrolling in its own column; compact under 600 px, down to 400 × 400; every headword has its Listen button (docs/desktop.md)
+
 ## 26.12.23+1247
 
 - The Mac app for the Mac App Store (TestFlight for Mac first): desktop build mac in Tools builds, validates and uploads it, signed by Xcode with the team's managed certificates; the GitHub-release road and the self-updater are gone

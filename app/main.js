@@ -18,6 +18,7 @@ import { startRouter } from './core/router.js';
 import { pageScroll, scrollPageTo } from './core/scroll.js';
 import { pullToRefresh } from './core/pull.js';
 import { followFold, keepPlace } from './core/fold-page.js';
+import { startDesktop } from './core/desktop.js';
 import { forgetKept, savingData, siteSwitches } from './data/api.js';
 import { checkIn, keepWordLists } from './data/offline.js';
 import { hrefFor } from './reader/query.js';
@@ -30,6 +31,8 @@ await initLang();
 const outlet = document.getElementById('view');
 if (!outlet) throw new Error('index.html is missing <main id="view">');
 const search = /** @type {import('./reader/search-box.js').SearchBox | null} */ (document.getElementById('search'));
+// On a computer the pages are set in the Mac app's window (core/desktop.js), before the first page is drawn.
+const desktop = document.documentElement.dataset.app === 'desktop' && search && outlet ? startDesktop({ search, view: outlet, notices: document.querySelector('.site-notices') }) : null;
 if (!search) throw new Error('index.html is missing <mo-search id="search">');
 
 const logo = document.querySelector('.bar-logo');
@@ -158,8 +161,10 @@ boot();
 // once signed in.
 const yous = /** @type {HTMLAnchorElement[]} */ ([...document.querySelectorAll('.app-nav .you, .site-header .you')]);
 if (yous.length !== 2 || yous.some((y) => !y.querySelector('.you-face-slot'))) throw new Error('index.html is missing the More tab or the header\'s person button, each with its .you-face-slot');
+// The Mac window's own person button (core/desktop.js) is a third.
+if (desktop) yous.push(desktop.you);
 const blankFaces = yous.map((y) => /** @type {HTMLElement} */ (y.querySelector('.you-face-slot')).innerHTML);
-initMenu(/** @type {HTMLAnchorElement} */ (document.querySelector('.site-header .you')));
+initMenu(desktop ? desktop.you : /** @type {HTMLAnchorElement} */ (document.querySelector('.site-header .you')));
 followTheme();
 followOnline();
 document.addEventListener('mo:member', (e) => {

@@ -1504,4 +1504,12 @@ export const MY = {
 	'times used': 'အသုံးပြုသော အကြိမ်များ',
 	'{n} days of seven': 'ခုနစ်ရက်တွင် {n} ရက်',
 	'{n} reading': '{n} ယောက် ဖတ်နေသည်',
+
+	// The Mac window
+	'Forward': 'ရှေ့သို့',
+	'Hide the list': 'စာရင်းကို ဖျောက်ရန်',
+	'Show the list': 'စာရင်းကို ပြရန်',
+	'The list’s width': 'စာရင်း၏ အကျယ်',
+	'Sections': 'အပိုင်းများ',
+	'Settings…': 'ဆက်တင်များ…',
 };

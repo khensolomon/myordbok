@@ -16,6 +16,11 @@
  *
  * An empty field with the cursor in it lists this device's recent searches
  * (data/recent.js) in place of suggestions: on focus, and when emptied.
+ *
+ * In the Mac app's list column (core/desktop.js) the box is a column, not
+ * a popover (`column`): the list stays as it is when focus leaves or a
+ * row is chosen, an empty field lists the recent searches without the
+ * cursor, and the list is never sized to the viewport.
  * A field holding text shows an ✕; it, or Escape in the field, empties the
  * field and keeps the cursor there. Escape in an empty field closes the list.
  */
@@ -93,6 +98,8 @@ export class SearchBox extends HTMLElement {
 			onKeydown: (/** @type {KeyboardEvent} */ e) => this.keys(e),
 		});
 		this.list = h('ul', { id: `${id}-list`, role: 'listbox', class: 'search-list', hidden: true });
+		/** A column, not a popover (core/desktop.js). */
+		this.column = false;
 		this.status = h('p', { class: 'visually-hidden', 'aria-live': 'polite' });
 
 		const form = h(
@@ -133,11 +140,12 @@ export class SearchBox extends HTMLElement {
 		this.append(this.box, this.status);
 		// Closing when focus or a click leaves the box keeps the list from covering the page.
 		this.addEventListener('focusout', (e) => {
-			if (!this.contains(/** @type {Node | null} */ (e.relatedTarget))) this.show([]);
+			if (!this.column && !this.contains(/** @type {Node | null} */ (e.relatedTarget))) this.show([]);
 		});
 		// A chosen suggestion navigates; the list closes behind it, and the
-		// search screen with it.
+		// search screen with it. A column keeps its rows.
 		this.list.addEventListener('click', () => {
+			if (this.column) return;
 			this.show([]);
 			if (NARROW.matches) this.leave();
 		});
@@ -275,7 +283,7 @@ export class SearchBox extends HTMLElement {
 		const input = /** @type {HTMLInputElement} */ (this.input);
 		const q = input.value.trim();
 		const mine = ++this.seq;
-		if (!q) return this.show(document.activeElement === input ? recentSearches() : [], [], true);
+		if (!q) return this.show(document.activeElement === input || this.column ? recentSearches() : [], [], true);
 		const intent = classify(q);
 		const line = preview(intent);
 		if (line) return this.show([], [row(line.label, line.value, definitionHref(q), q)]);
@@ -308,12 +316,14 @@ export class SearchBox extends HTMLElement {
 			li.id = `${list.id}-${i}`;
 			if (li.getAttribute('role') !== 'presentation') li.setAttribute('role', 'option');
 		});
+		// A column keeps what it shows when there is nothing new to show.
+		if (this.column && !items.length && list.childElementCount) return;
 		list.replaceChildren(...items);
 		const open = items.length > 0;
 		list.hidden = !open;
 		this.toggleAttribute('data-open', open);
 		this.input?.setAttribute('aria-expanded', String(open));
-		if (open) this.fit();
+		if (open && !this.column) this.fit();
 		if (this.status) this.status.textContent = lead.length && !words.length ? (lead[0].textContent ?? '') : open ? `${recent ? `${t('Recent')}: ` : ''}${tn('{n} suggestion', '{n} suggestions', items.length)}` : '';
 	}
 

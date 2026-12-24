@@ -330,7 +330,7 @@ project:
 ```bash
 npm i --no-save playwright-core@1 && npx playwright-core install --with-deps chromium
 make db-reset        # the local databases, with the sample dictionary
-make test-e2e        # tests/e2e/*.test.js: the fold suite (docs/fold.md), more to come
+make test-e2e        # tests/e2e/*.test.js: the fold suite (docs/fold.md) and the Mac window's (docs/desktop.md)
 make crawl           # tests/e2e/crawl.js at six sizes, languages and themes
 ```
 

@@ -541,6 +541,12 @@ tests/                node:test; tests/helpers/d1.js runs D1 code on node:sqlite
   on `body[data-fold]` with `--fold-at` and `--fold-gap`; open like a book,
   the page is read on the first half and the definition's aside takes the
   second (`app/core/fold.js`, `fold-page.js`). See [fold.md](fold.md).
+- **The Mac window.** On a computer the website's pages are set in a frame
+  of the app's own: a list column with the search field and its results, a
+  toolbar with nothing but navigation, and the page scrolling in its own
+  column; under 600 px the window is compact, down to 400 × 400
+  (`app/core/desktop.js`, `app/styles/desktop.css`). See
+  [desktop.md](desktop.md).
 - **Deployment.** Beta and live are Wrangler environments bound to the
   same three databases. Every push to `dev` is tested and deployed to beta by
   GitHub Actions (`.github/workflows/deploy.yml`); each release to `master`
