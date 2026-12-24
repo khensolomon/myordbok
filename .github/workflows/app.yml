@@ -309,7 +309,10 @@ jobs:
   mac-store:
     name: macOS (App Store)
     if: inputs.build == 'mac-store'
-    runs-on: macos-latest
+    # An Intel runner: the app is universal either way (both targets are
+    # installed below), and GitHub's arm64 Mac runners are often not to be
+    # had for an hour ("not acquired by Runner of type hosted").
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - name: Xcode
