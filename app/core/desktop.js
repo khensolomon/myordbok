@@ -285,6 +285,8 @@ export function startDesktop({ search, view, notices }) {
 			/** @type {HTMLButtonElement | null} */ (view.querySelector('.entry-head .entry-like'))?.click();
 		} else if (id === 'print') {
 			window.print();
+		} else if (id === 'about' || id === 'privacy') {
+			window.dispatchEvent(new CustomEvent('mo:go', { detail: `/${id}` }));
 		} else {
 			return false;
 		}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.25+1256
+
+- The Mac app's About panel says the copyright and a line of credits; Help holds About the Dictionary and Privacy
+
 ## 26.12.25+1255
 
 - The Mac window's column at rest: with an entry open, the words around it from the word list on this Mac (a paper dictionary's page), the open word marked; on Home the recent searches, Home's own Recent dropped; the foot says what is on this Mac

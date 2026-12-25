@@ -84,7 +84,11 @@ The app has a menu bar of its own (`menu_bar` in `src-tauri/src/lib.rs`):
 MyOrdbok (About, Settings… ⌘,, Services, Hide, Quit), File (Print… ⌘P,
 Close), Edit (the web view's editing, then Find a Word ⌘F), View (the
 list ⌘⌥S, full screen), Go (Back, Forward, the four sections ⌘1–4), Word
-(Listen ⌘L, Like ⌘D), Window and Help (the website). Each item is sent to the page as the event
+(Listen ⌘L, Like ⌘D), Window and Help (About the Dictionary and Privacy,
+the website's pages in the window; the website itself). "About MyOrdbok"
+is the Mac's standard panel — icon, name, version from the bundle, the
+copyright and a line of credits — as the guidelines want it; the About
+page is under Help. Each item is sent to the page as the event
 `mo:menu` with the item's id, and `act(id)` in desktop.js does what the id
 names — the same function the keys call, so the menu and the keyboard
 cannot drift apart. The menu's accelerators are those keys, so in the app

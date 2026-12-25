@@ -58,7 +58,17 @@ fn menu_bar(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wr
         "MyOrdbok",
         true,
         &[
-            &PredefinedMenuItem::about(app, Some("About MyOrdbok"), Some(AboutMetadata::default()))?,
+            // The standard panel: icon, name and version come from the bundle; the
+            // rest is said here. The About page itself is under Help.
+            &PredefinedMenuItem::about(
+                app,
+                Some("About MyOrdbok"),
+                Some(AboutMetadata {
+                    copyright: Some("© 2010–2026 MyOrdbok".into()),
+                    credits: Some("An English–Myanmar dictionary, free for everyone.\nmyordbok.com".into()),
+                    ..AboutMetadata::default()
+                }),
+            )?,
             &PredefinedMenuItem::separator(app)?,
             &item("settings", "Settings…", Some("CmdOrCtrl+,"))?,
             &PredefinedMenuItem::separator(app)?,
@@ -132,7 +142,12 @@ fn menu_bar(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wr
             &PredefinedMenuItem::close_window(app, None)?,
         ],
     )?;
-    let help = Submenu::with_items(app, "Help", true, &[&item("website", "MyOrdbok on the Web", None)?])?;
+    let help = Submenu::with_items(
+        app,
+        "Help",
+        true,
+        &[&item("about", "About the Dictionary", None)?, &item("privacy", "Privacy", None)?, &PredefinedMenuItem::separator(app)?, &item("website", "MyOrdbok on the Web", None)?],
+    )?;
     Menu::with_items(app, &[&app_menu, &file, &edit, &view, &go, &word, &window, &help])
 }
 
