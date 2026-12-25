@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.25+1251
+
+- The Mac app: the window drags by its toolbar (the capability allows start-dragging); a word double-clicked is looked up; Print (⌘P) gives the entry alone; what Google Analytics left is no longer cleared at each start
+
 ## 26.12.25+1250
 
 - The Mac app: its own menu bar (MyOrdbok, Edit, View, Go, Word, Window, Help) sharing the window's actions and keys; the window's size and place remembered; the Mac icon as Apple's rounded square with its shadow; the sections at the toolbar's right beside Settings; the search hint centred (each script on its own line); Liked beside Listen; ⌘F finds a word, Esc leaves the field; More is Settings on a computer; the lights placed as Finder's

@@ -206,3 +206,13 @@ html[data-app="desktop"] .entry-aside { position: static; display: grid; grid-te
 @media (prefers-contrast: more) {
 	html[data-app="desktop"] { --mac-hair: rgba(0, 0, 0, 0.35); --mac-field: rgba(0, 0, 0, 0.1); }
 }
+
+/* Printed: the entry alone, as one column on the paper. */
+@media print {
+	html[data-app="desktop"] body { display: block; height: auto; overflow: visible; background: #fff; }
+	html[data-app="desktop"] .mac-list, html[data-app="desktop"] .mac-toolbar, html[data-app="desktop"] .site-notices, html[data-app="desktop"] .pronounce, html[data-app="desktop"] .entry-like { display: none !important; }
+	html[data-app="desktop"] .mac-main { display: block; height: auto; overflow: visible; }
+	html[data-app="desktop"] main#view { padding: 0; }
+	html[data-app="desktop"] .entry-block > .entry-head { position: static; }
+	html[data-app="desktop"] .definition { display: block; }
+}

@@ -47,8 +47,8 @@ fn back_swipe(webview: tauri::Webview, on: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// The menu bar: the app's, Edit (the web view's own editing), Go, View,
-/// Word, Window and Help. Ids are what app/core/desktop.js acts on.
+/// The menu bar: the app's, File, Edit (the web view's own editing), View,
+/// Go, Word, Window and Help. Ids are what app/core/desktop.js acts on.
 #[cfg(desktop)]
 fn menu_bar(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
@@ -71,6 +71,7 @@ fn menu_bar(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wr
             &PredefinedMenuItem::quit(app, None)?,
         ],
     )?;
+    let file = Submenu::with_items(app, "File", true, &[&item("print", "Print…", Some("CmdOrCtrl+P"))?, &PredefinedMenuItem::separator(app)?, &PredefinedMenuItem::close_window(app, None)?])?;
     let edit = Submenu::with_items(
         app,
         "Edit",
@@ -132,7 +133,7 @@ fn menu_bar(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wr
         ],
     )?;
     let help = Submenu::with_items(app, "Help", true, &[&item("website", "MyOrdbok on the Web", None)?])?;
-    Menu::with_items(app, &[&app_menu, &edit, &view, &go, &word, &window, &help])
+    Menu::with_items(app, &[&app_menu, &file, &edit, &view, &go, &word, &window, &help])
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

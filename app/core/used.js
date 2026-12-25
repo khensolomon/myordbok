@@ -46,22 +46,3 @@ export function setCounting(on) {
 	window.dispatchEvent(new CustomEvent(CHOICE_EVENT, { detail: on }));
 }
 
-/**
- * What Google Analytics left on devices before it was removed: its cookies
- * (_ga, _ga_<id>) and the choice made for it. Run at each start; can go
- * once a release or two has run it.
- */
-export function forgetAnalytics() {
-	try {
-		localStorage.removeItem('mo:analytics');
-	} catch {
-		// storage blocked: nothing was kept
-	}
-	if (typeof document === 'undefined') return;
-	const domain = location.hostname.split('.').slice(-2).join('.');
-	for (const name of document.cookie.split(';').map((c) => c.split('=')[0].trim())) {
-		if (name === '_ga' || name.startsWith('_ga_')) {
-			for (const d of ['', `; domain=.${domain}`, `; domain=${location.hostname}`]) document.cookie = `${name}=; max-age=0; path=/${d}`;
-		}
-	}
-}

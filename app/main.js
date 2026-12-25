@@ -6,7 +6,6 @@
  */
 import { boot } from '#platform/boot.js';
 import { startCounting } from './core/counting.js';
-import { forgetAnalytics } from './core/used.js';
 import { initLang, t } from './i18n/index.js';
 import { member } from './core/member.js';
 import { followTheme } from './core/prefs.js';
@@ -151,8 +150,6 @@ markScrolled();
 followFold();
 keepPlace();
 
-// What Google Analytics left on devices goes; the app counts its own use instead (core/counting.js).
-forgetAnalytics();
 startCounting();
 boot();
 

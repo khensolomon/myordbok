@@ -28,6 +28,7 @@
  */
 import { h, icon } from './dom.js';
 import { ICONS } from './icons.js';
+import { definitionHref } from './routes.js';
 import { t } from '../i18n/index.js';
 
 const LIST_KEY = 'mo:mac-list';
@@ -260,6 +261,8 @@ export function startDesktop({ search, view, notices }) {
 			/** @type {HTMLButtonElement | null} */ (view.querySelector('.headword + .pronounce, .entry-head .pronounce'))?.click();
 		} else if (id === 'like') {
 			/** @type {HTMLButtonElement | null} */ (view.querySelector('.entry-head .entry-like'))?.click();
+		} else if (id === 'print') {
+			window.print();
 		} else {
 			return false;
 		}
@@ -289,7 +292,18 @@ export function startDesktop({ search, view, notices }) {
 		else if (e.key.toLowerCase() === 'f' && !e.altKey && !e.shiftKey) id = 'search';
 		else if (e.key.toLowerCase() === 'l' && !typing && !e.altKey) id = 'listen';
 		else if (e.key.toLowerCase() === 'd' && !typing && !e.altKey) id = 'like';
+		else if (e.key.toLowerCase() === 'p' && !e.altKey && !e.shiftKey) id = 'print';
 		if (id && act(id)) e.preventDefault();
+	});
+
+	// --- a word in the page, double-clicked, is looked up (as in Dictionary.app) ---
+	view.addEventListener('dblclick', (e) => {
+		const target = /** @type {HTMLElement | null} */ (e.target);
+		if (!target || target.closest('a, button, input, textarea, select, [contenteditable]:not([contenteditable="false"]), .headword')) return;
+		const word = (window.getSelection()?.toString() ?? '').trim();
+		// One word, as a double-click selects: letters of either script, an apostrophe or hyphen inside.
+		if (!word || word.length > 40 || !/^[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*$/u.test(word)) return;
+		window.dispatchEvent(new CustomEvent('mo:go', { detail: definitionHref(word.toLowerCase() === word ? word : word.toLowerCase()) }));
 	});
 
 	return { you };

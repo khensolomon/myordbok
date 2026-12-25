@@ -1,10 +1,13 @@
 {
 	"$schema": "../gen/schemas/mobile-schema.json",
 	"identifier": "default",
-	"description": "What the app's pages may ask of the native side: the MyOrdbok API, opening links in the system browser, light haptic taps, the store's payments for supporting MyOrdbok, the sign-in sheet (iOS), and the website's link the app was opened with.",
-	"windows": ["main"],
+	"description": "What the app's pages may ask of the native side: the MyOrdbok API, opening links in the system browser, light haptic taps, the store's payments for supporting MyOrdbok, the sign-in sheet (iOS), and the website's link the app was opened with, and dragging the window by its toolbar (the Mac).",
+	"windows": [
+		"main"
+	],
 	"permissions": [
 		"core:default",
+		"core:window:allow-start-dragging",
 		"opener:default",
 		"haptics:allow-selection-feedback",
 		"haptics:allow-impact-feedback",
@@ -20,7 +23,14 @@
 		"deep-link:default",
 		{
 			"identifier": "http:default",
-			"allow": [{ "url": "https://myordbok.com/api/*" }, { "url": "https://beta.myordbok.com/api/*" }]
+			"allow": [
+				{
+					"url": "https://myordbok.com/api/*"
+				},
+				{
+					"url": "https://beta.myordbok.com/api/*"
+				}
+			]
 		}
 	]
 }

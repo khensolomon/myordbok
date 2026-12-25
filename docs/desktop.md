@@ -65,15 +65,24 @@ typed (`input:not(:placeholder-shown) ~ .search-hint`).
 ## The menu bar and the window
 
 The app has a menu bar of its own (`menu_bar` in `src-tauri/src/lib.rs`):
-MyOrdbok (About, Settings… ⌘,, Services, Hide, Quit), Edit (the web
-view's editing, then Find a Word ⌘F), View (the list ⌘⌥S, full screen),
-Go (Back, Forward, the four sections ⌘1–4), Word (Listen ⌘L, Like ⌘D),
-Window and Help (the website). Each item is sent to the page as the event
+MyOrdbok (About, Settings… ⌘,, Services, Hide, Quit), File (Print… ⌘P,
+Close), Edit (the web view's editing, then Find a Word ⌘F), View (the
+list ⌘⌥S, full screen), Go (Back, Forward, the four sections ⌘1–4), Word
+(Listen ⌘L, Like ⌘D), Window and Help (the website). Each item is sent to the page as the event
 `mo:menu` with the item's id, and `act(id)` in desktop.js does what the id
 names — the same function the keys call, so the menu and the keyboard
 cannot drift apart. The menu's accelerators are those keys, so in the app
 the menu hears them first. The window's size and place are remembered
 between runs (`tauri-plugin-window-state`, Rust only).
+
+Dragging the window by its toolbar or the list's top strip
+(`data-tauri-drag-region`) is a command of the window, which the
+capability must allow: `core:window:allow-start-dragging`
+(`src-tauri/capabilities/default.json`; `core:window:default` leaves it
+out). A word in a page, double-clicked, is looked up, as in Dictionary.app
+(not in a link, a button, a field or the headword; one word of either
+script). Printed (⌘P), the page is the entry alone in one column, without
+the list, the toolbar, Listen or Liked (`@media print`, desktop.css).
 
 The window's own settings (`src-tauri/tauri.macos.conf.json`, merged into
 `tauri.conf.json` on macOS only): the title bar overlaid and its title
@@ -99,8 +108,7 @@ Settings (⌘,) as its own small window; the list column's translucency
 (vibrancy needs a transparent window, which on macOS means
 `macOSPrivateApi`, and the App Store refuses private API — so not until
 Tauri offers it without); look-up from any app (a global shortcut and a
-Services entry); double-click a word in an entry to look it up; Print;
-workspace routes with a rail in place of the list column.
+Services entry); workspace routes with a rail in place of the list column.
 
 ## Checking
 
