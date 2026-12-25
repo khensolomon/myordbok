@@ -90,13 +90,6 @@ const SHOTS = {
 	'iphone-duo': { type: 'APP_IPHONE_DUO', sizes: ['1398x2034', '2007x2853'], from: [['iphone-duo-outer', 5], ['iphone-duo-inner', 5]], platform: 'ios' },
 	mac: { type: 'APP_DESKTOP', sizes: ['1280x800', '1440x900', '2560x1600', '2880x1800'], platform: 'mac' },
 };
-/** The platform the command works on: its App Store Connect name and its word. */
-const PLATFORM = (() => {
-	const p = option('--platform') ?? 'ios';
-	if (!['ios', 'mac'].includes(p)) fail(`--platform "${p}": ios or mac`);
-	return { word: p, api: p === 'mac' ? 'MAC_OS' : 'IOS' };
-})();
-
 const args = process.argv.slice(2);
 const [command] = args;
 const apply = args.includes('--apply');
@@ -111,6 +104,14 @@ function fail(message) {
 	console.error(`app-store: ${message}`);
 	process.exit(1);
 }
+
+/** The platform the command works on: its App Store Connect name and its word. */
+const PLATFORM = (() => {
+	const p = option('--platform') ?? 'ios';
+	if (!['ios', 'mac'].includes(p)) fail(`--platform "${p}": ios or mac`);
+	return { word: p, api: p === 'mac' ? 'MAC_OS' : 'IOS' };
+})();
+
 
 if (!['status', 'listing', 'build', 'submit', 'release'].includes(command)) fail('usage: node scripts/app-store.js status | listing [--only texts|screenshots] | build [--build N] | submit [--release manual|after-approval] | release [--apply]');
 

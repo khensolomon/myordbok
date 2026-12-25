@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.25+1252
+
+- Tools: every apple command but the builds stopped at start since --platform came (a ReferenceError before the options were read)
+
 ## 26.12.25+1251
 
 - The Mac app: the window drags by its toolbar (the capability allows start-dragging); a word double-clicked is looked up; Print (⌘P) gives the entry alone; what Google Analytics left is no longer cleared at each start
