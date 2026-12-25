@@ -52,6 +52,22 @@ title bar, the search bar) and wraps the page in three parts:
   headword sticks under the toolbar; the definition's aside sits beside the
   entry only when the column is at least 880 px wide, under it otherwise.
 
+## The column at rest
+
+While the field is empty, or holds the word of the page open, the column
+shows what `search.idle()` gives (set by desktop.js, read by
+search-box.js): with an entry open, **the words around it** — the
+alphabetical neighbours from the word list kept on the device
+(`around()` in `app/data/offline.js`: a few before, the word's own place,
+the words after), under the heading "Around “love”", the open word marked
+`aria-current`. It is a paper dictionary's page: the next word is one
+click or one arrow key away, and it needs no request. On other pages the
+column shows the recent searches, and Home drops its own Recent on the Mac
+(`.home-recent`): the column owns the reader's words, Home keeps the
+dictionary's. The foot, pinned at the bottom and gone when the column is
+under 440 px tall (a container query), says what is on this Mac: the two
+word lists' sizes, or that they are not here yet.
+
 ## The search field's hint
 
 WebKit's search field keeps its own text position unless `appearance:

@@ -1512,4 +1512,7 @@ export const MY = {
 	'The list’s width': 'စာရင်း၏ အကျယ်',
 	'Sections': 'အပိုင်းများ',
 	'Settings…': 'ဆက်တင်များ…',
+	'Around “{word}”': '“{word}” အနီးအနား',
+	'{en} English · {my} Myanmar · on this Mac': 'အင်္ဂလိပ် {en} · မြန်မာ {my} · ဤ Mac တွင်',
+	'The word lists are not on this Mac yet': 'စကားလုံးစာရင်းများ ဤ Mac တွင် မရှိသေးပါ',
 };

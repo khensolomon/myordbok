@@ -100,6 +100,13 @@ export class SearchBox extends HTMLElement {
 		this.list = h('ul', { id: `${id}-list`, role: 'listbox', class: 'search-list', hidden: true });
 		/** A column, not a popover (core/desktop.js). */
 		this.column = false;
+		/**
+		 * What a column shows while the field is empty, in place of the recent
+		 * searches: rows under a heading (core/desktop.js: the words around the
+		 * entry open), or null for the recent searches.
+		 * @type {(() => Promise<{ heading: string, words: string[], current?: string } | null>) | null}
+		 */
+		this.idle = null;
 		this.status = h('p', { class: 'visually-hidden', 'aria-live': 'polite' });
 
 		const form = h(
@@ -287,6 +294,13 @@ export class SearchBox extends HTMLElement {
 		const input = /** @type {HTMLInputElement} */ (this.input);
 		const q = input.value.trim();
 		const mine = ++this.seq;
+		// A column at rest — the field empty, or holding the word of the page open
+		// — shows what idle() gives (core/desktop.js: the words around the entry).
+		if (this.column && this.idle && (!q || q === (new URLSearchParams(location.search).get('q') ?? '').trim())) {
+			const idle = await this.idle();
+			if (mine !== this.seq) return;
+			if (idle) return this.show(idle.words, [h('li', { class: 'search-heading', role: 'presentation' }, idle.heading)], false, [], 'around');
+		}
 		if (!q) return this.show(document.activeElement === input || this.column ? recentSearches() : [], [], true);
 		const intent = classify(q);
 		const line = preview(intent);
@@ -311,11 +325,14 @@ export class SearchBox extends HTMLElement {
 	 * @param {HTMLElement[]} [lead]  Rows before the words: an answer, or choices.
 	 * @param {boolean} [recent]  The words are this device's recent searches.
 	 * @param {HTMLElement[]} [extra]  Rows after the words: the guide's, for an editor.
+	 * @param {'around'} [kind]  The words are the entry's neighbours in the dictionary (a column, idle).
 	 */
-	show(words, lead = [], recent = false, extra = []) {
+	show(words, lead = [], recent = false, extra = [], kind = undefined) {
 		const list = /** @type {HTMLUListElement} */ (this.list);
-		// Each word with what it is: a clock for one searched before, a magnifier for one suggested.
-		const items = [...lead, ...words.map((w) => h('li', { class: recent ? 'search-recent' : 'search-word' }, h('a', { href: definitionHref(w), tabindex: '-1' }, icon(recent ? ICONS.clock : ICONS.search, 15), w))), ...extra];
+		// Each word with what it is: a clock for one searched before, a magnifier for one suggested, the book for a neighbour.
+		const cls = kind === 'around' ? 'search-around' : recent ? 'search-recent' : 'search-word';
+		const sign = kind === 'around' ? ICONS.dictionary : recent ? ICONS.clock : ICONS.search;
+		const items = [...lead, ...words.map((w) => h('li', { class: cls }, h('a', { href: definitionHref(w), tabindex: '-1' }, icon(sign, 15), w))), ...extra];
 		items.forEach((li, i) => {
 			li.id = `${list.id}-${i}`;
 			if (li.getAttribute('role') !== 'presentation') li.setAttribute('role', 'option');

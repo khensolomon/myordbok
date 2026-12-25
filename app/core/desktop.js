@@ -29,7 +29,8 @@
 import { h, icon } from './dom.js';
 import { ICONS } from './icons.js';
 import { definitionHref } from './routes.js';
-import { t } from '../i18n/index.js';
+import { around, wordListOf } from '../data/offline.js';
+import { num, t, tx } from '../i18n/index.js';
 
 const LIST_KEY = 'mo:mac-list';
 const WIDTH_KEY = 'mo:mac-list-width';
@@ -77,7 +78,26 @@ export function startDesktop({ search, view, notices }) {
 	const lights = h('div', { class: 'mac-lights', 'data-tauri-drag-region': '' });
 	const searchSlot = h('div', { class: 'mac-list-search' });
 	const handle = h('div', { class: 'mac-list-handle', role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('The list’s width'), tabindex: '0' });
-	const list = h('aside', { class: 'mac-list', 'aria-label': t('Search') }, lights, searchSlot, handle);
+	// The foot: the dictionary on this Mac (the word lists kept offline), or that it is not yet.
+	const foot = h('div', { class: 'mac-list-foot' });
+	const list = h('aside', { class: 'mac-list', 'aria-label': t('Search') }, lights, searchSlot, foot, handle);
+	Promise.all([wordListOf('en'), wordListOf('my')]).then(([en, my]) => {
+		foot.replaceChildren(
+			h('span', { class: 'mac-foot-dot', 'data-on': en && my ? '' : null }),
+			...(en && my ? tx('{en} English · {my} Myanmar · on this Mac', { en: num(en.length), my: num(my.length) }) : [t('The word lists are not on this Mac yet')]),
+		);
+	});
+
+	// While the field is empty, the column shows the words around the entry
+	// open — a paper dictionary's page — from the word list on this Mac;
+	// on other pages, the recent searches (search-box.js).
+	/** @type {any} */ (search).idle = async () => {
+		if (body.dataset.route !== 'definition') return null;
+		const word = new URLSearchParams(location.search).get('q')?.trim();
+		if (!word) return null;
+		const near = await around(word);
+		return near ? { heading: t('Around “{word}”', { word }), words: near.words } : null;
+	};
 
 	// The toolbar: the list's toggle, back and forward, the sections, the person.
 	const toggle = tool(t('Hide the list'), '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', { 'aria-pressed': 'true', class: 'mac-btn mac-toggle' });
@@ -227,6 +247,8 @@ export function startDesktop({ search, view, notices }) {
 	};
 	window.addEventListener('mo:navigated', () => {
 		mark();
+		// A new page: the column follows it (the words around the entry, or the recent searches).
+		/** @type {any} */ (search).suggest?.();
 		if (!menu.hidden) {
 			menu.hidden = true;
 			more.setAttribute('aria-expanded', 'false');

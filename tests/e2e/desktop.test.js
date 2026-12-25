@@ -73,6 +73,50 @@ test('desktop: the list column holds the search and its results, the toolbar the
 	}
 });
 
+test('desktop: with an entry open the column shows the words around it from the word list on the device; on Home, the recent searches', { skip: ready.ok ? false : ready.why }, async () => {
+	if (!ready.ok || !site) return;
+	const app = await open(ready.chromium, { width: 1100, height: 760, app: 'desktop', url: site.url });
+	try {
+		await app.page.goto(`${site.url}/`, { waitUntil: 'networkidle' });
+		// The word lists, as a device that has them (data/offline.js keeps them in this store).
+		await app.page.evaluate(
+			() =>
+				new Promise((ok, no) => {
+					const req = indexedDB.open('myordbok-offline', 2);
+					req.onsuccess = () => {
+						const tx = req.result.transaction('words', 'readwrite');
+						tx.objectStore('words').put({ lang: 'en', build: 'test', words: ['lovable', 'love', 'love affair', 'lovely', 'lover', 'loving', 'low', 'water'] });
+						tx.objectStore('words').put({ lang: 'my', build: 'test', words: ['ချစ်', 'ရေ'] });
+						tx.oncomplete = () => ok(null);
+						tx.onerror = () => no(tx.error);
+					};
+					req.onerror = () => no(req.error);
+				}),
+		);
+		await app.page.goto(`${site.url}/definition?q=love`, { waitUntil: 'networkidle' });
+		await app.page.waitForSelector('.search-heading');
+		const around = await app.page.evaluate(() => ({
+			heading: document.querySelector('.search-heading')?.textContent,
+			words: [...document.querySelectorAll('.search-around a')].map((a) => a.textContent?.trim()),
+			current: document.querySelector('.search-list li[aria-current] a')?.textContent?.trim(),
+			foot: document.querySelector('.mac-list-foot')?.textContent,
+		}));
+		assert.equal(around.heading, 'Around “love”');
+		assert.deepEqual(around.words, ['lovable', 'love', 'love affair', 'lovely', 'lover', 'loving', 'low', 'water']);
+		assert.equal(around.current, 'love', 'the open word is marked');
+		assert.equal(around.foot, '8 English · 2 Myanmar · on this Mac');
+
+		await app.page.click('.mac-sections a[data-route="home"]');
+		await app.page.waitForSelector('.search-recent');
+		const home = await app.page.evaluate(() => ({ around: document.querySelectorAll('.search-around').length, homeRecent: getComputedStyle(/** @type {Element} */ (document.querySelector('.home-recent'))).display }));
+		assert.equal(home.around, 0, 'no neighbours on Home');
+		assert.equal(home.homeRecent, 'none', 'Home drops its own Recent: the column has it');
+		assert.deepEqual(app.errors, []);
+	} finally {
+		await app.close();
+	}
+});
+
 test('desktop: a compact window folds the list and moves the search into the toolbar', { skip: ready.ok ? false : ready.why }, async () => {
 	if (!ready.ok || !site) return;
 	const app = await open(ready.chromium, { width: 520, height: 560, app: 'desktop', url: site.url });

@@ -53,13 +53,15 @@ html[data-app="desktop"] .mac-list {
 	flex-direction: column;
 	background: var(--mac-side);
 	border-right: 0.5px solid var(--mac-hair);
+	container: list / size;
 }
 html[data-app="desktop"] body[data-list-folded] .mac-list, html[data-app="desktop"] body[data-compact] .mac-list { display: none; }
 html[data-app="desktop"] .mac-lights { display: flex; align-items: center; justify-content: flex-end; height: 52px; padding: 0 8px; flex: none; }
 html[data-app="desktop"] .mac-lights-toolbar { display: none; width: 60px; height: 100%; }
 html[data-app="desktop"] body:is([data-list-folded], [data-compact]) .mac-lights-toolbar { display: block; }
 html[data-app="desktop"] body[data-compact] .mac-toggle { display: none; }
-html[data-app="desktop"] .mac-list-search { padding: 0 10px 6px; }
+html[data-app="desktop"] .mac-list-search { padding: 0 10px 6px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+html[data-app="desktop"] .mac-list-search mo-search, html[data-app="desktop"] .mac-list-search .search-box { display: flex; flex-direction: column; min-height: 0; }
 html[data-app="desktop"] .mac-list-handle { position: absolute; top: 0; right: -3px; width: 6px; height: 100%; cursor: col-resize; z-index: 2; }
 html[data-app="desktop"] .mac-list-handle:focus-visible { outline: none; background: var(--mac-sel-soft); }
 html[data-app="desktop"] body[data-resizing] { cursor: col-resize; user-select: none; }
@@ -169,6 +171,17 @@ html[data-app="desktop"] .search-list li + li::before { display: none; }
 html[data-app="desktop"] .search-list a, html[data-app="desktop"] .search-list li:last-child a, html[data-app="desktop"] .search-list :is(.search-recent, .search-word, .search-guide) a { display: flex; align-items: center; gap: 8px; height: 32px; min-height: 0; padding: 0 10px; border-radius: 6px; font-size: 13px; }
 html[data-app="desktop"] .search-list a:hover, html[data-app="desktop"] .search-list [aria-selected="true"] a { background: var(--mac-hover); }
 html[data-app="desktop"] .search-list a:active { background: var(--mac-sel-soft); }
+html[data-app="desktop"] .search-list .search-heading { padding: 10px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+html[data-app="desktop"] .search-list .search-around a svg { display: none; }
+html[data-app="desktop"] .search-list .search-around a { padding-left: 14px; }
+html[data-app="desktop"] .mac-list .search-list { overflow-y: auto; min-height: 0; }
+/* The foot: the dictionary on this Mac; gone when the column is short. */
+html[data-app="desktop"] .mac-list-foot { margin-top: auto; flex: none; display: flex; align-items: center; gap: 7px; padding: 10px 16px 12px; font-size: 11px; color: var(--faint); }
+html[data-app="desktop"] .mac-foot-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+html[data-app="desktop"] .mac-foot-dot[data-on] { background: #28c840; }
+@container list (max-height: 440px) { html[data-app="desktop"] .mac-list-foot { display: none; } }
+/* The column owns the recent searches; Home keeps the dictionary's own. */
+html[data-app="desktop"] .home-recent { display: none; }
 html[data-app="desktop"] .search-list li[aria-current] a { background: var(--mac-sel); color: #fff; }
 html[data-app="desktop"] .search-list li[aria-current] svg { color: rgba(255, 255, 255, 0.8); }
 html[data-app="desktop"] .search-list li:last-child a { border-radius: 6px; }

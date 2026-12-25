@@ -316,6 +316,32 @@ export function startingWith(words, q, lang, limit) {
 	return out;
 }
 
+/**
+ * The words around one in the word list on this device — a few before it,
+ * the word's own place, and the words after — as a paper dictionary shows
+ * them; null without the list. The word need not be in the list: its
+ * place is where it would be.
+ * @param {string} word
+ * @param {{ before?: number, after?: number }} [o]
+ * @returns {Promise<{ words: string[], at: number } | null>}
+ */
+export async function around(word, o = {}) {
+	const lang = MYANMAR.test(word) ? 'my' : 'en';
+	const words = await wordList(lang).catch(() => null);
+	if (!words || !words.length) return null;
+	const fold = (/** @type {string} */ s) => (lang === 'en' ? s.toLowerCase() : s);
+	const p = fold(word.normalize('NFC').trim());
+	let lo = 0;
+	let hi = words.length;
+	while (lo < hi) {
+		const mid = (lo + hi) >> 1;
+		if (fold(words[mid]) < p) lo = mid + 1;
+		else hi = mid;
+	}
+	const start = Math.max(0, lo - (o.before ?? 3));
+	return { words: words.slice(start, Math.min(words.length, lo + (o.after ?? 40))), at: lo - start };
+}
+
 /** Empty related lists, for an answer without the related pack. */
 const NO_RELATED = { synonyms: [], similar: [], broader: [], opposite: [], related: [], family: [] };
 
