@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.25+1254
+
+- The Mac window in dark mode follows the system's scheme too (the list column stayed light); the Mac store screenshots taken
+
 ## 26.12.25+1253
 
 - Store screenshots: the Mac set (make store-shots ONLY=mac): the window's frame at 1440 × 900, the traffic lights stood in for

@@ -77,7 +77,7 @@ const SHOTS = [
 		path: '/',
 		act: async (page) => {
 			await page.locator('input[type="search"]').first().click();
-			await page.keyboard.type('beau', { delay: 60 });
+			await page.keyboard.type('lov', { delay: 60 });
 			await page.waitForTimeout(1500);
 		},
 	},
@@ -93,7 +93,7 @@ const SHOTS = [
 		},
 	},
 	{ name: 'grammar', path: '/grammar' },
-	{ name: 'dark', path: '/definition?q=light', dark: true },
+	{ name: 'dark', path: '/definition?q=water', dark: true },
 	{
 		name: 'support',
 		path: '/more',

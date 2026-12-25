@@ -29,7 +29,6 @@ html[data-app="desktop"][data-theme="dark"] {
 		--mac-hover: rgba(255, 255, 255, 0.08);
 	}
 }
-
 /* ------------------------------------------------------------ the frame */
 html[data-app="desktop"] { height: 100%; --nav-room: 0px; --tabs-room: 0px; }
 html[data-app="desktop"] body {
