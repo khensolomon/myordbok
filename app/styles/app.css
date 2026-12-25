@@ -737,6 +737,7 @@ mo-search[data-open] .search-box {
 	font: inherit; font-size: 16px; color: var(--ink);
 }
 .search input::placeholder { color: var(--faint); }
+.search-hint { display: none; }
 .search input::-webkit-search-cancel-button { display: none; }
 /* The button stays a circle in every state. */
 .search-go {

@@ -109,6 +109,10 @@ export class SearchBox extends HTMLElement {
 			// What the field read (lead()): the direction of the lookup, or the kind of question.
 			(this.lead = h('span', { class: 'search-lead', 'aria-hidden': 'true' }, h('span', { class: 'search-lead-sign' }, '⇄'))),
 			this.input,
+			// The hint as text beside the field's own placeholder (hidden where
+			// this shows, desktop.css): each script in a span of its own, so the
+			// Myanmar font's tall line does not push the Latin words off centre.
+			h('span', { class: 'search-hint', 'aria-hidden': 'true' }, ...t('Type a word in English or မြန်မာ').split(/([\u1000-\u109F]+)/).filter(Boolean).map((part) => h('span', /^[\u1000-\u109F]+$/.test(part) ? { lang: 'my' } : null, part))),
 			h(
 				'button',
 				{

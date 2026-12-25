@@ -9,6 +9,13 @@
  *                                     the iOS icon (iOS rounds the corners)
  *                                     and Android 7's pictures
  *     store/play/en-US/icon/icon.png  512 px, Play's icon (Play rounds it)
+ *     src-tauri/app-icon.icns         the Mac's icon (tauri.macos.conf.json
+ *                                     names it). macOS before 26 rounds
+ *                                     nothing: the picture itself is the
+ *                                     rounded square of Apple's grid (824 of
+ *                                     1024, a squircle) with its shadow, at
+ *                                     every size of the .icns, written here
+ *                                     (the format is a list of PNGs).
  *     Needs Playwright, named by PLAYWRIGHT (as scripts/splash.js).
  *
  *   node scripts/app-icon.js install android [--apply]
@@ -76,6 +83,61 @@ const layer = (/** @type {boolean} */ withBlue) =>
 /** The visible part of the layer (the middle 72 units), full-bleed: what a store or Android 7 shows. */
 const square = (/** @type {number} */ px) => layer(true).replace('viewBox="0 0 108 108"', `viewBox="18 18 72 72" width="${px}" height="${px}"`);
 
+/**
+ * Apple's squircle as a path: a superellipse (|x|⁵ + |y|⁵ = 1) over the box
+ * given, close to the continuous corners of the Mac's and iPhone's icons.
+ * @param {number} x @param {number} y @param {number} size
+ */
+function squircle(x, y, size) {
+	const r = size / 2;
+	const n = 5;
+	/** @type {string[]} */
+	const points = [];
+	for (let i = 0; i < 360; i += 1) {
+		const a = (i * Math.PI) / 180;
+		const c = Math.cos(a);
+		const s = Math.sin(a);
+		const px = x + r + Math.sign(c) * Math.abs(c) ** (2 / n) * r;
+		const py = y + r + Math.sign(s) * Math.abs(s) ** (2 / n) * r;
+		points.push(`${px.toFixed(2)} ${py.toFixed(2)}`);
+	}
+	return `M${points.join('L')}Z`;
+}
+
+/**
+ * The Mac's icon at one size: the 1024 canvas of Apple's grid with the
+ * picture in its 824 squircle and the grid's shadow under it.
+ * @param {number} px
+ */
+const macIcon = (px) =>
+	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="${px}" height="${px}"><defs><clipPath id="s"><path d="${squircle(100, 100, 824)}"/></clipPath><filter id="f" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.3"/></filter></defs><g filter="url(#f)"><g clip-path="url(#s)">${layer(true).replace('viewBox="0 0 108 108"', 'viewBox="18 18 72 72" x="100" y="100" width="824" height="824"')}</g></g></svg>`;
+
+/**
+ * An .icns from PNGs: a header, a table of contents, then one entry per
+ * picture, each a PNG under Apple's four-letter type for its size.
+ * @param {Map<number, Buffer>} pngs  by size in px
+ */
+function icns(pngs) {
+	/** @type {Record<number, string[]>} */
+	const types = { 32: ['ic11'], 64: ['ic12'], 128: ['ic07'], 256: ['ic08', 'ic13'], 512: ['ic09', 'ic14'], 1024: ['ic10'] };
+	/** @type {{ type: string, data: Buffer }[]} */
+	const entries = [];
+	for (const [size, names] of Object.entries(types)) {
+		const data = pngs.get(Number(size));
+		if (!data) fail(`no picture at ${size} px for the .icns`);
+		for (const type of names) entries.push({ type, data });
+	}
+	const header = (/** @type {string} */ type, /** @type {number} */ length) => {
+		const b = Buffer.alloc(8);
+		b.write(type, 0, 'ascii');
+		b.writeUInt32BE(length, 4);
+		return b;
+	};
+	const toc = Buffer.concat([header('TOC ', 8 + entries.length * 8), ...entries.map((e) => header(e.type, 8 + e.data.length))]);
+	const body = Buffer.concat(entries.map((e) => Buffer.concat([header(e.type, 8 + e.data.length), e.data])));
+	return Buffer.concat([header('icns', 8 + toc.length + body.length), toc, body]);
+}
+
 const foreground = `<?xml version="1.0" encoding="utf-8"?>
 <!-- Written by scripts/app-icon.js: the white "M" of the adaptive icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -132,6 +194,14 @@ if (command === 'install') {
 	write(SVG, `${square(1024)}\n`);
 	write(join(ROOT, 'src-tauri/app-icon.png'), await png(1024));
 	write(join(ROOT, 'store/play/en-US/icon/icon.png'), await png(512));
+	/** @type {Map<number, Buffer>} */
+	const mac = new Map();
+	for (const px of [32, 64, 128, 256, 512, 1024]) {
+		await page.setViewportSize({ width: px, height: px });
+		await page.setContent(`<!doctype html><style>html,body{margin:0;background:none}svg{display:block}</style>${macIcon(px)}`);
+		mac.set(px, await page.screenshot({ clip: { x: 0, y: 0, width: px, height: px }, omitBackground: true }));
+	}
+	write(join(ROOT, 'src-tauri/app-icon.icns'), icns(mac));
 	await browser.close();
 } else if (command === 'preview') {
 	// The layer for a look at it in the masks (not written anywhere kept).

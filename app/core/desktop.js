@@ -93,7 +93,8 @@ export function startDesktop({ search, view, notices }) {
 	const more = tool(t('More'), '<path d="m6.5 6 6 6-6 6M12.5 6l6 6-6 6"/>', { class: 'mac-btn mac-more', 'aria-haspopup': 'menu', 'aria-expanded': 'false', hidden: true });
 	const menu = h('div', { class: 'mac-menu', role: 'menu', hidden: true });
 	const toolbarSearch = h('div', { class: 'mac-toolbar-search' });
-	const you = /** @type {HTMLAnchorElement} */ (h('a', { class: 'you mac-you', href: '/more', 'aria-label': t('More'), title: t('More') }, h('span', { class: 'you-face-slot' }, icon(ICONS.account, 18))));
+	const space = h('div', { class: 'mac-space', 'data-tauri-drag-region': '' });
+	const you = /** @type {HTMLAnchorElement} */ (h('a', { class: 'you mac-you', href: '/more', 'aria-label': t('Settings'), title: `${t('Settings')}  ⌘,` }, h('span', { class: 'you-face-slot' }, icon(ICONS.account, 18))));
 	const toolbar = h(
 		'header',
 		{ class: 'mac-toolbar', 'data-tauri-drag-region': '' },
@@ -101,10 +102,9 @@ export function startDesktop({ search, view, notices }) {
 		toggleSlot,
 		back,
 		forward,
-		h('span', { class: 'mac-sep' }),
-		sections,
 		toolbarSearch,
-		h('div', { class: 'mac-space', 'data-tauri-drag-region': '' }),
+		space,
+		sections,
 		more,
 		menu,
 		you,
@@ -180,9 +180,10 @@ export function startDesktop({ search, view, notices }) {
 	const overflow = () => {
 		body.removeAttribute('data-overflow');
 		more.hidden = true;
-		// Room for the sections: what lies between them and the person button, the search's share taken.
-		const room = you.getBoundingClientRect().left - sections.getBoundingClientRect().right;
-		const fits = compact ? room >= 200 : room >= 40;
+		// The sections sit at the right, before the person button, where » takes
+		// their place: in a compact window always (the search has the width),
+		// otherwise when nothing is left between them and the navigation.
+		const fits = !compact && space.getBoundingClientRect().width >= 16;
 		if (fits) return;
 		body.setAttribute('data-overflow', '');
 		more.hidden = false;
@@ -236,39 +237,59 @@ export function startDesktop({ search, view, notices }) {
 	new MutationObserver(mark).observe(body, { attributes: true, attributeFilter: ['data-route'] });
 	mark();
 
-	// --- keys ---
-	document.addEventListener('keydown', (e) => {
-		if (!e.metaKey || e.ctrlKey) return;
-		const typing = /** @type {HTMLElement | null} */ (e.target)?.closest('input, textarea, [contenteditable]:not([contenteditable="false"])');
-		const section = SECTIONS.find((s) => s.key === e.key);
-		if (section && !e.altKey && !e.shiftKey) {
-			e.preventDefault();
+	// --- actions: the keys below and the app's own menu bar (src-tauri/src/lib.rs, "mo:menu") ---
+	const field = () => /** @type {HTMLInputElement | null} */ (search.querySelector('input'));
+	/** @param {string} id */
+	const act = (id) => {
+		const section = SECTIONS.find((s) => s.route === id);
+		if (section) {
 			/** @type {HTMLAnchorElement | null} */ (sections.querySelector(`a[data-route="${section.route}"]`))?.click();
-		} else if (e.key === '[' && !typing) {
-			e.preventDefault();
+		} else if (id === 'back') {
 			history.back();
-		} else if (e.key === ']' && !typing) {
-			e.preventDefault();
+		} else if (id === 'forward') {
 			history.forward();
-		} else if (e.key === ',') {
-			e.preventDefault();
+		} else if (id === 'settings') {
 			you.click();
-		} else if (e.altKey && e.code === 'KeyS') {
-			e.preventDefault();
+		} else if (id === 'list') {
 			setFolded(!body.hasAttribute('data-list-folded'));
-		} else if (e.key.toLowerCase() === 'l' && !typing && !e.altKey) {
-			const say = /** @type {HTMLButtonElement | null} */ (view.querySelector('.headword + .pronounce, .entry-head .pronounce'));
-			if (say) {
-				e.preventDefault();
-				say.click();
-			}
-		} else if (e.key.toLowerCase() === 'd' && !typing && !e.altKey) {
-			const like = /** @type {HTMLButtonElement | null} */ (view.querySelector('.entry-head .entry-like'));
-			if (like) {
-				e.preventDefault();
-				like.click();
-			}
+		} else if (id === 'search') {
+			const input = field();
+			input?.focus();
+			input?.select();
+		} else if (id === 'listen') {
+			/** @type {HTMLButtonElement | null} */ (view.querySelector('.headword + .pronounce, .entry-head .pronounce'))?.click();
+		} else if (id === 'like') {
+			/** @type {HTMLButtonElement | null} */ (view.querySelector('.entry-head .entry-like'))?.click();
+		} else {
+			return false;
 		}
+		return true;
+	};
+	const tauri = /** @type {any} */ (window).__TAURI__;
+	tauri?.event?.listen('mo:menu', (/** @type {{ payload: string }} */ ev) => act(ev.payload)).catch((/** @type {unknown} */ err) => console.warn('The menu bar is not heard:', err));
+
+	// --- keys (the same actions; in the app the menu bar's accelerators take most of them first) ---
+	document.addEventListener('keydown', (e) => {
+		const typing = /** @type {HTMLElement | null} */ (e.target)?.closest('input, textarea, [contenteditable]:not([contenteditable="false"])');
+		if (e.key === 'Escape' && typing && typing === field()) {
+			// Out of the search, back to the page.
+			/** @type {HTMLInputElement} */ (typing).blur();
+			view.focus();
+			return;
+		}
+		if (!e.metaKey || e.ctrlKey) return;
+		const section = SECTIONS.find((s) => s.key === e.key);
+		/** @type {string | null} */
+		let id = null;
+		if (section && !e.altKey && !e.shiftKey) id = section.route;
+		else if (e.key === '[' && !typing) id = 'back';
+		else if (e.key === ']' && !typing) id = 'forward';
+		else if (e.key === ',') id = 'settings';
+		else if (e.altKey && e.code === 'KeyS') id = 'list';
+		else if (e.key.toLowerCase() === 'f' && !e.altKey && !e.shiftKey) id = 'search';
+		else if (e.key.toLowerCase() === 'l' && !typing && !e.altKey) id = 'listen';
+		else if (e.key.toLowerCase() === 'd' && !typing && !e.altKey) id = 'like';
+		if (id && act(id)) e.preventDefault();
 	});
 
 	return { you };

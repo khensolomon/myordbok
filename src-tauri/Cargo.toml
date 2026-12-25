@@ -31,6 +31,10 @@ tauri-plugin-web-sheet = { path = "plugins/tauri-plugin-web-sheet" }
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2 = "0.6.5"
 
+# A computer: the window's size and place remembered between runs.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-window-state = "2"
+
 [profile.release]
 codegen-units = 1
 lto = true

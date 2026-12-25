@@ -93,10 +93,12 @@ html[data-app="desktop"] .mac-toolbar {
 	-webkit-user-select: none;
 }
 html[data-app="desktop"] body[data-scrolled] .mac-toolbar { border-bottom-color: var(--mac-hair); }
-html[data-app="desktop"] .mac-sep { width: 1px; height: 16px; margin: 0 8px; background: var(--mac-hair); }
 html[data-app="desktop"] .mac-space { flex: 1; align-self: stretch; }
 html[data-app="desktop"] .mac-sections { display: flex; gap: 2px; }
-html[data-app="desktop"] body[data-overflow] .mac-sections, html[data-app="desktop"] body[data-overflow] .mac-sep { display: none; }
+html[data-app="desktop"] body[data-overflow] .mac-sections { display: none; }
+html[data-app="desktop"] .mac-sections, html[data-app="desktop"] .mac-more { margin-right: 6px; }
+/* The entry's Liked beside its Listen, not at the far edge of a wide column. */
+html[data-app="desktop"] .entry-head .entry-like { margin-left: 0; }
 
 html[data-app="desktop"] .mac-btn {
 	flex: none;
@@ -154,6 +156,13 @@ html[data-app="desktop"] mo-search { --lead-pad: 8px; --lead-icon: 15px; --lead-
 html[data-app="desktop"] .search, html[data-app="desktop"] mo-search[data-open] .search { height: 28px; min-height: 0; border-radius: var(--mac-r); background: var(--mac-field); gap: 6px; padding: 0 6px 0 8px; }
 html[data-app="desktop"] .search input, html[data-app="desktop"] .search input:placeholder-shown { height: 28px; padding: 0; margin: 0; font-size: 13px; line-height: normal; appearance: none; -webkit-appearance: none; }
 html[data-app="desktop"] .search-clear { width: 20px; height: 20px; }
+/* The hint over the field, each script centred on its own line (search-box.js). */
+html[data-app="desktop"] .search { position: relative; }
+html[data-app="desktop"] .search input::placeholder { color: transparent; }
+html[data-app="desktop"] .search-hint { position: absolute; top: 0; bottom: 0; left: calc(var(--lead-pad) + var(--lead-icon) + var(--lead-gap)); right: 28px; display: flex; align-items: center; color: var(--faint); font-size: 13px; white-space: nowrap; pointer-events: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+html[data-app="desktop"] .search-hint > span { line-height: 1; white-space: pre; }
+html[data-app="desktop"] .search-hint > span:lang(my) { font-family: var(--font-my); line-height: 1; }
+html[data-app="desktop"] .search input:not(:placeholder-shown) ~ .search-hint { display: none; }
 html[data-app="desktop"] .search-key, html[data-app="desktop"] .search-done, html[data-app="desktop"] .search-go { display: none !important; }
 html[data-app="desktop"] body mo-search { margin: 0; max-width: none; }
 html[data-app="desktop"] .search-list li { position: static; }

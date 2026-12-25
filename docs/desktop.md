@@ -32,14 +32,18 @@ title bar, the search bar) and wraps the page in three parts:
   when the field loses focus, is not fitted to the viewport, and keeps its
   rows while new ones load.
 - **The toolbar**, on the content, 52 px, holding nothing but navigation:
-  the list's toggle (once folded), back and forward (⌘[ ⌘]), a separator, the four
-  sections Home, Grammar, Practice and Liked (⌘1–4; the icons the tab bar
-  draws), and the person button at the right (⌘, opens it; Settings as its
-  own window is a follow-up). The section lights as soon as
-  `body[data-route]` changes. When the sections do not fit beside the
-  person button — measured, not guessed from the width — they fold into a
-  » menu. The entry's actions (Listen, Liked, Share) stay on the headword,
-  never here; ⌘L and ⌘D reach the first entry's.
+  at the left the list's toggle (once folded) and back and forward
+  (⌘[ ⌘]); at the right, before the person button, the four sections Home,
+  Grammar, Practice and Liked (⌘1–4; the icons the tab bar draws), so they
+  keep one place whatever the window does. The person button opens Settings
+  (⌘,; the page the phone calls More — its own window is a follow-up). The
+  section lights as soon as `body[data-route]` changes. When nothing is left
+  between the navigation and the sections — measured, not guessed from the
+  width — and always in a compact window, the sections fold into a » menu
+  in their place. The entry's actions (Listen, Liked, Share) stay on the
+  headword, Liked beside Listen, never here; ⌘L and ⌘D reach the first
+  entry's. ⌘F (and ⌘K, the website's) puts the cursor in the search field;
+  Esc gives it back to the page.
 - **The page**, `main#view` inside `.mac-main`, which scrolls on its own
   (`pageScroller()` in `app/core/scroll.js` returns it) and is a container
   (`container: page / inline-size`), so the page lays itself out by the
@@ -47,6 +51,38 @@ title bar, the search bar) and wraps the page in three parts:
   hairline once the page has scrolled (`body[data-scrolled]`). An entry's
   headword sticks under the toolbar; the definition's aside sits beside the
   entry only when the column is at least 880 px wide, under it otherwise.
+
+## The search field's hint
+
+WebKit's search field keeps its own text position unless `appearance:
+none`, and even then a placeholder that mixes English and Myanmar sits off
+centre: the Myanmar font's line is taller, and one line box holds both.
+In the window the placeholder is transparent and `.search-hint`
+(search-box.js) shows the same words instead, each script in a span of
+its own with `line-height: 1`, centred by flex, hidden once anything is
+typed (`input:not(:placeholder-shown) ~ .search-hint`).
+
+## The menu bar and the window
+
+The app has a menu bar of its own (`menu_bar` in `src-tauri/src/lib.rs`):
+MyOrdbok (About, Settings… ⌘,, Services, Hide, Quit), Edit (the web
+view's editing, then Find a Word ⌘F), View (the list ⌘⌥S, full screen),
+Go (Back, Forward, the four sections ⌘1–4), Word (Listen ⌘L, Like ⌘D),
+Window and Help (the website). Each item is sent to the page as the event
+`mo:menu` with the item's id, and `act(id)` in desktop.js does what the id
+names — the same function the keys call, so the menu and the keyboard
+cannot drift apart. The menu's accelerators are those keys, so in the app
+the menu hears them first. The window's size and place are remembered
+between runs (`tauri-plugin-window-state`, Rust only).
+
+The window's own settings (`src-tauri/tauri.macos.conf.json`, merged into
+`tauri.conf.json` on macOS only): the title bar overlaid and its title
+hidden, the traffic lights placed as Finder's (`trafficLightPosition`),
+the smallest size 400 × 400, and the Mac's icon `src-tauri/app-icon.icns`.
+macOS before 26 rounds nothing: the picture itself is the rounded square
+of Apple's grid (824 of 1024, a squircle) with its shadow, at every size
+the .icns holds, written by `node scripts/app-icon.js render` (the format
+is a list of PNGs).
 
 ## Compact
 
@@ -59,9 +95,12 @@ to the phone's tab bar. Growing past 600 brings the list back as it was.
 
 ## Follow-ups
 
-Settings (⌘,) as its own window; the app's native menus; the window's
-size and place remembered (the window-state plugin); workspace routes with
-a rail in place of the list column.
+Settings (⌘,) as its own small window; the list column's translucency
+(vibrancy needs a transparent window, which on macOS means
+`macOSPrivateApi`, and the App Store refuses private API — so not until
+Tauri offers it without); look-up from any app (a global shortcut and a
+Services entry); double-click a word in an entry to look it up; Print;
+workspace routes with a rail in place of the list column.
 
 ## Checking
 

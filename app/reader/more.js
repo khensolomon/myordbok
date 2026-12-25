@@ -34,8 +34,9 @@ import { MYANMAR_OPEN, getLang, num, setLang, t, tn } from '../i18n/index.js';
 
 const DEFINITION_PACKS = ['senses-en', 'senses-my', 'related-en'];
 
+/** "More" is the phone's tab; on a computer the window calls the page Settings (core/desktop.js). */
 export function title() {
-	return t('More');
+	return document.documentElement.dataset.app === 'desktop' ? t('Settings') : t('More');
 }
 
 /** @param {import('../core/routes.js').ViewContext} ctx */
@@ -47,7 +48,7 @@ export async function view(ctx) {
 	const page = h(
 		'section',
 		{ class: 'page you-page' },
-		h('h1', { class: 'large-title' }, t('More')),
+		h('h1', { class: 'large-title' }, title()),
 		me ? account(me) : signIn(back),
 		h('h2', { class: 'you-section' }, t('This device')),
 		h('div', { class: 'you-group you-device' }, ...(await offlineRows(me)), themeRow(), languageRow(), statsRow()),

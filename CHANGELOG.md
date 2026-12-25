@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.25+1250
+
+- The Mac app: its own menu bar (MyOrdbok, Edit, View, Go, Word, Window, Help) sharing the window's actions and keys; the window's size and place remembered; the Mac icon as Apple's rounded square with its shadow; the sections at the toolbar's right beside Settings; the search hint centred (each script on its own line); Liked beside Listen; ⌘F finds a word, Esc leaves the field; More is Settings on a computer; the lights placed as Finder's
+
 ## 26.12.25+1249
 
 - The Mac window: no room kept for the tab bar or rail (an empty first column, a band under both columns), the search field's text centred, the lights placed as Finder's, the list's toggle at the list's top and gone in a compact window
