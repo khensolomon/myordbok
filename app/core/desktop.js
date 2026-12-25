@@ -79,7 +79,10 @@ export function startDesktop({ search, view, notices }) {
 	const list = h('aside', { class: 'mac-list', 'aria-label': t('Search') }, lights, searchSlot, handle);
 
 	// The toolbar: the list's toggle, back and forward, the sections, the person.
-	const toggle = tool(t('Hide the list'), '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', { 'aria-pressed': 'true' });
+	const toggle = tool(t('Hide the list'), '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', { 'aria-pressed': 'true', class: 'mac-btn mac-toggle' });
+	// Where the toggle sits: at the list's top while the list is shown (as Notes
+	// and Mail have it), in the toolbar once the list is folded.
+	const toggleSlot = h('span', { class: 'mac-toggle-slot' });
 	const back = tool(t('Back'), '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>');
 	const forward = tool(t('Forward'), '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>');
 	const sections = h(
@@ -95,7 +98,7 @@ export function startDesktop({ search, view, notices }) {
 		'header',
 		{ class: 'mac-toolbar', 'data-tauri-drag-region': '' },
 		h('div', { class: 'mac-lights mac-lights-toolbar', 'data-tauri-drag-region': '' }),
-		toggle,
+		toggleSlot,
 		back,
 		forward,
 		h('span', { class: 'mac-sep' }),
@@ -119,6 +122,7 @@ export function startDesktop({ search, view, notices }) {
 	// --- the list: folded, its width ---
 	const setFolded = (/** @type {boolean} */ folded, remember = true) => {
 		body.toggleAttribute('data-list-folded', folded);
+		(folded ? toggleSlot : lights).append(toggle);
 		toggle.setAttribute('aria-pressed', String(!folded));
 		const label = folded ? t('Show the list') : t('Hide the list');
 		toggle.setAttribute('aria-label', label);

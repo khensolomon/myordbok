@@ -31,12 +31,13 @@ html[data-app="desktop"][data-theme="dark"] {
 }
 
 /* ------------------------------------------------------------ the frame */
-html[data-app="desktop"] { height: 100%; }
+html[data-app="desktop"] { height: 100%; --nav-room: 0px; --tabs-room: 0px; }
 html[data-app="desktop"] body {
 	display: flex;
 	flex-direction: row;
 	height: 100%;
 	min-height: 0;
+	padding: 0 !important; /* the website keeps room for its tab bar or rail; the window has neither */
 	overflow: hidden;
 	background: var(--ground);
 	font-size: 13px;
@@ -55,9 +56,10 @@ html[data-app="desktop"] .mac-list {
 	border-right: 0.5px solid var(--mac-hair);
 }
 html[data-app="desktop"] body[data-list-folded] .mac-list, html[data-app="desktop"] body[data-compact] .mac-list { display: none; }
-html[data-app="desktop"] .mac-lights { height: 52px; flex: none; }
+html[data-app="desktop"] .mac-lights { display: flex; align-items: center; justify-content: flex-end; height: 52px; padding: 0 8px; flex: none; }
 html[data-app="desktop"] .mac-lights-toolbar { display: none; width: 60px; height: 100%; }
 html[data-app="desktop"] body:is([data-list-folded], [data-compact]) .mac-lights-toolbar { display: block; }
+html[data-app="desktop"] body[data-compact] .mac-toggle { display: none; }
 html[data-app="desktop"] .mac-list-search { padding: 0 10px 6px; }
 html[data-app="desktop"] .mac-list-handle { position: absolute; top: 0; right: -3px; width: 6px; height: 100%; cursor: col-resize; z-index: 2; }
 html[data-app="desktop"] .mac-list-handle:focus-visible { outline: none; background: var(--mac-sel-soft); }
@@ -150,7 +152,7 @@ html[data-app="desktop"] .mac-list .search-box, html[data-app="desktop"] .mac-li
 html[data-app="desktop"] .mac-list .search-list { display: block !important; margin: 6px -4px 0; padding: 0; border: none; background: none; box-shadow: none; max-height: none !important; overflow: visible; }
 html[data-app="desktop"] mo-search { --lead-pad: 8px; --lead-icon: 15px; --lead-gap: 6px; }
 html[data-app="desktop"] .search, html[data-app="desktop"] mo-search[data-open] .search { height: 28px; min-height: 0; border-radius: var(--mac-r); background: var(--mac-field); gap: 6px; padding: 0 6px 0 8px; }
-html[data-app="desktop"] .search input, html[data-app="desktop"] .search input:placeholder-shown { height: 28px; font-size: 13px; }
+html[data-app="desktop"] .search input, html[data-app="desktop"] .search input:placeholder-shown { height: 28px; padding: 0; margin: 0; font-size: 13px; line-height: normal; appearance: none; -webkit-appearance: none; }
 html[data-app="desktop"] .search-clear { width: 20px; height: 20px; }
 html[data-app="desktop"] .search-key, html[data-app="desktop"] .search-done, html[data-app="desktop"] .search-go { display: none !important; }
 html[data-app="desktop"] body mo-search { margin: 0; max-width: none; }

@@ -4,7 +4,8 @@ How the app is set out when it runs on a computer: the frame around the
 website's pages, as a Mac app's. The frame is `app/core/desktop.js`; its
 styles are `app/styles/desktop.css`, every rule scoped to
 `html[data-app="desktop"]`; the window itself is
-`src-tauri/tauri.macos.conf.json`. The pages are the website's, unchanged.
+`src-tauri/tauri.macos.conf.json`. The pages are the website's, unchanged; the room the website keeps on
+`body` for its tab bar or rail (`--tabs-room`, `--nav-room`) is zero here.
 The design was settled on the canvas first (the approved boards: 1280, 900,
 640 and 400 wide).
 
@@ -20,7 +21,10 @@ title bar, the search bar) and wraps the page in three parts:
 - **The list**, a column at the left (220–380 px, the edge drags; a button
   or ⌘⌥S folds it; both kept on the device as `mo:mac-list` and
   `mo:mac-list-width`). The traffic lights sit in its first 52 px (the
-  window's title bar is overlaid and its title hidden). Under them, the
+  window's title bar is overlaid, its title hidden, the lights placed as
+  Finder's), with the list's toggle at the right end of that strip while
+  the list is shown; folded, the toggle moves into the toolbar, and in a
+  compact window it is not offered at all. Under them, the
   search field; under that, the results as the reader types, or the recent
   searches when the field is empty. The row of the word being read is
   marked `aria-current`. In this column the search box is told
@@ -28,7 +32,7 @@ title bar, the search bar) and wraps the page in three parts:
   when the field loses focus, is not fitted to the viewport, and keeps its
   rows while new ones load.
 - **The toolbar**, on the content, 52 px, holding nothing but navigation:
-  the list's toggle, back and forward (⌘[ ⌘]), a separator, the four
+  the list's toggle (once folded), back and forward (⌘[ ⌘]), a separator, the four
   sections Home, Grammar, Practice and Liked (⌘1–4; the icons the tab bar
   draws), and the person button at the right (⌘, opens it; Settings as its
   own window is a follow-up). The section lights as soon as

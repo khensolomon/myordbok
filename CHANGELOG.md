@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.25+1249
+
+- The Mac window: no room kept for the tab bar or rail (an empty first column, a band under both columns), the search field's text centred, the lights placed as Finder's, the list's toggle at the list's top and gone in a compact window
+
 ## 26.12.24+1248
 
 - The Mac window: a list column with the search field and its results, a toolbar with nothing but navigation, the page scrolling in its own column; compact under 600 px, down to 400 × 400; every headword has its Listen button (docs/desktop.md)
