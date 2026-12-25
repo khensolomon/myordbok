@@ -900,9 +900,10 @@ environment: `make run CMD="google status"`.
 The files and each store's limits are listed at the top of
 `scripts/play-listing.js` and `scripts/app-store.js`. Screenshots are taken
 of the app with `make store-shots` (`scripts/store-shots.mjs`; the iPhone
-Duo closed and open among them), the icon
-drawn with `node scripts/app-icon.js render` (one design: iOS, Android's
-adaptive icon, Play).
+Duo closed and open among them, and the Mac — `ONLY=mac`, taken on a Mac
+so the fonts are the Mac's; `apple listing --platform mac` sends them),
+the icon drawn with `node scripts/app-icon.js render` (one design: iOS,
+Android's adaptive icon, Play, and the Mac's rounded .icns).
 
 The App Store key needs the App Manager or Admin role for the listing and
 the review. Two things stay in App Store Connect itself: the App Privacy

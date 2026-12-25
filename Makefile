@@ -188,7 +188,7 @@ run: ## A tool command, as the Run workflow runs it: CMD="google status" (node s
 	@test -n "$(CMD)" || { echo 'CMD is needed: make run CMD="google status"'; exit 1; }
 	node scripts/run.js "$(CMD)"
 
-store-shots: ## Store screenshots of the app → store/, from the local server [ONLY=play-phone|…]; needs PLAYWRIGHT
+store-shots: ## Store screenshots of the app → store/, from the local server [ONLY=play-phone|mac|…]; needs PLAYWRIGHT
 	node scripts/build.js --target tauri --api https://myordbok.com
 	node scripts/store-shots.mjs $(if $(ONLY),--only $(ONLY))
 

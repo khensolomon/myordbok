@@ -12,7 +12,8 @@
  *
  * The live server is reachable from a home connection; from GitHub's
  * runners Cloudflare answers with a challenge page, so the shots are taken
- * on a machine of one's own. Playwright is not a dependency of MyOrdbok:
+ * on a machine of one's own (and the Mac's shots on a Mac, for its fonts).
+ * Playwright is not a dependency of MyOrdbok:
  * PLAYWRIGHT names its module (as scripts/splash.js). Play takes phones at
  * 9:16 and tablets at 9:16 or 16:9; the App Store takes the 6.9" iPhone and
  * the 13" iPad sizes.
@@ -38,6 +39,7 @@ const ONLY = option('--only');
 const ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
 const IPAD = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
 
 /**
  * Each set: the store's folder, the screen in CSS pixels and its scale
@@ -51,6 +53,12 @@ const SETS = [
 	{ id: 'ios-tablet', dir: 'app-store/en-US/ipad-13', width: 1032, height: 1376, scale: 2, agent: IPAD, mobile: true },
 	{ id: 'ios-duo-outer', dir: 'app-store/en-US/iphone-duo-outer', width: 466, height: 678, scale: 3, agent: IPHONE, mobile: true, shots: ['home', 'english', 'myanmar', 'practice', 'dark'] },
 	{ id: 'ios-duo-inner', dir: 'app-store/en-US/iphone-duo-inner', width: 669, height: 951, scale: 3, agent: IPHONE, mobile: true, shots: ['home', 'english', 'related', 'grammar', 'dark'] },
+	// The Mac: the window's content at 1440 × 900 points (2880 × 1800, one of the
+	// sizes the App Store takes for a Mac). The page says it is a Mac without a
+	// touch screen, so the splash marks the platform desktop and the window's
+	// frame is drawn (app/core/desktop.js); the traffic lights, which macOS
+	// draws, are stood in for by three dots for the shot.
+	{ id: 'mac', dir: 'app-store/en-US/mac', width: 1440, height: 900, scale: 2, agent: MAC, mobile: false, shots: ['home', 'english', 'myanmar', 'suggest', 'grammar', 'dark'] },
 	// For App Review of the in-app purchases: where they are offered (not a
 	// store page; uploaded on each purchase's page in App Store Connect).
 	{ id: 'ios-review', dir: 'app-store/review', width: 440, height: 956, scale: 3, agent: IPHONE, mobile: true, shots: ['support'] },
@@ -127,7 +135,7 @@ for (const set of SETS.filter((s) => !ONLY || s.id === ONLY)) {
 	await mkdir(out, { recursive: true });
 	const shots = set.shots ? SHOTS.filter((s) => set.shots?.includes(s.name)) : SHOTS.filter((s) => !s.only);
 	for (const [i, shot] of shots.entries()) {
-		const ctx = await browser.newContext({ viewport: { width: set.width, height: set.height }, deviceScaleFactor: set.scale, isMobile: set.mobile, hasTouch: true, userAgent: set.agent, colorScheme: shot.dark ? 'dark' : 'light' });
+		const ctx = await browser.newContext({ viewport: { width: set.width, height: set.height }, deviceScaleFactor: set.scale, isMobile: set.mobile, hasTouch: set.mobile, userAgent: set.agent, colorScheme: shot.dark ? 'dark' : 'light' });
 		await ctx.route(`${API}/**`, async (route) => {
 			const req = route.request();
 			if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
@@ -167,6 +175,12 @@ for (const set of SETS.filter((s) => !ONLY || s.id === ONLY)) {
 		page.on('pageerror', (e) => errors.push(e.message));
 		await page.goto(`http://127.0.0.1:${port}${shot.path}`, { waitUntil: 'networkidle' });
 		await page.evaluate(() => document.querySelector('.app-splash')?.remove());
+		if (set.id === 'mac') {
+			await page.addStyleTag({
+				content: `.mac-lights:not(.mac-lights-toolbar)::before, body:is([data-list-folded], [data-compact]) .mac-lights-toolbar::before { content: ""; position: absolute; top: 20px; left: 20px; width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: 20px 0 0 #febc2e, 40px 0 0 #28c840; }
+				.mac-lights { position: relative; }`,
+			});
+		}
 		await page.waitForTimeout(1200);
 		if (shot.act) await shot.act(page).catch((/** @type {Error} */ e) => errors.push(`the steps: ${e.message.split('\n')[0]}`));
 		const file = join(out, `${String(i + 1).padStart(2, '0')}-${shot.name}.png`);

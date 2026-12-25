@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.25+1253
+
+- Store screenshots: the Mac set (make store-shots ONLY=mac): the window's frame at 1440 × 900, the traffic lights stood in for
+
 ## 26.12.25+1252
 
 - Tools: every apple command but the builds stopped at start since --platform came (a ReferenceError before the options were read)
