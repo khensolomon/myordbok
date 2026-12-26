@@ -81,7 +81,7 @@ const SHOTS = [
 			await page.waitForTimeout(1500);
 		},
 	},
-	{ name: 'related', path: '/definition?q=happy', act: (page) => page.evaluate(() => document.querySelector('.related-family, .related-list')?.scrollIntoView({ block: 'center' })).then(() => page.waitForTimeout(600)) },
+	{ name: 'related', path: '/definition?q=love', act: (page) => page.evaluate(() => document.querySelector('.related-family, .related-list')?.scrollIntoView({ block: 'center' })).then(() => page.waitForTimeout(600)) },
 	{
 		name: 'practice',
 		path: '/definition?q=water',

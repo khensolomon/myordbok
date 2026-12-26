@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.26+1258
+
+- In the app nothing of the interface selects or calls out, as in a native app (buttons, labels, chrome); the pages' text still does. The iPhone Duo store screenshots taken
+
 ## 26.12.26+1257
 
 - The Mac window, compact: the suggestions no longer stay open over the page after Enter (the frame had asked the popover to redraw on every navigation, as it asks the column)

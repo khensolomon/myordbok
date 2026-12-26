@@ -3230,6 +3230,11 @@ html[data-app] [data-store-hidden] { display: none !important; }
    behaves as the rest of the phone: no scrollbar drawn, no grey flash on a
    tap, and controls that are not text to select. */
 html[data-app] { scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
+/* In the app nothing of the interface selects or calls out, as in a native app; the pages' own text and fields still do. */
+html[data-app] body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html[data-app] main#view { -webkit-user-select: text; user-select: text; }
+html[data-app] main#view :is(button, a, label, summary, nav, [role="tab"], [role="button"], [role="menu"], .chip, .home-chip, .large-title, .page-head, .segmented, .card-head, .section-head, .home-group-head, .form-actions) { -webkit-user-select: none; user-select: none; }
+html[data-app] :is(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; }
 /* The window stays still and <body> scrolls (core/scroll.js): the phone
    bounces the page at its ends with its own momentum, while the tab bar,
    fixed over it, never moves. */
