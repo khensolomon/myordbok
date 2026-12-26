@@ -294,6 +294,8 @@ export class SearchBox extends HTMLElement {
 		const input = /** @type {HTMLInputElement} */ (this.input);
 		const q = input.value.trim();
 		const mine = ++this.seq;
+		// A popover shows nothing while the field is not being typed in.
+		if (!this.column && document.activeElement !== input) return this.show([]);
 		// A column at rest — the field empty, or holding the word of the page open
 		// — shows what idle() gives (core/desktop.js: the words around the entry).
 		if (this.column && this.idle && (!q || q === (new URLSearchParams(location.search).get('q') ?? '').trim())) {

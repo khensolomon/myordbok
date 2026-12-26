@@ -129,6 +129,14 @@ test('desktop: a compact window folds the list and moves the search into the too
 		assert.equal(f.searchInToolbar, true, 'the search field sits in the toolbar');
 		assert.equal(f.listens, f.headwords);
 
+		// Typing a word and pressing Enter: the page changes and the popover closes over it.
+		await app.page.fill('#search input', 'water');
+		await app.page.waitForSelector('.search-list li');
+		await app.page.keyboard.press('Enter');
+		await app.page.waitForFunction(() => location.search.includes('q=water') && document.querySelector('.entry-head'));
+		await app.page.waitForTimeout(600);
+		assert.equal(await app.page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector('.search-list')).hidden), true, 'the popover is closed after Enter');
+
 		await app.page.setViewportSize({ width: 1000, height: 700 });
 		await app.page.waitForFunction(() => !document.body.hasAttribute('data-compact'));
 		f = await frame(app.page);

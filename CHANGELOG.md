@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.26+1257
+
+- The Mac window, compact: the suggestions no longer stay open over the page after Enter (the frame had asked the popover to redraw on every navigation, as it asks the column)
+
 ## 26.12.25+1256
 
 - The Mac app's About panel says the copyright and a line of credits; Help holds About the Dictionary and Privacy

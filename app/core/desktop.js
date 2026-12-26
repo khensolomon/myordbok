@@ -247,8 +247,10 @@ export function startDesktop({ search, view, notices }) {
 	};
 	window.addEventListener('mo:navigated', () => {
 		mark();
-		// A new page: the column follows it (the words around the entry, or the recent searches).
-		/** @type {any} */ (search).suggest?.();
+		// A new page: the column follows it (the words around the entry, or the
+		// recent searches); a popover (compact) closes over it instead.
+		if (compact) /** @type {any} */ (search).show?.([]);
+		else /** @type {any} */ (search).suggest?.();
 		if (!menu.hidden) {
 			menu.hidden = true;
 			more.setAttribute('aria-expanded', 'false');
