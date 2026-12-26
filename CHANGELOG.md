@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.26+1259
+
+- Listen in the app: an English headword is said by the device's own voice (offline, at once); the recording, for Myanmar, plays on a Mac too (the player unlocked inside the press)
+
 ## 26.12.26+1258
 
 - In the app nothing of the interface selects or calls out, as in a native app (buttons, labels, chrome); the pages' text still does. The iPhone Duo store screenshots taken

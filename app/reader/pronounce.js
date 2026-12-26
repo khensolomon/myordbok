@@ -10,6 +10,14 @@
  * from the platform (mediaUrl): on the web the API's own, in the app the
  * sound fetched with the app's header.
  *
+ * In the app an English word is said by the device's own voice (the Web
+ * Speech API, the system's voice for English: offline, at once, nothing
+ * fetched); without such a voice, and for Myanmar, which no device has a
+ * voice for, the recording as on the web. The recording in the app is
+ * fetched first and played after, outside the press, which WebKit on a
+ * Mac refuses — so a silent sound is started inside the press, which
+ * unlocks the player for the real one.
+ *
  * The icon's waves move on hover and for as long as the sound plays (app.css).
  */
 import { mediaUrl, request } from '#platform/http.js';
@@ -18,14 +26,37 @@ import { ICONS } from '../core/icons.js';
 import { t } from '../i18n/index.js';
 import { used } from '../core/used.js';
 
-/** @type {{ audio: HTMLAudioElement, button: HTMLElement } | null} */
+/** @type {{ audio: HTMLAudioElement | null, button: HTMLElement } | null} */
 let playing = null;
 
 function stop() {
 	if (!playing) return;
-	playing.audio.pause();
+	if (playing.audio) playing.audio.pause();
+	else if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
 	playing.button.removeAttribute('data-state');
 	playing = null;
+}
+
+/** A sound of no length: played inside a press, it unlocks the player for what comes after. */
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+
+/**
+ * The device's voice for English, in the app: the system's own for the
+ * device's English, else any English one, offline ones first; null on the
+ * web or without one. WebKit lists its voices late: asked once early.
+ * @returns {SpeechSynthesisVoice | null}
+ */
+function deviceVoice() {
+	if (!document.documentElement.dataset.app || typeof speechSynthesis === 'undefined') return null;
+	const voices = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
+	if (!voices.length) return null;
+	const mine = navigator.language.toLowerCase();
+	const score = (/** @type {SpeechSynthesisVoice} */ v) => (v.lang.toLowerCase() === mine ? 4 : 0) + (v.default ? 2 : 0) + (v.localService ? 1 : 0);
+	return voices.sort((a, b) => score(b) - score(a))[0];
+}
+if (typeof speechSynthesis !== 'undefined') {
+	speechSynthesis.getVoices();
+	speechSynthesis.addEventListener?.('voiceschanged', () => speechSynthesis.getVoices());
 }
 
 /**
@@ -75,15 +106,39 @@ export function pronounceButton(word, lang) {
 		clearTimeout(clear);
 		button.title = label;
 		said.textContent = '';
+		const voice = lang === 'en' ? deviceVoice() : null;
+		if (voice) {
+			const said = new SpeechSynthesisUtterance(word);
+			said.voice = voice;
+			said.lang = voice.lang;
+			said.rate = 0.9;
+			const me = { audio: null, button };
+			playing = me;
+			button.dataset.state = 'loading';
+			said.addEventListener('start', () => playing === me && (button.dataset.state = 'playing'));
+			said.addEventListener('end', () => playing === me && stop());
+			said.addEventListener('error', (e) => {
+				if (playing !== me) return; // stopped by another press
+				playing = null;
+				if (e.error !== 'interrupted' && e.error !== 'canceled') failed(t('The pronunciation could not be played.'));
+			});
+			speechSynthesis.cancel();
+			speechSynthesis.speak(said);
+			return;
+		}
 		if (!navigator.onLine) return failed(t('The pronunciation needs a connection.'));
 		const audio = new Audio();
 		playing = { audio, button };
 		button.dataset.state = 'loading';
 		const mineStill = () => playing?.audio === audio;
-		audio.addEventListener('playing', () => mineStill() && (button.dataset.state = 'playing'));
-		audio.addEventListener('ended', () => mineStill() && stop());
+		audio.addEventListener('playing', () => mineStill() && audio.src !== SILENCE && (button.dataset.state = 'playing'));
+		audio.addEventListener('ended', () => mineStill() && audio.src !== SILENCE && stop());
+		// Inside the press: the silent sound, which unlocks this player (WebKit).
+		audio.src = SILENCE;
+		audio.play().catch(() => {});
 		mediaUrl(url)
 			.then((src) => {
+				if (!mineStill()) return;
 				audio.src = src;
 				return audio.play();
 			})

@@ -504,6 +504,13 @@ tests/                node:test; tests/helpers/d1.js runs D1 code on node:sqlite
   Translate's speech address and keeps at the edge and in the browser for a
   month (`worker/routes/pronunciation.js`). That address is not a documented
   service: it may refuse or end without notice, and then the button says so.
+  In the app an English headword is said by the device's own voice instead
+  (the Web Speech API, the system's voice for the device's English: offline,
+  at once, nothing fetched); Myanmar, which no device has a voice for, and a
+  device without an English voice, play the recording. The recording in the
+  app is fetched with the app's header and played after, outside the press,
+  which WebKit on a Mac refuses: a silent sound started inside the press
+  unlocks the player (`app/reader/pronounce.js`).
 - **Words outlive builds.** Ratings of a whole entry and comments name the
   headword by spelling; ratings of a meaning name its sense id, which the
   dataset keeps across builds, and the meaning's text (`text_hash`).
