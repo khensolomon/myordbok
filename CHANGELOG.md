@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.27+1260
+
+- Listen in the app prefers the Mac's modern voices (never the novelty ones); the Mac column's field keeps its height above the list, its language mark has room, its clear button is plain and centred
+
 ## 26.12.26+1259
 
 - Listen in the app: an English headword is said by the device's own voice (offline, at once); the recording, for Myanmar, plays on a Mac too (the player unlocked inside the press)

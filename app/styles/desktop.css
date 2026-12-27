@@ -153,7 +153,14 @@ html[data-app="desktop"] .mac-menu hr { margin: 4px 6px; border: none; height: 0
 html[data-app="desktop"] .mac-list mo-search { height: auto; }
 html[data-app="desktop"] .mac-list .search-box, html[data-app="desktop"] .mac-list mo-search[data-open] .search-box { position: static; inset: auto; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-app="desktop"] .mac-list .search-list { display: block !important; margin: 6px -4px 0; padding: 0; border: none; background: none; box-shadow: none; max-height: none !important; overflow: visible; }
-html[data-app="desktop"] mo-search { --lead-pad: 8px; --lead-icon: 15px; --lead-gap: 6px; }
+html[data-app="desktop"] mo-search { --lead-pad: 8px; --lead-icon: 22px; --lead-gap: 6px; }
+/* The field keeps its height above a growing list; the language mark has room; the clear is plain and centred. */
+html[data-app="desktop"] .search-box > .search, html[data-app="desktop"] .search { flex: none; }
+html[data-app="desktop"] .search-lead { width: var(--lead-icon); margin-right: 0; }
+html[data-app="desktop"] .search-lead-sign { font-size: 15px; }
+html[data-app="desktop"] .search-lead-sign.is-my { font-size: 14px; }
+html[data-app="desktop"] .search-clear, html[data-app="desktop"] .search-clear:hover { width: 22px; height: 22px; margin: 0; align-self: center; background: none; color: var(--muted); }
+html[data-app="desktop"] .search-clear:hover { color: var(--ink); }
 html[data-app="desktop"] .search, html[data-app="desktop"] mo-search[data-open] .search { height: 28px; min-height: 0; border-radius: var(--mac-r); background: var(--mac-field); gap: 6px; padding: 0 6px 0 8px; }
 html[data-app="desktop"] .search input, html[data-app="desktop"] .search input:placeholder-shown { height: 28px; padding: 0; margin: 0; font-size: 13px; line-height: normal; appearance: none; -webkit-appearance: none; }
 html[data-app="desktop"] .search-clear { width: 20px; height: 20px; }
