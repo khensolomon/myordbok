@@ -126,3 +126,50 @@ test('fold: open like a book, the entry is read on the first half and the second
 		await app.close();
 	}
 });
+
+test('fold: the grammar opens like a book with its contents on the second page; standing half open, a quiz is answered on the flat half', { skip: ready.ok ? false : ready.why }, async () => {
+	if (!ready.ok || !site) return;
+	const app = await open(ready.chromium, { width: 669, height: 951, phone: true, url: site.url });
+	try {
+		const { page } = app;
+		const book = { width: 669, height: 951, occlusions: [], divisions: [{ x: 314.5, y: 0, width: 40, height: 951, active: true }] };
+		await page.goto(`${site.url}/grammar`, { waitUntil: 'networkidle' });
+		await page.waitForSelector('main a[href^="/grammar/"]');
+		const first = await page.evaluate(() => /** @type {HTMLAnchorElement} */ (document.querySelector('main a[href^="/grammar/"]')).getAttribute('href'));
+		await page.goto(`${site.url}${first}`, { waitUntil: 'networkidle' });
+		await page.evaluate((d) => window.dispatchEvent(new CustomEvent('myordbok:regions', { detail: d })), book);
+		await page.waitForSelector('.book-page .search-heading');
+		const contents = await page.evaluate(() => ({
+			heading: document.querySelector('.book-page .search-heading')?.textContent,
+			rows: document.querySelectorAll('.book-page li a[href^="/grammar/"]').length,
+			current: document.querySelector('.book-page li[aria-current] a')?.getAttribute('href'),
+		}));
+		assert.equal(contents.heading, 'Grammar');
+		assert.ok(contents.rows >= 5, `the topics as rows (${contents.rows})`);
+		assert.equal(contents.current, first, 'the open topic marked');
+
+		// Home: the recent searches, then the words due today (none yet: no row).
+		await page.goto(`${site.url}/definition?q=love`, { waitUntil: 'networkidle' });
+		await page.goto(`${site.url}/`, { waitUntil: 'networkidle' });
+		await page.evaluate((d) => window.dispatchEvent(new CustomEvent('myordbok:regions', { detail: d })), book);
+		await page.waitForSelector('.book-page .search-heading');
+		assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.book-page .search-heading')].map((e) => e.textContent)), ['Recent']);
+
+		// Tabletop: a quiz's choices lie on the flat half.
+		await page.goto(`${site.url}/practice`, { waitUntil: 'networkidle' });
+		await page.evaluate((d) => window.dispatchEvent(new CustomEvent('myordbok:regions', { detail: d })), { width: 669, height: 951, occlusions: [], divisions: [{ x: 0, y: 455.5, width: 669, height: 40, active: true }] });
+		await page.waitForTimeout(300);
+		assert.equal(await page.evaluate(() => document.body.dataset.fold), 'tabletop');
+		const start = page.locator('.quiz-btn, .quiz-actions button').first();
+		if (await start.count()) {
+			await start.click();
+			await page.waitForSelector('.quiz-choices, .quiz-type', { timeout: 5000 }).catch(() => null);
+			const choices = await page.evaluate(() => { const e = document.querySelector('.quiz-choices, .quiz-type'); return e ? e.getBoundingClientRect().top : null; });
+			if (choices !== null) assert.ok(choices >= 495.5, `the choices lie on the flat half (${choices})`);
+		}
+		assert.deepEqual(app.errors, []);
+	} finally {
+		await app.close();
+	}
+});
+

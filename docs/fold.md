@@ -94,6 +94,19 @@ first page (sticky under the search bar). The definition's aside, which the
 second half held before, sits under the entry again. Nothing is drawn under
 the fold.
 
+The column follows the page (`core/column.js`): on an entry the words
+around it; on the grammar its contents, every topic with the open one
+marked, so the grammar reads as a book — contents left, topic right; on
+Home the recent searches and then the words due for practice today (kept
+on the device). Elsewhere the recent searches.
+
+Standing half open (tabletop, `body[data-fold="tabletop"]`), a quiz is
+answered on the flat half: the choices, the typed answer and Next are
+fixed below the fold, two choices to a row and big under the thumbs, and
+the question is scrolled onto the upright half as each is asked
+(`core/book.js`); the keyboard rises over the flat half only. Other pages
+read on as one.
+
 On a screen wide enough for the sidebar or the classic layout (1024 px and
 up) the fold is marked and nothing else is done: no folding device that
 wide has been seen.
@@ -105,9 +118,11 @@ wide has been seen.
   simulator gives (the entry left of 455.5, the second page past 495.5
   with the words around the entry and then the matches typed, the tab bar
   in the first half, the list back in the box when closed), in Chromium.
+- Tried too: the grammar's contents on the second page, Home's column,
+  and the tabletop quiz with its choices below the fold, in Chromium with
+  the simulator's numbers.
 - Not tried: the browser's own two APIs (written to their specifications,
   never run against a device that has them); the iOS plugin's report on a
   device or in the simulator (the code is the one proven in
   laisiangtho/scripture, with the event renamed); the open Duo turned on
-  its side; the tabletop posture, for which nothing is laid out; and any
-  real folding device.
+  its side; the keyboard over the flat half; and any real folding device.

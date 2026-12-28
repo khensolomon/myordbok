@@ -102,9 +102,11 @@ export class SearchBox extends HTMLElement {
 		this.column = false;
 		/**
 		 * What a column shows while the field is empty, in place of the recent
-		 * searches: rows under a heading (core/desktop.js: the words around the
-		 * entry open), or null for the recent searches.
-		 * @type {(() => Promise<{ heading: string, words: string[], current?: string } | null>) | null}
+		 * searches (core/column.js): words under a heading (the words around
+		 * the entry open), or sections of rows with their own links (the
+		 * grammar's contents, the reader's own on Home), or null for the
+		 * recent searches.
+		 * @type {(() => Promise<{ heading: string, words: string[] } | { sections: { heading: string, rows: { text: string, href: string, icon?: string }[] }[] } | null>) | null}
 		 */
 		this.idle = null;
 		this.status = h('p', { class: 'visually-hidden', 'aria-live': 'polite' });
@@ -301,6 +303,7 @@ export class SearchBox extends HTMLElement {
 		if (this.column && this.idle && (!q || q === (new URLSearchParams(location.search).get('q') ?? '').trim())) {
 			const idle = await this.idle();
 			if (mine !== this.seq) return;
+			if (idle && 'sections' in idle) return this.showSections(idle.sections);
 			if (idle) return this.show(idle.words, [h('li', { class: 'search-heading', role: 'presentation' }, idle.heading)], false, [], 'around');
 		}
 		if (!q) return this.show(document.activeElement === input || this.column ? recentSearches() : [], [], true);
@@ -320,6 +323,32 @@ export class SearchBox extends HTMLElement {
 			if (mine === this.seq) this.show([], lead);
 			console.warn('Suggestions unavailable:', err);
 		}
+	}
+
+	/**
+	 * Sections of rows with their own links, in a column at rest (idle):
+	 * each a heading and its rows, a row an icon by name (core/icons.js) or none.
+	 * @param {{ heading: string, rows: { text: string, href: string, icon?: string }[] }[]} sections
+	 */
+	showSections(sections) {
+		const list = /** @type {HTMLUListElement} */ (this.list);
+		const items = sections.flatMap((s) => [
+			h('li', { class: 'search-heading', role: 'presentation' }, s.heading),
+			...s.rows.map((r) => {
+				const sign = r.icon ? /** @type {Record<string, string>} */ (ICONS)[r.icon] : undefined;
+				return h('li', { class: r.icon === 'clock' ? 'search-recent' : sign ? 'search-word' : 'search-around' }, h('a', { href: r.href, tabindex: '-1' }, sign ? icon(sign, 15) : null, r.text));
+			}),
+		]);
+		items.forEach((li, i) => {
+			li.id = `${list.id}-${i}`;
+			if (li.getAttribute('role') !== 'presentation') li.setAttribute('role', 'option');
+		});
+		list.replaceChildren(...items);
+		const open = items.length > 0;
+		list.hidden = !open;
+		this.toggleAttribute('data-open', open);
+		this.input?.setAttribute('aria-expanded', String(open));
+		if (this.status) this.status.textContent = sections.map((s) => s.heading).join(', ');
 	}
 
 	/**

@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.28+1262
+
+- The phone opened like a book: the grammar's contents on the second page, the open topic marked; Home's column with the recent searches and the words due today; standing half open, a quiz is answered on the flat half
+
 ## 26.12.28+1261
 
 - The phone opened like a book: the second page is the search box's column — the matches while typing, the words around the entry at rest — each page scrolling on its own, the headword kept at the top of the first; the aside under the entry again

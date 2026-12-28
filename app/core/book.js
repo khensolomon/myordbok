@@ -45,6 +45,19 @@ export function startBook({ search }) {
 	};
 	const follow = () => (body.dataset.fold === 'book' ? enter() : leave());
 	new MutationObserver(follow).observe(body, { attributes: true, attributeFilter: ['data-fold'] });
+	// Standing half open (tabletop), a quiz's choices lie on the flat half
+	// (app.css); the question is brought to the upright half as each is asked.
+	new MutationObserver((changes) => {
+		if (body.dataset.fold !== 'tabletop') return;
+		for (const c of changes) {
+			for (const n of c.addedNodes) {
+				if (n instanceof Element && (n.matches('.quiz-choices, .quiz-type') || n.querySelector('.quiz-choices, .quiz-type'))) {
+					n.closest('.quiz')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+					return;
+				}
+			}
+		}
+	}).observe(body, { childList: true, subtree: true });
 	window.addEventListener('mo:navigated', () => open && search.suggest?.());
 	follow();
 }

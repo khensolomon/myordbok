@@ -1309,7 +1309,19 @@ body[data-quiz-off] .practice-paused { display: block; }
 }
 /* Standing half open (tabletop): the lower half lies flat, where the
    keyboard comes; the floating bars stay at the foot of the screen, under
-   the hand, and nothing is laid out for it yet. */
+   the hand. A quiz (Practice, Test yourself) is answered there: the
+   question reads on the upright half, the choices, the typed answer and
+   Next lie on the flat half, two choices to a row, big under the thumbs;
+   the keyboard rises over the flat half only. Other pages read on as one. */
+@media (max-width: 1023px) {
+	body[data-fold="tabletop"]:has(.quiz-choices, .quiz-type)::after { content: ""; position: fixed; z-index: 19; left: 0; right: 0; top: calc(var(--fold-at) + var(--fold-gap)); bottom: 0; background: var(--card-2, var(--line-soft)); }
+	body[data-fold="tabletop"] .quiz-choices, body[data-fold="tabletop"] .quiz-type { position: fixed; z-index: 20; left: 16px; right: 16px; top: calc(var(--fold-at) + var(--fold-gap) + 20px); }
+	body[data-fold="tabletop"] .quiz-choices { grid-template-columns: 1fr 1fr; gap: 12px; }
+	body[data-fold="tabletop"] .quiz { scroll-margin-top: calc(var(--safe-t) + var(--bar-h, 56px) + 8px); }
+	body[data-fold="tabletop"] .quiz-choice { min-height: 64px; justify-content: center; font-size: 20px; }
+	body[data-fold="tabletop"] .quiz-bubble > .quiz-actions { position: fixed; z-index: 20; left: 16px; right: 16px; bottom: calc(var(--safe-b) + var(--tabs-room, 84px)); }
+	body[data-fold="tabletop"] .quiz-feedback { position: fixed; z-index: 20; left: 16px; right: 16px; bottom: calc(var(--safe-b) + var(--tabs-room, 84px) + 56px); }
+}
 
 /* ---------------------------------------------------------- definition aside */
 
