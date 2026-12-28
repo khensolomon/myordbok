@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.28+1261
+
+- The phone opened like a book: the second page is the search box's column — the matches while typing, the words around the entry at rest — each page scrolling on its own, the headword kept at the top of the first; the aside under the entry again
+
 ## 26.12.27+1260
 
 - Listen in the app prefers the Mac's modern voices (never the novelty ones); the Mac column's field keeps its height above the list, its language mark has room, its clear button is plain and centred

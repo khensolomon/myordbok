@@ -80,11 +80,19 @@ the first half ends) and `--fold-gap` (what lies between the halves).
 ## Open like a book
 
 Under the phone's layout, the page is read on the first half: `main`, the
-search bar's inner and the footer's are no wider than `--fold-at`, and the
-tab bar floats in the middle of that half. The definition page uses both
-halves: the entry on the first, and on the second, past the gap, the aside
-(what the result holds, the rating, comments), which stays put as the entry
-scrolls. Nothing is drawn under the fold.
+search bar and the footer's inner are no wider than `--fold-at`, and the
+tab bar floats in the middle of that half. The second half, past the gap,
+is the search box's column — `.book-page`, `core/book.js`: the box's list
+is moved there while the phone is open and back into the box when it
+closes, and the box is told it is a column. So the second page shows the
+matches while the reader types (nothing drops over the entry), the words
+around the entry at rest, and the recent searches on other pages — the Mac
+window's column (`core/column.js` holds what the two share: what the
+column shows at rest, and the row of the page open marked `aria-current`).
+Each page scrolls on its own, and the entry's headword keeps the top of the
+first page (sticky under the search bar). The definition's aside, which the
+second half held before, sits under the entry again. Nothing is drawn under
+the fold.
 
 On a screen wide enough for the sidebar or the classic layout (1024 px and
 up) the fold is marked and nothing else is done: no folding device that
@@ -94,8 +102,9 @@ wide has been seen.
 
 - Tried, in `tests/fold.test.js` and `tests/e2e/`: the rules; the place
   kept from 466 to 669 points; the book layout from the report the Duo's
-  simulator gives (the entry left of 455.5, the aside past 495.5, the tab
-  bar in the first half), in Chromium.
+  simulator gives (the entry left of 455.5, the second page past 495.5
+  with the words around the entry and then the matches typed, the tab bar
+  in the first half, the list back in the box when closed), in Chromium.
 - Not tried: the browser's own two APIs (written to their specifications,
   never run against a device that has them); the iOS plugin's report on a
   device or in the simulator (the code is the one proven in

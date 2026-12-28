@@ -55,8 +55,8 @@ title bar, the search bar) and wraps the page in three parts:
 ## The column at rest
 
 While the field is empty, or holds the word of the page open, the column
-shows what `search.idle()` gives (set by desktop.js, read by
-search-box.js): with an entry open, **the words around it** — the
+shows what `search.idle()` gives (`core/column.js`, shared with the phone
+opened like a book, docs/fold.md; read by search-box.js): with an entry open, **the words around it** — the
 alphabetical neighbours from the word list kept on the device
 (`around()` in `app/data/offline.js`: a few before, the word's own place,
 the words after), under the heading "Around “love”", the open word marked

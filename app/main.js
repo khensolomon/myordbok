@@ -18,6 +18,7 @@ import { pageScroll, scrollPageTo } from './core/scroll.js';
 import { pullToRefresh } from './core/pull.js';
 import { followFold, keepPlace } from './core/fold-page.js';
 import { startDesktop } from './core/desktop.js';
+import { startBook } from './core/book.js';
 import { forgetKept, savingData, siteSwitches } from './data/api.js';
 import { checkIn, keepWordLists } from './data/offline.js';
 import { hrefFor } from './reader/query.js';
@@ -149,6 +150,8 @@ markScrolled();
 // what is at the top of the page kept there when the width changes.
 followFold();
 keepPlace();
+// The phone opened like a book: the second page is the search box's column.
+if (search && !desktop) startBook({ search: /** @type {any} */ (search) });
 
 startCounting();
 boot();

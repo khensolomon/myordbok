@@ -1283,15 +1283,29 @@ body[data-quiz-off] .practice-paused { display: block; }
 /* ---------------------------------------------------------- a screen that folds */
 /* body[data-fold], --fold-at and --fold-gap are set by core/fold-page.js
    (docs/fold.md). Open like a book under the phone's layout (an iPhone Duo
-   open is 951 x 669 points): the page is read on the first half, nothing is
-   drawn under the fold, and the definition's aside takes the second half.
+   open is 669 x 951 points, 951 x 669 on its side): the page is read on the
+   first half, nothing is drawn under the fold, and the second half is the
+   search box's column — .book-page, core/book.js: the matches while typing,
+   the words around the entry at rest, the recent searches elsewhere. Each
+   page scrolls on its own; the entry's headword keeps the top of the first.
    The tab bar stands in the first half too. */
 @media (max-width: 1023px) {
-	body[data-fold="book"] main, body[data-fold="book"] .search-bar-inner, body[data-fold="book"] .site-footer-inner { max-width: var(--fold-at); margin-left: 0; margin-right: auto; padding-right: var(--gutter); }
+	body[data-fold="book"][data-route] main, body[data-fold="book"] .search-bar-inner, body[data-fold="book"] .site-footer-inner { max-width: var(--fold-at); margin-left: 0; margin-right: auto; padding-right: var(--gutter); }
 	body[data-fold="book"] .app-nav { left: calc(var(--fold-at) / 2); width: min(272px, calc(var(--fold-at) - 32px)); }
-	body[data-fold="book"][data-route="definition"] main { max-width: none; }
-	body[data-fold="book"] .definition { grid-template-columns: calc(var(--fold-at) - var(--edge-l) - var(--gutter)) minmax(0, 1fr); column-gap: calc(var(--fold-gap) + 2 * var(--gutter)); }
-	body[data-fold="book"] .entry-aside { display: flex; flex-direction: column; position: sticky; top: calc(var(--safe-t) + 12px); align-self: start; max-width: none; }
+	body[data-fold="book"] .search-bar { right: calc(100% - var(--fold-at)); }
+	body[data-fold="book"] .definition { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+	body[data-fold="book"] .entry-aside { position: static; max-width: none; }
+	body[data-fold="book"] .entry-block > .entry-head { position: sticky; top: calc(var(--safe-t) + var(--bar-h, 56px)); z-index: 2; background: var(--ground); }
+	.book-page { display: none; }
+	body[data-fold="book"] .book-page { display: block; position: fixed; z-index: 31; top: 0; bottom: 0; left: calc(var(--fold-at) + var(--fold-gap)); right: 0; overflow-y: auto; padding: calc(var(--safe-t) + 12px) var(--gutter) calc(var(--safe-b) + 24px); background: var(--ground); }
+	body[data-fold="book"] .book-page .search-list { display: block !important; position: static; margin: 0; padding: 6px; border: none; border-radius: 16px; background: var(--card); box-shadow: none; max-height: none !important; overflow: visible; }
+	body[data-fold="book"] .book-page .search-list[hidden] { display: none !important; }
+	body[data-fold="book"] .book-page .search-list li { position: static; }
+	body[data-fold="book"] .book-page .search-list li + li::before { display: none; }
+	body[data-fold="book"] .book-page .search-list a { display: flex; align-items: center; gap: 12px; height: 46px; min-height: 0; padding: 0 12px; border-radius: 12px; font-size: 17px; }
+	body[data-fold="book"] .book-page .search-list li[aria-current] a, body[data-fold="book"] .book-page .search-list [aria-selected="true"] a { background: var(--glass-fill); }
+	body[data-fold="book"] .book-page .search-heading { padding: 10px 12px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+	body[data-fold="book"] .book-page .search-around a svg { display: none; }
 }
 /* Standing half open (tabletop): the lower half lies flat, where the
    keyboard comes; the floating bars stay at the foot of the screen, under

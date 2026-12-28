@@ -29,7 +29,8 @@
 import { h, icon } from './dom.js';
 import { ICONS } from './icons.js';
 import { definitionHref } from './routes.js';
-import { around, wordListOf } from '../data/offline.js';
+import { wordListOf } from '../data/offline.js';
+import { columnIdle, markCurrent } from './column.js';
 import { num, t, tx } from '../i18n/index.js';
 
 const LIST_KEY = 'mo:mac-list';
@@ -90,14 +91,8 @@ export function startDesktop({ search, view, notices }) {
 
 	// While the field is empty, the column shows the words around the entry
 	// open — a paper dictionary's page — from the word list on this Mac;
-	// on other pages, the recent searches (search-box.js).
-	/** @type {any} */ (search).idle = async () => {
-		if (body.dataset.route !== 'definition') return null;
-		const word = new URLSearchParams(location.search).get('q')?.trim();
-		if (!word) return null;
-		const near = await around(word);
-		return near ? { heading: t('Around “{word}”', { word }), words: near.words } : null;
-	};
+	// on other pages, the recent searches (core/column.js, search-box.js).
+	/** @type {any} */ (search).idle = columnIdle();
 
 	// The toolbar: the list's toggle, back and forward, the sections, the person.
 	const toggle = tool(t('Hide the list'), '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/>', { 'aria-pressed': 'true', class: 'mac-btn mac-toggle' });
@@ -241,10 +236,7 @@ export function startDesktop({ search, view, notices }) {
 		markWord();
 	};
 	/** The row of the word being read, in the list. */
-	const markWord = () => {
-		const here = location.pathname + location.search;
-		for (const a of search.querySelectorAll('.search-list a')) a.closest('li')?.toggleAttribute('aria-current', a.getAttribute('href') === here);
-	};
+	const markWord = markCurrent(search);
 	window.addEventListener('mo:navigated', () => {
 		mark();
 		// A new page: the column follows it (the words around the entry, or the
@@ -256,7 +248,6 @@ export function startDesktop({ search, view, notices }) {
 			more.setAttribute('aria-expanded', 'false');
 		}
 	});
-	new MutationObserver(markWord).observe(search, { childList: true, subtree: true });
 	// The section lights as soon as the route is known (main.js sets body[data-route]
 	// before the page loads), the word's row once the list has changed.
 	new MutationObserver(mark).observe(body, { attributes: true, attributeFilter: ['data-route'] });
