@@ -3,8 +3,9 @@ MyOrdbok is a free English–Myanmar dictionary. Look up a word in English or in
 WHAT IS IN IT
 • English → Myanmar and Myanmar → English definitions, with examples
 • Parts of speech, word forms (went → go) and word families
+• The words around an entry, as on a page of a paper dictionary
 • Synonyms, opposites and related words
-• Pronunciation: hear a word said aloud
+• Hear it said: an English word in your device's own voice, offline; a Myanmar word as recorded
 • Suggestions as you type, and your recent searches
 • Numbers written out in Myanmar and English words
 • Grammar notes for learners
@@ -16,9 +17,9 @@ LEARN AND KEEP
 
 ANYWHERE
 • Offline: download the dictionary and look words up without a connection
-• Light and dark themes, phone and tablet layouts; on iPhone Duo, two pages open like a book
-• Myanmar text in Unicode; a word typed in Zawgyi is suggested in Unicode
-• Also on the web at myordbok.com, and for Mac
+• Light and dark themes, phone and tablet layouts; on iPhone Duo, two pages open like a book: the entry on one, the words around it on the other
+• Myanmar text in Unicode; a word typed in Zawgyi is understood
+• Also on the web at myordbok.com, and on the Mac from the Mac App Store, with the search beside the entry and the Mac's own menus
 
 FREE, WITH NO ADS
 Everything in MyOrdbok is free for everyone, with no ads and no account needed to read. Signing in with Google, GitHub or Apple is optional: to comment, suggest a correction, or keep Practice progress across devices.

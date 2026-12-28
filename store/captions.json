@@ -1,0 +1,11 @@
+{
+  "cover": { "title": "English *⇄* Myanmar", "line": "Every word, free, with no ads" },
+  "search": { "title": "*Find* any word", "line": "In English or in Myanmar, with suggestions as you type" },
+  "meanings": { "title": "Every *meaning*", "line": "With examples, word forms, synonyms and related words" },
+  "myanmar": { "title": "Myanmar, *as it should be*", "line": "Unicode throughout; a word typed in Zawgyi is understood" },
+  "listen": { "title": "*Hear* it said", "line": "Any English word, in your device’s own voice, offline" },
+  "practice": { "title": "*Practice* that remembers", "line": "Short rounds bring a word back just before you forget it" },
+  "dark": { "title": "Easy on the eyes *at night*", "line": "Light or dark, on phone, tablet and Mac" },
+  "book": { "title": "Open like a *book*", "line": "The entry on one page, the words around it on the other" },
+  "mac": { "title": "On the *Mac*", "line": "The dictionary beside your work: search on the left, read on the right" }
+}

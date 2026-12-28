@@ -1,8 +1,9 @@
-A new MyOrdbok, made again from the ground up:
-• Faster search, with suggestions as you type
-• Word forms, word families and related words
-• Practice: short rounds that bring words back just before they are forgotten
-• The whole dictionary offline
-• A new look, light and dark, for iPhone and iPad; on iPhone Duo the page keeps its place as the phone opens, and open like a book the entry reads on one half with its related words on the other
-• No tracking: the app counts its own use as plain numbers, nothing that names you, and a switch in More turns even that off
-• Everything is free for everyone, with no ads; earlier purchases are honoured as supporters
+Since the last release, 26.11.28:
+• Hear it said: an English word is read by your device's own voice, at once and offline
+• The words around an entry, as on a page of a paper dictionary, on iPhone Duo and Mac
+• Practice: the words due today, one tap away
+• iPhone Duo: open like a book, the entry reads on one page and the words around it on the other; standing half open, a quiz is answered on the flat half; the grammar opens with its contents on one page and the topic on the other
+• The dictionary on the Mac, from the Mac App Store: the search in a column on the left, the entry on the right, with the Mac's own menus and shortcuts
+• A word typed in Zawgyi is understood
+• Nothing of the interface selects by mistake; what you read still does
+• Dark mode follows the system everywhere

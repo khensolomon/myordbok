@@ -3,8 +3,9 @@ MyOrdbok is a free English–Myanmar dictionary. Look up a word in English or in
 WHAT IS IN IT
 • English → Myanmar and Myanmar → English definitions, with examples
 • Parts of speech, word forms (went → go) and word families
+• The words around an entry, as on a page of a paper dictionary
 • Synonyms, opposites and related words
-• Pronunciation: hear a word said aloud
+• Hear it said: an English word in your device's own voice, offline; a Myanmar word as recorded
 • Suggestions as you type, and your recent searches
 • Numbers written out in Myanmar and English words
 • Grammar notes for learners

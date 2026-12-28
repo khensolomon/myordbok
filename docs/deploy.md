@@ -899,9 +899,14 @@ environment: `make run CMD="google status"`.
 
 The files and each store's limits are listed at the top of
 `scripts/play-listing.js` and `scripts/app-store.js`. Screenshots are taken
-of the app with `make store-shots` (`scripts/store-shots.mjs`; the iPhone
-Duo closed and open among them, and the Mac — `ONLY=mac`, taken on a Mac
-so the fonts are the Mac's; `apple listing --platform mac` sends them),
+of the app with `make store-shots` (`scripts/store-shots.mjs`): each
+screen of the app is taken at the device's size, then set on a page of the
+store's size in one of the app's colours, in a drawn device, under a
+caption from `store/captions.json` — the cover is the app's name and
+promise over Home, with a few words of the dictionary faint behind; the
+iPhone Duo closed and open like a book among them, and the Mac
+(`ONLY=mac`; `apple listing --platform mac` sends them), and Play's
+feature graphic (`store/play/en-US/featureGraphic`) —
 the icon drawn with `node scripts/app-icon.js render` (one design: iOS,
 Android's adaptive icon, Play, and the Mac's rounded .icns).
 

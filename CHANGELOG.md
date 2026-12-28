@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.28+1263
+
+- Store pictures made anew: each screen on a page in the app's colours, in a drawn device, under a caption, with a cover and Play's feature graphic; the store texts brought up to 26.12 (the device's voice, the Mac, the Duo's book)
+
 ## 26.12.28+1262
 
 - The phone opened like a book: the grammar's contents on the second page, the open topic marked; Home's column with the recent searches and the words due today; standing half open, a quiz is answered on the flat half
