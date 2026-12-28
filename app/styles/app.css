@@ -3039,6 +3039,11 @@ a.support-way:hover, button.support-way:hover { background: var(--surface-hover)
 	transition: background-color 0.15s;
 }
 .g-back:hover { background: var(--glass-fill-hover); color: var(--ink); text-decoration: none; }
+/* In the app the title bar (a phone) or the toolbar (the Mac window) has Back already. */
+@media (max-width: 1023px) { html[data-app] .g-back { display: none; } }
+html[data-app="desktop"] .g-back { display: none; }
+/* A stage with nothing in it (signed out, nothing yet) is a card with no list to go back to. */
+.stage[data-empty] .stage-back { display: none !important; }
 /* A term being explained: a soft highlighter, not bold. */
 .g-q {
 	font-weight: 400; color: var(--ink);

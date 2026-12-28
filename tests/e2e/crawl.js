@@ -6,9 +6,11 @@
  * shown as text, a label cut through without an ellipsis, one control on
  * top of another, a button with no name, an image that did not load.
  *
- *   node tests/e2e/crawl.js <width> <height> <name> [en|my] [light|dark]
+ *   node tests/e2e/crawl.js <width> <height> <name> [en|my] [light|dark] [web|ios|android|desktop]
  *   npm run test:crawl       phone, folding phone open, tablet and desktop,
- *                            English and Myanmar, light and dark
+ *                            English and Myanmar, light and dark; and the
+ *                            app's copies — the phone as the iOS app, the
+ *                            Mac window wide and compact
  *
  * Signed in (E2E_SESSION, the harness) the workspace's sections are crawled
  * too. Screenshots of every page with a finding, and report.json, go to the
@@ -21,9 +23,10 @@ import { join } from 'node:path';
 
 import { available, open, server } from './harness.js';
 
-const [W, H, NAME, LANG = 'en', SCHEME = 'light'] = [Number(process.argv[2]), Number(process.argv[3]), process.argv[4], process.argv[5], process.argv[6]];
-if (!W || !H || !NAME) throw new Error('crawl: <width> <height> <name> [en|my] [light|dark]');
+const [W, H, NAME, LANG = 'en', SCHEME = 'light', APP = 'web'] = [Number(process.argv[2]), Number(process.argv[3]), process.argv[4], process.argv[5], process.argv[6], process.argv[7]];
+if (!W || !H || !NAME) throw new Error('crawl: <width> <height> <name> [en|my] [light|dark] [web|ios|android|desktop]');
 if (!['en', 'my'].includes(LANG) || !['light', 'dark'].includes(SCHEME)) throw new Error('crawl: the language is en or my, the theme light or dark');
+if (!['web', 'ios', 'android', 'desktop'].includes(APP)) throw new Error('crawl: the copy is web, ios, android or desktop');
 
 /** The pages a reader can reach; the workspace's when signed in. */
 export const PAGES = [
@@ -140,7 +143,7 @@ async function main() {
 	const OUT = join(tmpdir(), 'myordbok-crawl', NAME);
 	mkdirSync(OUT, { recursive: true });
 	const site = await server();
-	const app = await open(ready.chromium, { width: W, height: H, phone: W < 800, lang: LANG, scheme: /** @type {'light' | 'dark'} */ (SCHEME), url: site.url });
+	const app = await open(ready.chromium, { width: W, height: H, phone: W < 800, lang: LANG, scheme: /** @type {'light' | 'dark'} */ (SCHEME), app: APP === 'web' ? undefined : /** @type {'desktop'} */ (APP), url: site.url });
 	const { page, errors } = app;
 	page.on('dialog', (d) => d.dismiss().catch(() => {}));
 	/** @type {Array<{ page: string, findings: string[] }>} */

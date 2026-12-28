@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.28+1264
+
+- Before the release: the crawl inspects the app's copies too (the phone as the iOS app, the Mac window wide and compact); a grammar topic in the app no longer shows a second Back beside the title bar's; an empty Liked shows no Back to a list it does not have
+
 ## 26.12.28+1263
 
 - Store pictures made anew: each screen on a page in the app's colours, in a drawn device, under a caption, with a cover and Play's feature graphic; the store texts brought up to 26.12 (the device's voice, the Mac, the Duo's book)

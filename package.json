@@ -1,6 +1,6 @@
 {
 	"name": "myordbok",
-	"version": "26.12.28+1263",
+	"version": "26.12.28+1264",
 	"description": "a comprehensive online Myanmar dictionary",
 	"keywords": [
 		"myordbok",
@@ -27,7 +27,7 @@
 		"build:tauri": "node scripts/build.js --target tauri --api https://beta.myordbok.com",
 		"test": "node --disable-warning=ExperimentalWarning --test \"tests/*.test.js\"",
 		"test:e2e": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"tests/e2e/*.test.js\"",
-		"test:crawl": "npm run build && node tests/e2e/crawl.js 390 844 phone-en en dark && node tests/e2e/crawl.js 390 844 phone-my my light && node tests/e2e/crawl.js 669 951 duo-open-en en light && node tests/e2e/crawl.js 834 1112 tablet-my my dark && node tests/e2e/crawl.js 1100 800 sidebar-en en light && node tests/e2e/crawl.js 1440 900 desktop-my my dark",
+		"test:crawl": "npm run build && node tests/e2e/crawl.js 390 844 phone-en en dark && node tests/e2e/crawl.js 390 844 phone-my my light && node tests/e2e/crawl.js 669 951 duo-open-en en light && node tests/e2e/crawl.js 834 1112 tablet-my my dark && node tests/e2e/crawl.js 1100 800 sidebar-en en light && node tests/e2e/crawl.js 1440 900 desktop-my my dark && node tests/e2e/crawl.js 390 844 app-phone-en en light ios && node tests/e2e/crawl.js 1100 760 mac-en en light desktop && node tests/e2e/crawl.js 520 560 mac-compact-my my dark desktop",
 		"version:next": "node scripts/version.js",
 		"tauri": "tauri"
 	},

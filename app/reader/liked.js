@@ -57,6 +57,7 @@ export async function view(ctx) {
 		st.setChips([]);
 		st.card.replaceChildren(noteCard(t('Your liked meanings'), [t('Words and meanings you rate helpful are kept here, on every device you sign in on. Reading never needs an account.'), providerLinks('you-provider', '/liked')]));
 		st.root.dataset.view = 'card';
+		st.root.dataset.empty = '';
 		return page;
 	}
 
@@ -96,9 +97,11 @@ export async function view(ctx) {
 			st.setChips([]);
 			st.card.replaceChildren(noteCard(t('Your ratings could not be fetched'), [err instanceof Error ? err.message : String(err), t('Nothing of yours is lost.')], [button(t('Try again'), 'quiz-btn quiz-primary', load)]));
 			st.root.dataset.view = 'card';
+			st.root.dataset.empty = '';
 			return;
 		}
 		st.setPalette(tools());
+		st.root.toggleAttribute('data-empty', !items.length);
 		if (!items.length) {
 			st.setChips([]);
 			st.root.dataset.view = 'card';

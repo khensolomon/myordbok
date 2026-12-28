@@ -96,7 +96,7 @@ export async function server() {
 /**
  * A browser context for one run, and the errors its pages logged.
  * @param {any} chromium
- * @param {{ width: number, height: number, phone?: boolean, app?: 'desktop', lang?: string, scheme?: 'light' | 'dark', session?: string, url: string }} o
+ * @param {{ width: number, height: number, phone?: boolean, app?: 'desktop' | 'ios' | 'android', lang?: string, scheme?: 'light' | 'dark', session?: string, url: string }} o
  */
 export async function open(chromium, o) {
 	const browser = await chromium.launch();
